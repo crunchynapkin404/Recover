@@ -92,7 +92,9 @@ export function BlockSheet({
   unpinPending = false,
 }: BlockSheetProps) {
   const [error, setError] = useState<string | null>(null);
-  const m = useMessages().train.availability;
+  const train = useMessages().train;
+  const m = train.availability;
+  const rest = train.restWord;
 
   function commit(next: AvailabilityBlock[]) {
     const invalid = validateBlocks(next);
@@ -216,7 +218,7 @@ export function BlockSheet({
                 </div>
 
                 <p className="mb-2 text-label text-ink-muted">
-                  {formatBlock(b)}
+                  {formatBlock(b, rest)}
                 </p>
 
                 <div

@@ -32,7 +32,7 @@ export function FuellingLine({
   href: string;
   locale?: Locale;
 }) {
-  const summary = fuellingSummary(workouts, bodyMassKg);
+  const summary = fuellingSummary(workouts, bodyMassKg, locale);
   if (!summary) return null;
   return (
     <div className="mb-4 flex items-center justify-between gap-2 px-1">

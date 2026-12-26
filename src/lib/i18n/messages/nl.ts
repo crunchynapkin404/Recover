@@ -189,6 +189,34 @@ export const nl: Messages = {
     },
   },
   train: {
+    verdict: {
+      race: (day, past) => `${day} ${past ? "was" : "is"} wedstrijddag`,
+      single: (day, past, session) =>
+        `${day} ${past ? "was" : "is"} ${session}`,
+      several: (day, past, n) =>
+        `${day} ${past ? "had" : "heeft"} ${n} sessies`,
+      missed: (day) => `Het plan van ${day.toLowerCase()} is gemist`,
+      restToday: "Vandaag niets gepland, en dat is het plan",
+      restDay: (day) => `${day} is een rustdag, en dat is het plan`,
+      nothingToday: "Vandaag niets gepland",
+      nothingFor: (day) => `Niets gepland voor ${day.toLowerCase()}`,
+      aSession: "een sessie",
+      sessions: {
+        long: "je lange training",
+        threshold: "een drempeltraining",
+        vo2max: "een intervaltraining",
+        recovery: "een rustige training",
+        aerobic_base: "een duurtraining",
+        brick: "een koppeltraining",
+        strength: "een krachttraining",
+      },
+      claims: {
+        green: "je bent er klaar voor",
+        amber: "je readiness is vandaag matig",
+        red: "je readiness is vandaag laag",
+      },
+    },
+    restWord: "Rust",
     title: "Training",
     sections: "Onderdelen van Training",
     tabs: {
@@ -323,6 +351,8 @@ export const nl: Messages = {
         `De ${subject} wijzigen is niet gelukt. Er is niets veranderd. Probeer het opnieuw.`,
     },
     fuelling: {
+      lineSessions: (n) => `Voeding: ${n} sessies`,
+      lineCarbs: (min, max) => `Voeding: ${min}-${max} g koolhydraten vooraf`,
       detail: "Details over voeding bij de training",
       confidence: { high: "hoog", medium: "gemiddeld", low: "laag" },
       before: "Vooraf:",

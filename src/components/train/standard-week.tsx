@@ -81,7 +81,7 @@ export function StandardWeek({ defaults, sports }: Props) {
                 {name}
               </span>
               <span className="text-label text-ink-muted">
-                {formatBlocks(week[i])}
+                {formatBlocks(week[i], all.train.restWord)}
               </span>
             </button>
           </li>
@@ -89,7 +89,7 @@ export function StandardWeek({ defaults, sports }: Props) {
       </ul>
 
       <p className="text-center text-label text-ink-muted">
-        {m.standardTotal(formatAvailability(total))}
+        {m.standardTotal(formatAvailability(total, all.train.restWord))}
       </p>
       {error && (
         <p className="mt-2 text-center text-label text-chart-5">{error}</p>

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { hasPhrase, phrase } from "@/lib/i18n/phrases";
+import { REFUSAL_TEXT, WARNING_TEXT } from "@/lib/plan-preview";
 
 /**
  * The engine tells the interface what a figure is missing in short English
@@ -96,5 +97,13 @@ describe("engine phrases", () => {
     expect(phrase("HRV, Birth year, Body fat", "nl")).toBe(
       "HRV, geboortejaar, vetpercentage"
     );
+  });
+
+  it("has Dutch for every plan-review warning and refusal", () => {
+    const missing = [
+      ...Object.values(WARNING_TEXT),
+      ...Object.values(REFUSAL_TEXT),
+    ].filter((text) => !hasPhrase(text));
+    expect(missing).toEqual([]);
   });
 });

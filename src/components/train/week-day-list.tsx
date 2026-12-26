@@ -1,3 +1,4 @@
+import { workoutName } from "@/lib/i18n/workouts";
 import { messagesFor } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/locale";
 import { formatDay } from "@/lib/i18n/datetime";
@@ -163,7 +164,7 @@ function DayRow({
                 {isOpen && structured?.[i] && (
                   <div data-structured-workout>
                     <p className="mt-0.5 text-label font-bold text-ink-secondary">
-                      {structured[i]!.workout.name}
+                      {workoutName(structured[i]!.workout.name, locale)}
                     </p>
                     <p className="mt-0.5 text-label text-ink-muted">
                       {structured[i]!.description}
@@ -195,7 +196,7 @@ function DayRow({
                         {m.download}
                         <span className="sr-only">
                           {m.downloadFor(
-                            structured[i]!.workout.name,
+                            workoutName(structured[i]!.workout.name, locale),
                             formatDay(d.date, locale)
                           )}
                         </span>

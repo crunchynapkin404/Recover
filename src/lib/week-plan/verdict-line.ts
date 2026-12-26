@@ -1,7 +1,11 @@
 import type { DaySlot } from "./types";
 import type { Band } from "@/lib/readiness";
-import type { Purpose } from "@/lib/availability/types";
-import { WEEKDAY_NAMES, weekdayIndex } from "@/lib/weekdays";
+import { weekdayIndex } from "@/lib/weekdays";
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Messages } from "@/lib/i18n/messages/en";
+import type { Locale } from "@/lib/i18n/locale";
+
+type VerdictText = Messages["train"]["verdict"];
 
 /**
  * The verdict headline above Week's readiness chip — the one sentence that
@@ -82,35 +86,6 @@ import { WEEKDAY_NAMES, weekdayIndex } from "@/lib/weekdays";
  * HARD_PURPOSES comment is the precedent: match the taxonomy the engine
  * reasons in, not a human-readable label that is free to reword.
  */
-const SESSION_PHRASE: Record<Purpose, string> = {
-  long: "your long one",
-  threshold: "a threshold session",
-  vo2max: "an interval session",
-  recovery: "an easy one",
-  aerobic_base: "an endurance session",
-  brick: "a brick",
-  strength: "a strength session",
-};
-
-/**
- * Plain-language translation of a band, for the days it is safe to state at
- * all (never on an empty day, never off-today, never on a stale figure —
- * see the module comment). `calibrating` has no entry: the caller checks
- * for it before reaching this map, because there is no honest phrase for a
- * score that was never computed.
- *
- * `green` is the one phrase this task's spec pins verbatim
- * ("you're ready for it"). `amber`/`red` deliberately do not borrow that
- * construction — Today's hero (today-hero.tsx's BAND_WORD) already
- * translates amber/red to "Moderate"/"Low" elsewhere in this app; these
- * mirror that plain word rather than inventing new, more enthusiastic
- * vocabulary the engine's own confidence does not support.
- */
-const READINESS_CLAIM: Record<"green" | "amber" | "red", string> = {
-  green: "you're ready for it",
-  amber: "readiness is moderate today",
-  red: "readiness is low today",
-};
 
 /**
  * The sentence's subject and session description — no readiness claim
@@ -121,76 +96,29 @@ const READINESS_CLAIM: Record<"green" | "amber" | "red", string> = {
  * had/has) — neither ever changes which branch fires.
  */
 function sessionBase(
+  t: VerdictText,
   weekday: string,
   day: DaySlot,
   isToday: boolean,
   isPast: boolean
 ): string {
-  // Checked first, not merely because a race day happens to carry no
-  // workouts today (see the module comment) — status is the authority.
-  //
-  // Tensed off `isPast` like the workouts branch below: a race day's
-  // status is always "race", never "completed", so a past race would
-  // otherwise read in the present tense forever (I3 fix).
-  if (day.status === "race") {
-    return `${weekday} ${isPast ? "was" : "is"} race day`;
-  }
+  if (day.status === "race") return t.race(weekday, isPast);
   if (day.workouts.length > 0) {
     if (day.workouts.length === 1) {
-      const phrase = SESSION_PHRASE[day.workouts[0].purpose] ?? "a session";
-      return `${weekday} ${isPast ? "was" : "is"} ${phrase}`;
+      const session = t.sessions[day.workouts[0].purpose] ?? t.aSession;
+      return t.single(weekday, isPast, session);
     }
-    // M3 fix: "Thursday is 2 sessions" reads as an equation, not a
-    // schedule. A count of sessions takes "has"/"had", not "is"/"was".
-    return `${weekday} ${isPast ? "had" : "has"} ${day.workouts.length} sessions`;
+    return t.several(weekday, isPast, day.workouts.length);
   }
-  // Empty. WHICH kind of empty is the whole question — see the module
-  // comment's `restIntent` section.
-  //
-  // A planned session that did not happen — adapt-day.ts's
-  // handleMissedYesterday empties `workouts` in the same stamp that sets
-  // this status, so there is no session left to name, only the fact that
-  // one was missed. Already the only tense this can honestly take: a
-  // missed day cannot be "still ahead".
-  if (day.status === "missed") {
-    return `${weekday}'s plan was missed`;
-  }
-  // The ONLY marker for a day the engine deliberately left empty
-  // (types.ts:44-64) — `status: "rest"` alone cannot mean this, since
-  // materializeWeek starts every day there and the drop/move rungs
-  // (service.ts) both restamp a day "rest" when its last session leaves,
-  // none of which is the plan choosing rest.
+  if (day.status === "missed") return t.missed(weekday);
   if (day.restIntent != null) {
-    return isToday
-      ? "Nothing planned today — that's the plan"
-      : `${weekday} is a rest day — that's the plan`;
+    return isToday ? t.restToday : t.restDay(weekday);
   }
-  // Everything else empty: dropped, moved off, or simply never filled.
-  // The weaker, true statement — nothing is planned, with no claim that
-  // this was a choice.
-  return isToday ? "Nothing planned today" : `Nothing planned for ${weekday}`;
+  return isToday ? t.nothingToday : t.nothingFor(weekday);
 }
 
-/**
- * `null` whenever there is no claim it is safe to make:
- *
- * - `!isCurrent` (the open day isn't today, or today's figure isn't in
- *   yet) — checked first and unconditionally, because a claim about a
- *   different day's body is not a claim this module can back at all,
- *   regardless of what the band says.
- * - `band === "calibrating"` — its own switch arm, deliberately not folded
- *   into the `readiness == null` check below it: `calibrating` and a null
- *   figure coincide on every real row (readiness.ts's computeReadiness
- *   never produces one without the other), so a single merged guard would
- *   make this arm's own correctness unobservable — a mutation that made
- *   `"calibrating"` fall through to a confident sentence would still pass
- *   every test, caught for the wrong reason by the null guard. Kept
- *   separate so each has its own test.
- * - a band claiming confidence with no number behind it (`readiness ==
- *   null` on green/amber/red) — not a state computeReadiness itself ever
- *   produces, but not one this module should trust blindly either.
- */
 function readinessClaim(
+  t: VerdictText,
   band: Band,
   readiness: number | null,
   isCurrent: boolean
@@ -202,7 +130,7 @@ function readinessClaim(
     case "green":
     case "amber":
     case "red":
-      return readiness == null ? null : READINESS_CLAIM[band];
+      return readiness == null ? null : t.claims[band];
   }
 }
 
@@ -218,9 +146,13 @@ export function verdictLine(input: {
    * be up to 7 days behind `todayYmd`; see the module comment.
    */
   readinessDate: string | null;
+  /** The interface language; English when omitted (the coach and MCP read English). */
+  locale?: Locale;
 }): { text: string; emphasis: string | null } | null {
   const { openDay, band, readiness, todayYmd, readinessDate } = input;
-  const weekday = WEEKDAY_NAMES[weekdayIndex(openDay.date)];
+  const all = messagesFor(input.locale);
+  const t = all.train.verdict;
+  const weekday = all.weekdays.names[weekdayIndex(openDay.date)];
   const isToday = openDay.date === todayYmd;
   // I3, final whole-branch review: date-derived, not status-derived. A
   // past RACE day keeps `status: "race"` forever (nothing ever re-stamps
@@ -246,8 +178,13 @@ export function verdictLine(input: {
   // re-deriving the same status check a second time.
   const isCurrent = isToday && !isPast && readinessDate === todayYmd;
 
-  const base = sessionBase(weekday, openDay, isToday, isPast);
-  const claim = isEmptyDay ? null : readinessClaim(band, readiness, isCurrent);
+  // Dutch weekday names are lower case; the sentence still starts with a
+  // capital. A no-op in English, where every template already does.
+  const sentence = sessionBase(t, weekday, openDay, isToday, isPast);
+  const base = sentence.charAt(0).toUpperCase() + sentence.slice(1);
+  const claim = isEmptyDay
+    ? null
+    : readinessClaim(t, band, readiness, isCurrent);
 
   return {
     text: claim ? `${base} — ${claim}.` : `${base}.`,

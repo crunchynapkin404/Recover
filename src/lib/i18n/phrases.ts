@@ -77,6 +77,38 @@ const NL: Record<string, string> = {
   "Set it": "Instellen",
   "Plan it": "Plannen",
   "Connect a device or log manually": "Koppel een apparaat of vul zelf in",
+
+  // Plan review: what the preview warns about (WARNING_TEXT in plan-preview.ts).
+  "No fitness history found, so this plan starts from an assumed CTL of 30 rather than a measured one.":
+    "Er is geen fitnessgeschiedenis gevonden. Dit plan begint daarom bij een aangenomen CTL van 30 in plaats van een gemeten waarde.",
+  "Weekly hours come from the figure you typed, not from your race and training history — one of those was missing.":
+    "De uren per week komen uit het getal dat je invulde, niet uit je wedstrijd- en trainingsgeschiedenis. Een van die twee ontbrak.",
+  "Your standard week offers less time than this plan wants; the weekly target is capped by what you have available.":
+    "Je standaardweek biedt minder tijd dan dit plan vraagt. Het weekdoel is begrensd op de tijd die je hebt.",
+  "There is little margin between now and race day for the volume this event asks for.":
+    "Er is weinig ruimte tussen nu en de wedstrijddag voor het volume dat dit evenement vraagt.",
+  "On your current volume there is not enough time before race day to prepare for this event.":
+    "Met je huidige volume is er niet genoeg tijd tot de wedstrijddag om je op dit evenement voor te bereiden.",
+  "Confirming this plan will also create the race on your calendar.":
+    "Als je dit plan bevestigt, komt de wedstrijd ook in je kalender te staan.",
+  "You have no standard week yet; confirming will create one from the hours above.":
+    "Je hebt nog geen standaardweek. Bij bevestigen wordt er een gemaakt op basis van de uren hierboven.",
+  "There are fewer than four weeks until race day, so this is a shortened plan rather than a full progression.":
+    "Het is minder dan vier weken tot de wedstrijddag. Dit is daarom een ingekort plan en geen volledige opbouw.",
+  "Your two A-races are close enough together that every week between them is either recovery or taper — there is no room to rebuild. The plan still covers both.":
+    "Je twee A-wedstrijden liggen zo dicht bij elkaar dat elke week ertussen herstel of taper is. Er is geen ruimte om opnieuw op te bouwen. Het plan dekt ze wel allebei.",
+
+  // Plan review: why a plan cannot be built (REFUSAL_TEXT in plan-preview.ts).
+  "That race type does not name a sport, so there is nothing to build. Pick a race from your calendar, or use a race type this app plans for.":
+    "Dit type wedstrijd hoort bij geen sport, dus er valt niets op te bouwen. Kies een wedstrijd uit je kalender of een type waarvoor deze app plant.",
+  "That race is not on your calendar any more.":
+    "Die wedstrijd staat niet meer in je kalender.",
+  "Race day is more than 52 weeks away — check the date, or plan a nearer event first.":
+    "De wedstrijddag is meer dan 52 weken weg. Controleer de datum of plan eerst een evenement dat dichterbij ligt.",
+  "This plan targets at most two A-races. Pick the two that matter and make the others B or C.":
+    "Dit plan richt zich op hooguit twee A-wedstrijden. Kies de twee die tellen en maak van de andere een B of C.",
+  "Both target races must be A-priority and still upcoming. Change the second race's priority, or pick a different one.":
+    "Beide doelwedstrijden moeten prioriteit A hebben en nog komen. Pas de prioriteit van de tweede wedstrijd aan of kies een andere.",
 };
 
 /** Whether the Dutch table has a line for this English phrase. */

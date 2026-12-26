@@ -272,6 +272,13 @@ error.
   why", the verdict line, fuelling notes, save results). Those need codes
   instead of sentences and are a change of their own.
 
+The planner's own sentences are translated where they are shown, and the
+engine keeps writing English for the coach and MCP clients: the week's verdict
+(`train.verdict`), the fuelling line, plan-review warnings and refusals
+(`phrases.ts`), and the workout library's names and reasons
+(`src/lib/i18n/workouts.ts`, translated part by part). Each has a test that
+fails when a sentence has no Dutch.
+
 ## The guards, and what each is for
 
 Fifteen. The design-system ones:
