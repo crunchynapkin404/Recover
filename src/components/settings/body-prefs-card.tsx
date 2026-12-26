@@ -1,6 +1,6 @@
 "use client";
 
-import { useMessages } from "@/lib/i18n/client";
+import { useMessages, useSay } from "@/lib/i18n/client";
 import { useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import { setBodyPrefs } from "@/app/settings/body-actions";
@@ -33,6 +33,7 @@ export function BodyPrefsCard({
   deadliftOneRmKg,
   overheadPressOneRmKg,
 }: Props) {
+  const say = useSay();
   const m = useMessages().settings.baselines;
   const [wake, setWake] = useState(wakeTime ?? "");
   const [hours, setHours] = useState((sleepNeedSecs / 3600).toString());
@@ -65,7 +66,7 @@ export function BodyPrefsCard({
         deadliftOneRmKg: deadlift.trim() ? Number(deadlift) : null,
         overheadPressOneRmKg: ohp.trim() ? Number(ohp) : null,
       });
-      setMessage(result.ok ? m.saved : (result.message ?? m.failed));
+      setMessage(result.ok ? m.saved : (say(result.message) ?? m.failed));
     });
   }
 

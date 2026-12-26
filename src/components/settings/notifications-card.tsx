@@ -1,6 +1,6 @@
 "use client";
 
-import { useMessages } from "@/lib/i18n/client";
+import { useMessages, useSay } from "@/lib/i18n/client";
 import { useEffect, useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import { toast } from "sonner";
@@ -29,6 +29,7 @@ export function NotificationsCard({
   morningPushEnabled,
   subscriptionCount,
 }: Props) {
+  const say = useSay();
   const m = useMessages().settings.notifications;
   const [supported, setSupported] = useState(true);
   const [secure, setSecure] = useState(true);
@@ -188,8 +189,8 @@ export function NotificationsCard({
           onClick={() =>
             startTransition(async () => {
               const res = await sendTestNotification();
-              if (res.ok) toast.success(res.message);
-              else toast.error(res.message);
+              if (res.ok) toast.success(say(res.message));
+              else toast.error(say(res.message));
             })
           }
           pending={pending}

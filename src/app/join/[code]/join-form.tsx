@@ -1,6 +1,6 @@
 "use client";
 
-import { useMessages } from "@/lib/i18n/client";
+import { useMessages, useSay } from "@/lib/i18n/client";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
@@ -12,6 +12,7 @@ interface Props {
 }
 
 export function JoinForm({ code, inviteEmail }: Props) {
+  const say = useSay();
   const router = useRouter();
   const m = useMessages().auth;
   const [state, action, pending] = useActionState<JoinResult | null, FormData>(
@@ -97,12 +98,12 @@ export function JoinForm({ code, inviteEmail }: Props) {
         </div>
         {state && !state.ok && (
           <p role="alert" className="text-caption text-destructive-ink">
-            {state.message}
+            {say(state.message)}
           </p>
         )}
         {state?.ok && (
           <p role="status" className="text-caption text-success-ink">
-            {state.message}
+            {say(state.message)}
           </p>
         )}
         <button

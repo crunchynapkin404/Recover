@@ -1,6 +1,6 @@
 "use client";
 
-import { useMessages } from "@/lib/i18n/client";
+import { useMessages, useSay } from "@/lib/i18n/client";
 import type { Messages } from "@/lib/i18n/messages";
 import { useActionState, useState, useTransition } from "react";
 import { blockMins, type AvailabilityBlock } from "@/lib/availability/types";
@@ -96,6 +96,7 @@ export function IntakeForm({
   weekStart = "",
   heading,
 }: Props) {
+  const say = useSay();
   const all = useMessages();
   const m = all.train.availability;
   const [state, formAction, pending] = useActionState(action, { message: "" });
@@ -185,7 +186,7 @@ export function IntakeForm({
           nothing between them to invert. */}
       {state.message !== "" && (
         <p className="mb-5 text-center text-label text-ink-secondary">
-          {state.message}
+          {say(state.message)}
         </p>
       )}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useMessages } from "@/lib/i18n/client";
+import { useLocale, useMessages, useSay } from "@/lib/i18n/client";
 import { formatDateTimeFull } from "@/lib/i18n/datetime";
 import { useState, useTransition } from "react";
 import {
@@ -31,6 +31,7 @@ interface Props {
 }
 
 export function SessionsCard({ sessions }: Props) {
+  const say = useSay();
   const locale = useLocale();
   const m = useMessages().settings.sessions;
   const formatWhen = (iso: string) => formatDateTimeFull(iso, locale);
@@ -44,7 +45,7 @@ export function SessionsCard({ sessions }: Props) {
     setPendingId(id);
     startTransition(async () => {
       const res = await revokeSession(id);
-      setResult(res.message);
+      setResult(say(res.message));
       setPendingId(null);
     });
   }
@@ -53,7 +54,7 @@ export function SessionsCard({ sessions }: Props) {
     setPendingId("__others__");
     startTransition(async () => {
       const res = await signOutOtherSessions();
-      setResult(res.message);
+      setResult(say(res.message));
       setPendingId(null);
     });
   }

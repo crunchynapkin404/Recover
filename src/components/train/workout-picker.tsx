@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useMessages } from "@/lib/i18n/client";
+import { useLocale, useMessages, useSay } from "@/lib/i18n/client";
 import { workoutName, workoutWhy } from "@/lib/i18n/workouts";
 import { useActionState, useMemo, useState } from "react";
 import {
@@ -43,6 +43,7 @@ export function WorkoutPicker({
   /** Recover's disagreement with adding anything here at all, if it has one. */
   warning: string | null;
 }) {
+  const say = useSay();
   const m = useMessages().train.picker;
   const locale = useLocale();
   const purposes: Record<string, string> = m.purposes;
@@ -151,7 +152,7 @@ export function WorkoutPicker({
           className={`text-caption ${state.ok ? "text-chart-2" : "text-ink-race"}`}
           role="status"
         >
-          {state.message}
+          {say(state.message)}
         </p>
       )}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useMessages } from "@/lib/i18n/client";
+import { useLocale, useMessages, useSay } from "@/lib/i18n/client";
 import { formatDate } from "@/lib/i18n/datetime";
 import { useActionState, useState, useTransition } from "react";
 import {
@@ -32,6 +32,7 @@ interface Props {
 }
 
 export function ApiTokensCard({ tokens }: Props) {
+  const say = useSay();
   const locale = useLocale();
   const m = useMessages().settings.tokens;
   const [createState, createAction, creating] = useActionState<
@@ -55,7 +56,7 @@ export function ApiTokensCard({ tokens }: Props) {
     setRevokingId(tokenId);
     startRevoke(async () => {
       const result = await revokeApiToken(tokenId);
-      setRevokeResult(result.message);
+      setRevokeResult(say(result.message));
       setRevokingId(null);
     });
   }
@@ -162,7 +163,9 @@ export function ApiTokensCard({ tokens }: Props) {
 
         {/* Status messages */}
         {createState && !createState.ok && (
-          <p className="text-destructive text-caption">{createState.message}</p>
+          <p className="text-destructive text-caption">
+            {say(createState.message)}
+          </p>
         )}
         {revokeResult && (
           <p className="text-muted-foreground text-caption">{revokeResult}</p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMessages } from "@/lib/i18n/client";
+import { useMessages, useSay } from "@/lib/i18n/client";
 import { useActionState, useRef, useState } from "react";
 import { Upload, CheckCircle, AlertTriangle, FileUp } from "lucide-react";
 import {
@@ -20,6 +20,7 @@ const EXAMPLE_HEADERS: Record<Tab, string> = {
 };
 
 export function ImportForm() {
+  const say = useSay();
   const [tab, setTab] = useState<Tab>("wellness");
   const [rowCount, setRowCount] = useState<number | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -173,7 +174,7 @@ export function ImportForm() {
               <p
                 className={`text-caption font-medium ${state.ok ? "text-success-ink" : "text-destructive-ink"}`}
               >
-                {state.message}
+                {say(state.message)}
               </p>
               {state.errors.length > 0 && (
                 <ul className="mt-2 space-y-1">

@@ -189,6 +189,17 @@ export const nl: Messages = {
     },
   },
   train: {
+    sessionTypes: {
+      Endurance: "Duur",
+      Intervals: "Intervallen",
+      Tempo: "Tempo",
+      Long: "Lang",
+      Strength: "Kracht",
+      Ride: "Rit",
+      Run: "Loop",
+      Recovery: "Herstel",
+      Brick: "Koppel",
+    },
     verdict: {
       race: (day, past) => `${day} ${past ? "was" : "is"} wedstrijddag`,
       single: (day, past, session) =>

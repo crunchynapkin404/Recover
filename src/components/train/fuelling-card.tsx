@@ -73,7 +73,8 @@ export function FuellingDetail({
           >
             <div className="mb-2 flex items-center justify-between gap-2">
               <p className="truncate text-caption font-semibold text-ink-primary">
-                {w.type} · {w.durationMins} min
+                {messagesFor(locale).train.sessionTypes[w.type] ?? w.type} ·{" "}
+                {w.durationMins} min
               </p>
               <span
                 className={`rounded-full border px-2 py-0.5 text-label font-bold uppercase tracking-wider ${confidenceTone(

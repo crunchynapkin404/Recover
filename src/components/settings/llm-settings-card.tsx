@@ -1,6 +1,6 @@
 "use client";
 
-import { useMessages } from "@/lib/i18n/client";
+import { useMessages, useSay } from "@/lib/i18n/client";
 import { useActionState, useState } from "react";
 import {
   saveLlmSettings,
@@ -33,6 +33,7 @@ interface Props {
 }
 
 export function LlmSettingsCard({ settings }: Props) {
+  const say = useSay();
   const t = useMessages().settings.llm;
   const [saveState, saveAction, saving] = useActionState<
     LlmActionResult | null,
@@ -46,7 +47,7 @@ export function LlmSettingsCard({ settings }: Props) {
     "anthropic" | "openai_compatible"
   >(settings?.providerType ?? "anthropic");
 
-  const message = deleteResult?.message ?? saveState?.message;
+  const message = say(deleteResult?.message ?? saveState?.message);
   const messageOk = deleteResult?.ok ?? saveState?.ok;
 
   async function handleDelete() {
