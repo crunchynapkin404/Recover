@@ -1,3 +1,4 @@
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { messagesFor } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import Link from "next/link";
@@ -42,6 +43,7 @@ export async function HistoryTab({
 }) {
   const locale = await getLocale();
   const m = messagesFor(locale).train.history;
+  const sportNames = messagesFor(locale).activity.sports;
   const allActivities = await db.query.activities.findMany({
     where: and(
       eq(schema.activities.userId, userId),
@@ -143,36 +145,21 @@ export async function HistoryTab({
       </div>
 
       {sports.length > 1 && (
-        <nav
-          aria-label={m.filterBySport}
-          className="hide-scrollbar -mx-6 mb-4 flex gap-1.5 overflow-x-auto px-6"
-        >
-          <Link
-            href={href({ sport: "" })}
-            aria-current={!sportFilter ? "true" : undefined}
-            className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-label font-bold uppercase tracking-wider transition-colors ${
-              !sportFilter
-                ? "bg-surface-overlay text-ink-primary"
-                : "bg-surface-raised text-ink-muted hover:text-ink-secondary"
-            }`}
-          >
-            {m.all}
-          </Link>
-          {sports.map((s) => (
-            <Link
-              key={s}
-              href={href({ sport: s })}
-              aria-current={sportFilter === s ? "true" : undefined}
-              className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-label font-bold uppercase tracking-wider transition-colors ${
-                sportFilter === s
-                  ? "bg-surface-overlay text-ink-primary"
-                  : "bg-surface-raised text-ink-muted hover:text-ink-secondary"
-              }`}
-            >
-              {s}
-            </Link>
-          ))}
-        </nav>
+        <SegmentedTabs
+          size="pill"
+          navLabel={m.filterBySport}
+          current="true"
+          className="hide-scrollbar -mx-6 mb-3 overflow-x-auto px-6 py-2"
+          active={sportFilter ?? ""}
+          items={[
+            { key: "", label: m.all, href: href({ sport: "" }) },
+            ...sports.map((s) => ({
+              key: s,
+              label: sportNames[s] ?? s,
+              href: href({ sport: s }),
+            })),
+          ]}
+        />
       )}
 
       <div className="pb-10">

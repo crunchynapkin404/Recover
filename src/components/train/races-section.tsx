@@ -126,7 +126,7 @@ function SportSelect({
   const m = useMessages().train.races;
   return (
     <>
-      <label className="label-micro" htmlFor={id}>
+      <label className="field-label" htmlFor={id}>
         {m.sport}
       </label>
       <select
@@ -188,7 +188,7 @@ function DemandFields({
   const m = useMessages().train.races;
   return (
     <>
-      <label className="label-micro" htmlFor={`${idPrefix}event-days`}>
+      <label className="field-label" htmlFor={`${idPrefix}event-days`}>
         {m.eventDays}
       </label>
       <input
@@ -202,7 +202,7 @@ function DemandFields({
         className="w-full rounded-xl border border-hairline px-3 py-2 text-caption text-ink-primary"
       />
 
-      <label className="label-micro" htmlFor={`${idPrefix}event-distance`}>
+      <label className="field-label" htmlFor={`${idPrefix}event-distance`}>
         {m.totalDistance}
       </label>
       <input
@@ -218,7 +218,7 @@ function DemandFields({
         className="w-full rounded-xl border border-hairline px-3 py-2 text-caption text-ink-primary"
       />
 
-      <label className="label-micro" htmlFor={`${idPrefix}event-elevation`}>
+      <label className="field-label" htmlFor={`${idPrefix}event-elevation`}>
         {m.totalElevation}
       </label>
       <input
@@ -234,7 +234,7 @@ function DemandFields({
         className="w-full rounded-xl border border-hairline px-3 py-2 text-caption text-ink-primary"
       />
 
-      <label className="label-micro" htmlFor={`${idPrefix}expected-finish`}>
+      <label className="field-label" htmlFor={`${idPrefix}expected-finish`}>
         {m.expectedFinish}
       </label>
       <input
@@ -414,7 +414,7 @@ function RaceDemandEditor({
           flows to it, to the morning insight and to the race debrief — a
           structured target schema would be guessing at what an athlete
           types before anyone has typed one. */}
-      <label className="label-micro" htmlFor={`edit-${race.id}-goal`}>
+      <label className="field-label" htmlFor={`edit-${race.id}-goal`}>
         {m.goal}
       </label>
       <input
@@ -637,7 +637,7 @@ export function RacesSection({ races, hideHeading = false }: Props) {
                             await setRaceStatus(race.id, status);
                           });
                         }}
-                        className="rounded-lg border border-hairline px-2 py-1 text-label text-ink-secondary focus:border-accent focus:outline-none disabled:opacity-50"
+                        className="h-11 rounded-lg border border-hairline px-2 text-label text-ink-secondary focus:border-accent focus:outline-none disabled:opacity-50"
                       >
                         {RACE_STATUSES.map((st) => (
                           <option key={st} value={st}>
@@ -654,7 +654,7 @@ export function RacesSection({ races, hideHeading = false }: Props) {
                             cur === race.id ? null : race.id
                           )
                         }
-                        className="rounded-full p-2 text-ink-secondary transition-colors hover:bg-surface-overlay hover:text-ink-primary disabled:opacity-50"
+                        className="inline-flex size-11 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-surface-overlay hover:text-ink-primary disabled:opacity-50"
                       >
                         <Pencil aria-hidden className="size-4" />
                       </button>
@@ -669,7 +669,7 @@ export function RacesSection({ races, hideHeading = false }: Props) {
                             });
                           }
                         }}
-                        className="rounded-full p-2 text-ink-secondary transition-colors hover:bg-chart-5/10 hover:text-chart-5 disabled:opacity-50"
+                        className="inline-flex size-11 items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-chart-5/10 hover:text-chart-5 disabled:opacity-50"
                       >
                         <Trash2 aria-hidden className="size-4" />
                       </button>

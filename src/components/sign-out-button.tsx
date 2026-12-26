@@ -12,6 +12,7 @@ export function SignOutButton() {
     <Button
       variant="ghost"
       size="sm"
+      className="tap-target"
       onClick={async () => {
         await authClient.signOut();
         router.push("/login");

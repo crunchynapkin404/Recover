@@ -290,7 +290,7 @@ export function PlanPreviewCard({
 
       <div className="flex flex-wrap items-end gap-3 border-t border-hairline pt-4">
         <div>
-          <label className="label-micro mb-1 block" htmlFor="plan-preview-days">
+          <label className="field-label mb-1" htmlFor="plan-preview-days">
             {m.daysPerWeek}
           </label>
           <input
@@ -305,10 +305,7 @@ export function PlanPreviewCard({
           />
         </div>
         <div>
-          <label
-            className="label-micro mb-1 block"
-            htmlFor="plan-preview-hours"
-          >
+          <label className="field-label mb-1" htmlFor="plan-preview-hours">
             {m.hoursPerWeek}
           </label>
           <input
