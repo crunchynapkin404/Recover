@@ -155,6 +155,16 @@ px-6 py-2`) rather than wrapping. A filter that is a labelled `nav` but does
   a pseudo-element, so it is 44px tall for real (`h-11`), and so are the
   buttons that sit in a row with one. Inline links in running text are exempt.
 
+## Charts
+
+Charts stay hand-rolled, server-rendered SVG. `ChartReadout`
+(`src/components/ui/chart-readout.tsx`) wraps one to give it what a stretched
+SVG cannot draw: a scale in a gutter at the right, the two ends of the x axis
+underneath, and the value at the point under the mouse or the last tap. Pass
+it strings that are already formatted, so locale and unit stay on the server.
+A chart is taller from `lg` up (`h-[90px] lg:h-40`). Never set `touch-action`
+on a chart: it takes pinch-zoom away.
+
 ## The three vocabularies
 
 Each exists so a state is expressed one way rather than N.

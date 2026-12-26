@@ -289,6 +289,7 @@ async function TrendsTab({
       <RangeTabs active={range} ranges={RANGES} href={href} />
 
       <BaselineTrendCard
+        endDate={daysAgo(0)}
         locale={locale}
         title={m.trends.hrv}
         values={fillDailyGaps(wellness, range, (w) => w.hrvMs)}
@@ -297,6 +298,7 @@ async function TrendsTab({
         unit="ms"
       />
       <BaselineTrendCard
+        endDate={daysAgo(0)}
         locale={locale}
         title={m.trends.restingHr}
         values={fillDailyGaps(wellness, range, (w) => w.restingHr)}
@@ -305,6 +307,7 @@ async function TrendsTab({
         unit="bpm"
       />
       <BaselineTrendCard
+        endDate={daysAgo(0)}
         locale={locale}
         title={m.trends.weight}
         values={fillDailyGaps(wellness, range, (w) => w.weightKg)}
@@ -315,6 +318,7 @@ async function TrendsTab({
       />
       {inRange.some((w) => w.vo2max != null) && (
         <BaselineTrendCard
+          endDate={daysAgo(0)}
           locale={locale}
           title={m.trends.vo2max}
           values={fillDailyGaps(wellness, range, (w) => w.vo2max)}
@@ -326,6 +330,7 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.bloodOxygenPct != null) && (
         <BaselineTrendCard
+          endDate={daysAgo(0)}
           locale={locale}
           title={m.trends.bloodOxygen}
           values={fillDailyGaps(wellness, range, (w) => w.bloodOxygenPct)}
@@ -336,6 +341,7 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.wristTempC != null) && (
         <BaselineTrendCard
+          endDate={daysAgo(0)}
           locale={locale}
           title={m.trends.wristTemp}
           values={fillDailyGaps(wellness, range, (w) => w.wristTempC)}
@@ -347,6 +353,7 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.bmi != null) && (
         <BaselineTrendCard
+          endDate={daysAgo(0)}
           locale={locale}
           title={m.trends.bmi}
           values={fillDailyGaps(wellness, range, (w) => w.bmi)}
@@ -358,6 +365,7 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.leanMassKg != null) && (
         <BaselineTrendCard
+          endDate={daysAgo(0)}
           locale={locale}
           title={m.trends.leanMass}
           values={fillDailyGaps(wellness, range, (w) => w.leanMassKg)}
@@ -369,6 +377,7 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.waistCm != null) && (
         <BaselineTrendCard
+          endDate={daysAgo(0)}
           locale={locale}
           title={m.trends.waist}
           values={fillDailyGaps(wellness, range, (w) => w.waistCm)}
@@ -380,6 +389,7 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.respiratoryRate != null) && (
         <BaselineTrendCard
+          endDate={daysAgo(0)}
           locale={locale}
           title={m.trends.respiratoryRate}
           values={fillDailyGaps(wellness, range, (w) => w.respiratoryRate)}
@@ -391,6 +401,7 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.sleepingHr != null) && (
         <BaselineTrendCard
+          endDate={daysAgo(0)}
           locale={locale}
           title={m.trends.sleepingHr}
           values={fillDailyGaps(wellness, range, (w) => w.sleepingHr)}
@@ -401,6 +412,7 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.hrvSdnnMs != null) && (
         <BaselineTrendCard
+          endDate={daysAgo(0)}
           locale={locale}
           title={m.trends.hrvSdnn}
           values={fillDailyGaps(wellness, range, (w) => w.hrvSdnnMs)}
@@ -413,6 +425,7 @@ async function TrendsTab({
           EventReadiness for a race's demand, a different concept. */}
       {inRange.some((w) => w.readiness != null) && (
         <BaselineTrendCard
+          endDate={daysAgo(0)}
           locale={locale}
           title={m.trends.readiness}
           values={fillDailyGaps(wellness, range, (w) => w.readiness)}
@@ -423,6 +436,7 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.steps != null) && (
         <BaselineTrendCard
+          endDate={daysAgo(0)}
           locale={locale}
           title={m.trends.steps}
           values={fillDailyGaps(wellness, range, (w) => w.steps)}
@@ -433,6 +447,7 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.hydrationL != null) && (
         <BaselineTrendCard
+          endDate={daysAgo(0)}
           locale={locale}
           title={m.trends.hydration}
           values={fillDailyGaps(wellness, range, (w) => w.hydrationL)}
@@ -669,6 +684,7 @@ async function SleepTab({
       )}
 
       <BaselineTrendCard
+        endDate={daysAgo(0)}
         locale={locale}
         title={m.trends.sleepDuration}
         values={fillDailyGaps(wellness, 90, (w) =>
@@ -684,6 +700,7 @@ async function SleepTab({
 
       {wellness.some((w) => w.sleepScore != null) && (
         <BaselineTrendCard
+          endDate={daysAgo(0)}
           locale={locale}
           title={m.trends.sleepScore}
           values={fillDailyGaps(wellness, 90, (w) => w.sleepScore)}
