@@ -1,11 +1,11 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useRef, useState, useTransition } from "react";
 import { blockMins, type AvailabilityBlock } from "@/lib/availability/types";
 import { formatAvailability, formatBlocks } from "@/lib/availability/format";
 import { setStandardWeekDay } from "@/app/plan/actions";
 import { BlockSheet } from "@/components/week/block-sheet";
-import { WEEKDAY_NAMES } from "@/lib/weekdays";
 
 interface Props {
   /** Monday-first, seven entries. */
@@ -22,6 +22,8 @@ interface Props {
  * overrides, only `availability_defaults` via `setStandardWeekDay`.
  */
 export function StandardWeek({ defaults, sports }: Props) {
+  const all = useMessages();
+  const m = all.train.availability;
   const [week, setWeek] = useState(defaults);
   const [open, setOpen] = useState<number | null>(null);
   const [pending, startTransition] = useTransition();
@@ -63,14 +65,11 @@ export function StandardWeek({ defaults, sports }: Props) {
     // `--surface-selected` is the token this repo built for exactly this
     // shape and stays distinct from the sheet's own fill in both themes.
     <div className="rounded-[2rem] border border-hairline bg-surface-selected p-6">
-      <p className="label-micro mb-1">Your standard week</p>
-      <p className="mb-5 text-label text-ink-muted">
-        The time you normally have. Any single day you change from the week view
-        overrides this — and keeps overriding it.
-      </p>
+      <p className="label-micro mb-1">{m.standardTitle}</p>
+      <p className="mb-5 text-label text-ink-muted">{m.standardIntro}</p>
 
       <ul className="mb-4">
-        {WEEKDAY_NAMES.map((name, i) => (
+        {all.weekdays.names.map((name, i) => (
           <li key={name} className="border-b border-hairline last:border-0">
             <button
               type="button"
@@ -90,7 +89,7 @@ export function StandardWeek({ defaults, sports }: Props) {
       </ul>
 
       <p className="text-center text-label text-ink-muted">
-        {formatAvailability(total)} in a standard week
+        {m.standardTotal(formatAvailability(total))}
       </p>
       {error && (
         <p className="mt-2 text-center text-label text-chart-5">{error}</p>
@@ -98,7 +97,7 @@ export function StandardWeek({ defaults, sports }: Props) {
 
       {open !== null && (
         <BlockSheet
-          dayLabel={WEEKDAY_NAMES[open]}
+          dayLabel={all.weekdays.names[open]}
           blocks={week[open]}
           sports={sports}
           onChange={(next) => stage(open, next)}

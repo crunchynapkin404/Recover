@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useState } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import { Plus, Trash2 } from "lucide-react";
@@ -46,11 +47,7 @@ export interface BlockSheetProps {
   unpinPending?: boolean;
 }
 
-const ENERGY_LEVELS: { value: Energy; label: string }[] = [
-  { value: "easy", label: "Easy" },
-  { value: "normal", label: "Normal" },
-  { value: "full", label: "Full gas" },
-];
+const ENERGY_LEVELS: Energy[] = ["easy", "normal", "full"];
 
 const NEW_BLOCK: AvailabilityBlock = {
   start: "18:00",
@@ -95,6 +92,7 @@ export function BlockSheet({
   unpinPending = false,
 }: BlockSheetProps) {
   const [error, setError] = useState<string | null>(null);
+  const m = useMessages().train.availability;
 
   function commit(next: AvailabilityBlock[]) {
     const invalid = validateBlocks(next);
@@ -155,7 +153,7 @@ export function BlockSheet({
           as an occurrence and make the zero claim un-literal.) */}
       <button
         type="button"
-        aria-label="Close"
+        aria-label={m.close}
         onClick={onClose}
         className="absolute inset-0 bg-scrim backdrop-blur-sm"
       />
@@ -163,7 +161,7 @@ export function BlockSheet({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`Availability for ${dayLabel}`}
+        aria-label={m.dialog(dayLabel)}
         className="glass relative max-h-[85svh] w-full max-w-lg overflow-y-auto rounded-t-[28px] px-6 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] pt-3"
       >
         <div
@@ -177,14 +175,12 @@ export function BlockSheet({
             onClick={onClose}
             className="shrink-0 text-label font-bold text-accent"
           >
-            Done
+            {m.done}
           </button>
         </div>
 
         {blocks.length === 0 ? (
-          <p className="mb-4 text-label text-ink-muted">
-            Rest — no time set for this day.
-          </p>
+          <p className="mb-4 text-label text-ink-muted">{m.restDay}</p>
         ) : (
           <ul className="mb-4 space-y-3">
             {blocks.map((b, i) => (
@@ -194,7 +190,7 @@ export function BlockSheet({
                     <input
                       type="time"
                       value={b.start ?? ""}
-                      aria-label={`Block ${i + 1} start time`}
+                      aria-label={m.blockStart(i + 1)}
                       onChange={(e) => patch(i, { start: e.target.value })}
                       className="rounded-lg border border-hairline px-2 py-1 text-label text-ink-primary"
                     />
@@ -204,14 +200,14 @@ export function BlockSheet({
                     <input
                       type="time"
                       value={b.end ?? ""}
-                      aria-label={`Block ${i + 1} end time`}
+                      aria-label={m.blockEnd(i + 1)}
                       onChange={(e) => patch(i, { end: e.target.value })}
                       className="rounded-lg border border-hairline px-2 py-1 text-label text-ink-primary"
                     />
                   </div>
                   <button
                     type="button"
-                    aria-label={`Remove block ${i + 1}`}
+                    aria-label={m.blockRemove(i + 1)}
                     onClick={() => commit(blocks.filter((_, j) => j !== i))}
                     className="rounded-full p-1.5 text-ink-muted transition-colors hover:bg-chart-5/10 hover:text-chart-5"
                   >
@@ -225,22 +221,22 @@ export function BlockSheet({
 
                 <div
                   role="group"
-                  aria-label={`Block ${i + 1} energy`}
+                  aria-label={m.blockEnergy(i + 1)}
                   className="mb-2 flex flex-wrap gap-1.5"
                 >
                   {ENERGY_LEVELS.map((e) => (
                     <button
-                      key={e.value}
+                      key={e}
                       type="button"
-                      aria-pressed={b.energy === e.value}
-                      onClick={() => patch(i, { energy: e.value })}
+                      aria-pressed={b.energy === e}
+                      onClick={() => patch(i, { energy: e })}
                       className={`rounded-full border px-3 py-1.5 text-label font-bold transition-colors ${
-                        b.energy === e.value
+                        b.energy === e
                           ? "border-hairline bg-accent text-primary-foreground"
                           : "border-hairline bg-surface-raised text-ink-secondary"
                       }`}
                     >
-                      {e.label}
+                      {m.energy[e]}
                     </button>
                   ))}
                 </div>
@@ -248,7 +244,7 @@ export function BlockSheet({
                 {sports.length > 1 && (
                   <div
                     role="group"
-                    aria-label={`Block ${i + 1} sports`}
+                    aria-label={m.blockSports(i + 1)}
                     className="flex flex-wrap gap-1.5"
                   >
                     {sports.map((s) => {
@@ -297,18 +293,18 @@ export function BlockSheet({
           className="flex w-full items-center justify-center gap-1.5 rounded-2xl border border-hairline bg-surface-overlay py-2.5 text-label font-bold text-ink-secondary"
         >
           <Plus aria-hidden className="size-3.5" />
-          Add a block
+          {m.addBlock}
         </button>
 
         {pinned && onUnpin && (
           <PendingButton
             type="button"
             pending={unpinPending}
-            pendingLabel="Restoring…"
+            pendingLabel={m.restoring}
             onClick={onUnpin}
             className="mt-2 flex w-full items-center justify-center rounded-2xl py-2.5 text-label font-bold text-ink-muted transition-colors hover:text-ink-primary"
           >
-            Back to your standard day
+            {m.backToStandardDay}
           </PendingButton>
         )}
       </div>

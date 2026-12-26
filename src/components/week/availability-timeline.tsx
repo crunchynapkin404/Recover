@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useRef, useState } from "react";
 import { Plus, SlidersHorizontal } from "lucide-react";
 import type { AvailabilityBlock } from "@/lib/availability/types";
@@ -18,7 +19,7 @@ import {
   trackWindow,
   type TrackWindow,
 } from "@/lib/availability/timeline";
-import { WEEKDAY_NAMES, WEEKDAY_SHORT } from "@/lib/weekdays";
+import { WEEKDAY_SHORT } from "@/lib/weekdays";
 
 export interface AvailabilityTimelineProps {
   /** Resolved blocks per day, Monday first. Exactly seven. */
@@ -142,7 +143,9 @@ function DayTrack({
   onChangeDay: (dayIndex: number, next: AvailabilityBlock[]) => void;
   onOpenDay: (dayIndex: number) => void;
 }) {
-  const dayName = WEEKDAY_NAMES[day];
+  const all = useMessages();
+  const m = all.train.availability;
+  const dayName = all.weekdays.names[day];
   // Computed once against the nominal track width and rendered as a FRACTION
   // of it, so the layout survives any container width with no resize observer
   // and no hydration mismatch.
@@ -314,7 +317,7 @@ function DayTrack({
           that. */}
       <div className="mb-1 flex items-center gap-2 px-4">
         <span className="shrink-0 text-label font-bold uppercase tracking-wider text-ink-muted">
-          {WEEKDAY_SHORT[day]}
+          {all.weekdays.short[day]}
         </span>
         {/* `formatBlocks`, exactly as the day list this replaced showed it —
             "07:00-08:00 · 1h 00m", or "Rest". The timeline conveys WHEN by
@@ -357,7 +360,7 @@ function DayTrack({
         )}
         <button
           type="button"
-          aria-label={`Add a block on ${dayName}`}
+          aria-label={m.addBlockOn(dayName)}
           disabled={full}
           onClick={() => {
             const next = addBlock(blocks, win);
@@ -369,7 +372,7 @@ function DayTrack({
         </button>
         <button
           type="button"
-          aria-label={`Edit ${dayName} precisely`}
+          aria-label={m.editPrecisely(dayName)}
           onClick={() => onOpenDay(day)}
           className="tap-target shrink-0 scroll-mb-52 rounded-full p-1 text-ink-muted"
         >
@@ -389,7 +392,7 @@ function DayTrack({
             and a second control here would be two ways to say one thing. */}
         {placed.length === 0 && untimed.length > 0 && (
           <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-label text-ink-muted">
-            No time set
+            {m.noTimeSet}
           </span>
         )}
         {/* THE PILL CARRIES NO TEXT, and that is a finding from the capture,
@@ -517,11 +520,11 @@ function DayTrack({
               <button
                 type="button"
                 data-untimed={idOf(day, i)}
-                aria-label={`Set a time for ${describeBlock(dayName, b)}`}
+                aria-label={m.setTimeFor(describeBlock(dayName, b))}
                 onClick={() => onOpenDay(day)}
                 className="scroll-mb-52 rounded-full border border-accent bg-surface-overlay px-2 py-0.5 text-label font-bold text-accent"
               >
-                {formatAvailability(blockMins(b))} · set a time
+                {m.setATime(formatAvailability(blockMins(b)))}
               </button>
             </li>
           ))}

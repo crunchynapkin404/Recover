@@ -351,6 +351,71 @@ export const nl: Messages = {
         `Je agenda biedt ${hours}: genoeg om hem uit te rijden, niet om te racen.`,
       offersInstead: (hours) => `Je agenda biedt in plaats daarvan ${hours}.`,
     },
+    eventReadiness: {
+      verdict: {
+        ready: "Je bent hier klaar voor.",
+        on_track: "Op schema. Het plan brengt je er.",
+        tight: "Krap. Eén gemiste week en het schuift.",
+        not_realistic: "Vanaf hier niet realistisch.",
+      },
+      longest: {
+        Bike: "langste rit",
+        Run: "langste loop",
+        Triathlon: "langste fietsonderdeel",
+      },
+      verb: { Bike: "rijden", Run: "lopen", Triathlon: "doen" },
+      weeks: (n) => (n === 1 ? "1 week" : `${n} weken`),
+      noDemand: "Nog geen cijfer voor wat de wedstrijd vraagt.",
+      noVerdict: "Nog geen oordeel.",
+      asks: (weekly, longestNoun, longest, togo) =>
+        `Vraagt ongeveer ${weekly} per week, en een ${longestNoun} van ongeveer ${longest}. Nog ${togo} te gaan.`,
+      gapKnown: (needed, available, verb) =>
+        `Het gat dichten vraagt ${needed} gestaag opbouwen, en er zijn er ${available}. Je kunt hem nog steeds ${verb}. Ga erin met kennis van wat hij vraagt.`,
+      gapUnknown: (verb) =>
+        `Er is hier geen recente training om op voort te bouwen, dus er is geen eerlijke schatting van hoe lang het gat dichten duurt. Je kunt hem nog steeds ${verb}. Ga erin met kennis van wat hij vraagt.`,
+      averageDay:
+        "Geredeneerd vanuit een gemiddelde dag. Voeg per dag afstand en hoogtemeters toe aan deze wedstrijd voor een scherper doel voor de langste rit.",
+    },
+    availability: {
+      thisWeekHeading: "Beschikbaarheid deze week",
+      nextWeekHeading: "Beschikbaarheid volgende week",
+      thisWeek: "Deze week",
+      nextWeek: "Volgende week",
+      thisWeekLower: "deze week",
+      nextWeekLower: "volgende week",
+      weekChoice: "Week voor beschikbaarheid",
+      intro:
+        "Wanneer je kunt trainen. De week plant zichzelf om deze blokken heen.",
+      total: (time, week) => `${time} ${week}`,
+      losing: (maintenance, ctl, week) =>
+        `Dat is minder dan de ${maintenance} die nodig is om je fitheid vast te houden. CTL zakt ${week} naar verwachting tot ongeveer ${ctl}.`,
+      holding: (week, target) =>
+        `Genoeg om je fitheid vast te houden, niet om op te bouwen. Het plan van ${week} vraagt ongeveer ${target}.`,
+      restoring: "Terugzetten…",
+      backToStandardWeek: "Terug naar je standaardweek",
+      backToStandardDay: "Terug naar je standaarddag",
+      confirmWeek: "Week bevestigen",
+      standardTitle: "Je standaardweek",
+      standardIntro:
+        "De tijd die je normaal hebt. Elke losse dag die je in het weekoverzicht aanpast gaat hierboven, en blijft dat doen.",
+      standardTotal: (time) => `${time} in een standaardweek`,
+      addBlockOn: (day) => `Blok toevoegen op ${day}`,
+      editPrecisely: (day) => `${day} precies bewerken`,
+      noTimeSet: "Geen tijd ingesteld",
+      setTimeFor: (block) => `Tijd instellen voor ${block}`,
+      setATime: (time) => `${time} · stel een tijd in`,
+      energy: { easy: "Rustig", normal: "Normaal", full: "Vol gas" },
+      close: "Sluiten",
+      done: "Klaar",
+      dialog: (day) => `Beschikbaarheid voor ${day}`,
+      restDay: "Rust. Geen tijd ingesteld voor deze dag.",
+      blockStart: (n) => `Begintijd blok ${n}`,
+      blockEnd: (n) => `Eindtijd blok ${n}`,
+      blockRemove: (n) => `Blok ${n} verwijderen`,
+      blockEnergy: (n) => `Energie blok ${n}`,
+      blockSports: (n) => `Sporten blok ${n}`,
+      addBlock: "Blok toevoegen",
+    },
     fitness: {
       fitness: "Fitheid",
       fatigue: "Vermoeidheid",

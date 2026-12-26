@@ -1,5 +1,7 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
+import type { Messages } from "@/lib/i18n/messages";
 import { useActionState, useState, useTransition } from "react";
 import { blockMins, type AvailabilityBlock } from "@/lib/availability/types";
 import { formatAvailability } from "@/lib/availability/format";
@@ -9,7 +11,6 @@ import { BlockSheet } from "./block-sheet";
 import { AvailabilityTimeline } from "./availability-timeline";
 import { PinnedAction } from "./pinned-action";
 import { PendingButton } from "@/components/ui/pending-button";
-import { WEEKDAY_NAMES } from "@/lib/weekdays";
 
 export interface IntakeState {
   message: string;
@@ -44,12 +45,23 @@ interface Props {
   heading?: string;
 }
 
-function verdictLine(v: Verdict, weekLabel: string): string | null {
+function verdictLine(
+  v: Verdict,
+  weekLabel: string,
+  m: Messages["train"]["availability"]
+): string | null {
   if (v.kind === "losing") {
-    return `That's under the ${formatAvailability(Math.round(v.maintenanceHrs * 60))} it takes to hold your fitness — CTL is projected to fall to about ${Math.round(v.projectedCtl)} ${weekLabel}.`;
+    return m.losing(
+      formatAvailability(Math.round(v.maintenanceHrs * 60)),
+      Math.round(v.projectedCtl),
+      weekLabel
+    );
   }
   if (v.kind === "holding") {
-    return `Enough to hold your fitness, not to build it — ${weekLabel}'s plan asks for about ${formatAvailability(Math.round(v.targetHrs * 60))}.`;
+    return m.holding(
+      weekLabel,
+      formatAvailability(Math.round(v.targetHrs * 60))
+    );
   }
   return null;
 }
@@ -82,8 +94,10 @@ export function IntakeForm({
   sports,
   action,
   weekStart = "",
-  heading = "This week's availability",
+  heading,
 }: Props) {
+  const all = useMessages();
+  const m = all.train.availability;
   const [state, formAction, pending] = useActionState(action, { message: "" });
   const [week, setWeek] = useState(resolved);
   const [openDay, setOpenDay] = useState<number | null>(null);
@@ -116,8 +130,8 @@ export function IntakeForm({
   // derived strings must follow the exact same mode, not just the heading's
   // own text, so they never contradict it the way "this week" did while
   // `heading` already said "Next week's availability".
-  const weekLabel = weekStart ? "next week" : "this week";
-  const warning = verdictLine(verdict, weekLabel);
+  const weekLabel = weekStart ? m.nextWeekLower : m.thisWeekLower;
+  const warning = verdictLine(verdict, weekLabel, m);
 
   function unpin(i: number) {
     startTransition(async () => {
@@ -139,10 +153,8 @@ export function IntakeForm({
       className="rounded-[2rem] border border-hairline bg-surface-selected p-4"
     >
       <input type="hidden" name="weekStart" value={weekStart} />
-      <p className="label-micro mb-1">{heading}</p>
-      <p className="mb-5 text-label text-ink-muted">
-        When you can train — the week plans itself around these blocks.
-      </p>
+      <p className="label-micro mb-1">{heading ?? m.thisWeekHeading}</p>
+      <p className="mb-5 text-label text-ink-muted">{m.intro}</p>
 
       {/* Total + warning render BEFORE the day list, not after it, so
           PinnedAction (below) is always the day list's immediate DOM
@@ -156,7 +168,7 @@ export function IntakeForm({
           removes the inversion outright rather than relying on the band's
           blur to paper over it. */}
       <p className="mb-2 text-center text-label text-ink-muted">
-        {`${formatAvailability(totalMins)} ${weekLabel}`}
+        {m.total(formatAvailability(totalMins), weekLabel)}
       </p>
       {warning && (
         <p className="mb-5 text-center text-label leading-relaxed text-chart-3">
@@ -198,11 +210,11 @@ export function IntakeForm({
         <PendingButton
           type="button"
           pending={unpinning}
-          pendingLabel="Restoring…"
+          pendingLabel={m.restoring}
           onClick={unpinWeek}
           className="mb-4 flex w-full items-center justify-center rounded-2xl border border-hairline py-2.5 text-label font-bold text-ink-muted transition-colors hover:text-ink-primary"
         >
-          Back to your standard week
+          {m.backToStandardWeek}
         </PendingButton>
       )}
 
@@ -216,7 +228,7 @@ export function IntakeForm({
       ))}
 
       <PinnedAction
-        label="Confirm week"
+        label={m.confirmWeek}
         formAction={formAction}
         pending={pending}
         // This form now renders only inside the "availability" sheet
@@ -227,7 +239,7 @@ export function IntakeForm({
 
       {openDay !== null && (
         <BlockSheet
-          dayLabel={WEEKDAY_NAMES[openDay]}
+          dayLabel={all.weekdays.names[openDay]}
           blocks={week[openDay]}
           sports={sports}
           onChange={(next) =>

@@ -361,6 +361,75 @@ export const en = {
       offersInstead: (hours: string) =>
         `Your calendar offers ${hours} instead.`,
     },
+    eventReadiness: {
+      verdict: {
+        ready: "You are ready for this.",
+        on_track: "On track — the plan gets you there.",
+        tight: "Tight. One missed week and it slips.",
+        not_realistic: "Not realistic from here.",
+      },
+      longest: {
+        Bike: "longest ride",
+        Run: "longest run",
+        Triathlon: "longest bike leg",
+      },
+      verb: { Bike: "ride", Run: "run", Triathlon: "race" },
+      weeks: (n: number) => (n === 1 ? "1 week" : `${n} weeks`),
+      noDemand: "No demand figure yet.",
+      noVerdict: "No verdict yet.",
+      asks: (
+        weekly: string,
+        longestNoun: string,
+        longest: string,
+        togo: string
+      ) =>
+        `Asks about ${weekly} a week, and a ${longestNoun} of about ${longest}. ${togo} to go.`,
+      gapKnown: (needed: string, available: string, verb: string) =>
+        `Closing the gap needs ${needed} of steady building, and there are ${available}. You can still ${verb} it — go in knowing what it asks.`,
+      gapUnknown: (verb: string) =>
+        `There is no recent training here to build from, so there is no honest estimate of how long closing the gap would take. You can still ${verb} it — go in knowing what it asks.`,
+      averageDay:
+        "Reasoning from an average day — add per-day distance and climbing to this event for a sharper longest-ride target.",
+    },
+    availability: {
+      thisWeekHeading: "This week's availability",
+      nextWeekHeading: "Next week's availability",
+      thisWeek: "This week",
+      nextWeek: "Next week",
+      thisWeekLower: "this week",
+      nextWeekLower: "next week",
+      weekChoice: "Availability week",
+      intro: "When you can train — the week plans itself around these blocks.",
+      total: (time: string, week: string) => `${time} ${week}`,
+      losing: (maintenance: string, ctl: number, week: string) =>
+        `That's under the ${maintenance} it takes to hold your fitness — CTL is projected to fall to about ${ctl} ${week}.`,
+      holding: (week: string, target: string) =>
+        `Enough to hold your fitness, not to build it — ${week}'s plan asks for about ${target}.`,
+      restoring: "Restoring…",
+      backToStandardWeek: "Back to your standard week",
+      backToStandardDay: "Back to your standard day",
+      confirmWeek: "Confirm week",
+      standardTitle: "Your standard week",
+      standardIntro:
+        "The time you normally have. Any single day you change from the week view overrides this — and keeps overriding it.",
+      standardTotal: (time: string) => `${time} in a standard week`,
+      addBlockOn: (day: string) => `Add a block on ${day}`,
+      editPrecisely: (day: string) => `Edit ${day} precisely`,
+      noTimeSet: "No time set",
+      setTimeFor: (block: string) => `Set a time for ${block}`,
+      setATime: (time: string) => `${time} · set a time`,
+      energy: { easy: "Easy", normal: "Normal", full: "Full gas" },
+      close: "Close",
+      done: "Done",
+      dialog: (day: string) => `Availability for ${day}`,
+      restDay: "Rest — no time set for this day.",
+      blockStart: (n: number) => `Block ${n} start time`,
+      blockEnd: (n: number) => `Block ${n} end time`,
+      blockRemove: (n: number) => `Remove block ${n}`,
+      blockEnergy: (n: number) => `Block ${n} energy`,
+      blockSports: (n: number) => `Block ${n} sports`,
+      addBlock: "Add a block",
+    },
     fitness: {
       fitness: "Fitness",
       fatigue: "Fatigue",
