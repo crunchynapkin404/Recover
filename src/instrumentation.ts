@@ -22,19 +22,15 @@ export async function register() {
     console.error("owner seeding failed:", err);
   }
 
-  // In-process scheduler (self-host path). pg driver only; the serverless
-  // path uses /api/cron instead. globalThis guard survives dev hot reloads.
-  if (
-    process.env.DATABASE_DRIVER === "pg" &&
-    !globalThis.__recoverSchedulerStarted
-  ) {
+  // In-process scheduler. globalThis guard survives dev hot reloads.
+  // setInterval fires on the minute whether or not the last tick returned;
+  // runGuardedTick is what keeps two from running at once.
+  if (!globalThis.__recoverSchedulerStarted) {
     globalThis.__recoverSchedulerStarted = true;
-    const { ensureJobsForConnections, runSchedulerTick } =
-      await import("@/lib/sync/scheduler");
+    const { runGuardedTick } = await import("@/lib/sync/scheduler");
     const tick = async () => {
       try {
-        await ensureJobsForConnections();
-        await runSchedulerTick();
+        await runGuardedTick();
       } catch (err) {
         console.error("scheduler tick failed:", err);
       }

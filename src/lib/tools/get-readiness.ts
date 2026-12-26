@@ -2,6 +2,7 @@ import { z } from "zod";
 import { eq, desc } from "drizzle-orm";
 import * as schema from "@/lib/db/schema";
 import type { ToolDefinition, ToolContext } from "./registry";
+import { getUserTimezone, todayYmd } from "@/lib/timezone";
 
 const parameters = z.object({});
 
@@ -20,7 +21,7 @@ async function execute(_args: z.infer<typeof parameters>, ctx: ToolContext) {
   }
 
   const scored = recent.find((m) => m.readiness != null) ?? recent[0];
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayYmd(await getUserTimezone(ctx.userId));
 
   return {
     date: scored.date,

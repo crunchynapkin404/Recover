@@ -12,7 +12,7 @@ vulnerability** on this repository. You'll get a response as soon as
 realistically possible for a spare-time project — usually within a week.
 
 Please include reproduction steps and the deployment mode (docker compose,
-from source, Vercel).
+from source).
 
 ## Supported versions
 

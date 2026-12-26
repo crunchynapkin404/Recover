@@ -1,8 +1,12 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import type { DayEntry } from "@/lib/daily-log";
+import { useLocale, useMessages, useSay } from "@/lib/i18n/client";
+import { formatMonth, formatWeekdayDay } from "@/lib/i18n/datetime";
+import { useActionState, useEffect, useState, useTransition } from "react";
+import { useDictation } from "@/lib/use-dictation";
 import { PendingButton } from "@/components/ui/pending-button";
-import { CheckCircle, Star } from "lucide-react";
+import { CheckCircle, Mic, Star } from "lucide-react";
 import { logWellness, type ActionResult } from "@/app/wellness/actions";
 import { setUsualBehaviorTags } from "@/app/journal/actions";
 import { ALL_DAY_FLAGS, type DayFlag } from "@/lib/day-flags";
@@ -16,15 +20,7 @@ function localYmd(d: Date): string {
   return d.toLocaleDateString("en-CA");
 }
 
-interface DayEntry {
-  energy: number | null;
-  soreness: number | null;
-  stress: number | null;
-  mood: string | null;
-  tags: string[] | null;
-  dayFlags: DayFlag[] | null;
-  notes: string | null;
-}
+export type { DayEntry };
 
 interface Props {
   syncedHrv: number | null;
@@ -43,6 +39,15 @@ interface Props {
    * regression guard.
    */
   usualTags: string[];
+  /**
+   * Set when the form is the check-in sheet on Today. There is one daily log
+   * and this is it: the sheet used to be a second, shorter form that saved
+   * the same row without reading it first, so a morning check-in after an
+   * evening journal entry started from blank sliders. In the sheet the form
+   * is for `date` only (no day strip), opens on the sliders, and closes the
+   * sheet once saved.
+   */
+  sheet?: { date: string; onSaved: () => void };
 }
 
 const MOODS = [
@@ -69,11 +74,11 @@ function moodIndexOrNull(mood: string | null | undefined): number | null {
 
 const BEHAVIOR_TAGS = [
   {
-    group: "Lifestyle & Nutrition",
+    group: "lifestyle",
     tags: ["☕ Caffeine", "🍷 Alcohol", "💧 Hydration", "📱 Screen Time"],
   },
   {
-    group: "Recovery & Supplements",
+    group: "recovery",
     tags: ["🧘 Meditation", "🧊 Cold Exposure", "💊 Creatine"],
   },
 ] as const;
@@ -86,13 +91,19 @@ export function JournalForm({
   entriesByDate,
   hasActiveConnection,
   usualTags,
+  sheet,
 }: Props) {
+  const say = useSay();
+  const locale = useLocale();
+  const log = useMessages().log;
+  const m = log.journal;
   const [state, action, pending] = useActionState<
     ActionResult | null,
     FormData
   >(logWellness, null);
 
-  const todayYmd = localYmd(new Date());
+  // The sheet's day is the server's "today", the one the entry was read for.
+  const todayYmd = sheet?.date ?? localYmd(new Date());
   const todayEntry = entriesByDate[todayYmd];
 
   const [selectedMood, setSelectedMood] = useState<number | null>(() => {
@@ -141,7 +152,19 @@ export function JournalForm({
   const [manualWeight, setManualWeight] = useState<string>("");
   const [activeStep, setActiveStep] = useState<
     "feeling" | "sliders" | "vitals"
-  >("feeling");
+  >(sheet ? "sliders" : "feeling");
+  const dictation = useDictation((chunk) =>
+    setNotes((prev) => (prev ? `${prev} ${chunk}` : chunk))
+  );
+
+  // The sheet owns what "saved" means (it closes itself); the form on Body
+  // just shows the action's message. Keyed on `state` alone: a new result
+  // object arrives once per save.
+  const onSaved = sheet?.onSaved;
+  useEffect(() => {
+    if (state?.ok) onSaved?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
 
   const toggleDayFlag = (flag: DayFlag) => {
     setDayFlags((prev) => {
@@ -219,57 +242,58 @@ export function JournalForm({
       ymd: localYmd(d),
       // The month, not "Oct 24": the day number sits in the circle below,
       // and repeating it made the button read "Oct 24 24".
-      label:
-        i === 4 ? "Today" : d.toLocaleDateString("en-US", { month: "short" }),
+      label: i === 4 ? m.today : formatMonth(d, locale),
       day: d.getDate(),
     };
   });
 
   return (
-    <div className="space-y-6 pt-2">
+    <div className="space-y-6 pt-2" data-on-overlay={sheet ? "" : undefined}>
       {/* Calendar strip — selects which date the entry is for */}
-      <section
-        aria-label="Choose the day to log"
-        className="hide-scrollbar -mx-6 flex gap-4 overflow-x-auto px-6 py-2"
-      >
-        {days.map((d) => {
-          const active = selectedDate === d.ymd;
-          const hasEntry = !!entriesByDate[d.ymd];
-          return (
-            <button
-              key={d.ymd}
-              type="button"
-              onClick={() => switchDay(d.ymd)}
-              aria-pressed={active}
-              // Contains what the button shows ("Oct" over "24"), WCAG 2.5.3
-              // Label in Name, so a speech user can say what they see.
-              aria-label={`Log for ${d.label} ${d.day}${hasEntry ? " (logged)" : ""}`}
-              className="flex min-w-[48px] flex-col items-center gap-2"
-            >
-              <span
-                className={`text-label font-bold uppercase ${active ? "text-chart-2" : "text-ink-muted"}`}
+      {!sheet && (
+        <section
+          aria-label={m.chooseDay}
+          className="hide-scrollbar -mx-6 flex gap-4 overflow-x-auto px-6 py-2"
+        >
+          {days.map((d) => {
+            const active = selectedDate === d.ymd;
+            const hasEntry = !!entriesByDate[d.ymd];
+            return (
+              <button
+                key={d.ymd}
+                type="button"
+                onClick={() => switchDay(d.ymd)}
+                aria-pressed={active}
+                // Contains what the button shows ("Oct" over "24"), WCAG 2.5.3
+                // Label in Name, so a speech user can say what they see.
+                aria-label={m.logFor(d.label, d.day, hasEntry)}
+                className="flex min-w-[48px] flex-col items-center gap-2"
               >
-                {d.label}
-              </span>
-              {/* A real space between label and number: invisible in the
+                <span
+                  className={`text-label font-bold uppercase ${active ? "text-chart-2" : "text-ink-muted"}`}
+                >
+                  {d.label}
+                </span>
+                {/* A real space between label and number: invisible in the
                   column layout, but without it the visible text reads as one
                   word ("Oct24") to checks of the name against it. */}{" "}
-              <div
-                className={`glass relative flex h-10 w-10 items-center justify-center rounded-full text-label font-bold ${
-                  active
-                    ? "text-ink-primary ring-2 ring-accent ring-offset-2 ring-offset-surface-base"
-                    : "text-ink-muted"
-                }`}
-              >
-                {d.day}
-                {hasEntry && (
-                  <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-accent" />
-                )}
-              </div>
-            </button>
-          );
-        })}
-      </section>
+                <div
+                  className={`glass relative flex h-10 w-10 items-center justify-center rounded-full text-label font-bold ${
+                    active
+                      ? "text-ink-primary ring-2 ring-accent ring-offset-2 ring-offset-surface-base"
+                      : "text-ink-muted"
+                  }`}
+                >
+                  {d.day}
+                  {hasEntry && (
+                    <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-accent" />
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </section>
+      )}
 
       <form action={action} className="space-y-3">
         <input type="hidden" name="date" value={selectedDate} />
@@ -307,13 +331,13 @@ export function JournalForm({
               ) : undefined
             }
           >
-            <span className="label-micro">1. Subjective Feeling</span>
+            <span className="label-micro">{m.stepFeeling}</span>
           </CollapsibleTrigger>
           <CollapsiblePanel>
             <div
               className="flex justify-between p-5 pt-4"
               role="radiogroup"
-              aria-label="Mood"
+              aria-label={m.mood}
             >
               {MOODS.map((mood, i) => (
                 <button
@@ -321,7 +345,7 @@ export function JournalForm({
                   type="button"
                   role="radio"
                   aria-checked={selectedMood === i}
-                  aria-label={`Mood: ${mood.label}`}
+                  aria-label={m.moodIs(log.moods[mood.label])}
                   onClick={() => {
                     setSelectedMood(selectedMood === i ? null : i);
                     setActiveStep("sliders");
@@ -345,39 +369,39 @@ export function JournalForm({
           onOpenChange={(open) => open && setActiveStep("sliders")}
         >
           <CollapsibleTrigger>
-            <span className="label-micro">2. Wellness Sliders</span>
+            <span className="label-micro">{m.stepSliders}</span>
           </CollapsibleTrigger>
           <CollapsiblePanel>
             <div className="space-y-6 p-5 pt-4">
               {(
                 [
                   [
-                    "Energy",
+                    m.energy,
                     energy,
                     setEnergy,
                     "text-chart-2",
-                    "Drained",
-                    "Energized",
+                    m.drained,
+                    m.energized,
                     true,
                     7,
                   ],
                   [
-                    "Muscle Soreness",
+                    m.soreness,
                     soreness,
                     setSoreness,
                     "text-chart-3",
-                    "None",
-                    "Very sore",
+                    m.none,
+                    m.verySore,
                     false,
                     4,
                   ],
                   [
-                    "Stress",
+                    m.stress,
                     stress,
                     setStress,
                     "text-chart-1",
-                    "Calm",
-                    "Overwhelmed",
+                    m.calm,
+                    m.overwhelmed,
                     false,
                     4,
                   ],
@@ -417,8 +441,8 @@ export function JournalForm({
                       value={value ?? resting}
                       aria-label={
                         value == null
-                          ? `${label}: not answered`
-                          : `${label}: ${value} of 10`
+                          ? m.notAnswered(label)
+                          : m.ofTen(label, value)
                       }
                       onPointerDown={() => setter((v) => v ?? resting)}
                       onKeyDown={() => setter((v) => v ?? resting)}
@@ -445,7 +469,7 @@ export function JournalForm({
                 onClick={() => setActiveStep("vitals")}
                 className="w-full rounded-2xl bg-surface-overlay py-3 text-label font-bold text-ink-secondary transition-colors hover:bg-surface-raised"
               >
-                Continue
+                {m.continue}
               </button>
             </div>
           </CollapsiblePanel>
@@ -457,10 +481,10 @@ export function JournalForm({
           onOpenChange={(open) => open && setActiveStep("vitals")}
         >
           <CollapsibleTrigger>
-            <span className="label-micro">3. Vitals Check</span>
+            <span className="label-micro">{m.stepVitals}</span>
             {hasActiveConnection && (
               <span className="text-label font-bold uppercase text-ink-muted">
-                intervals.icu synced
+                {m.synced}
               </span>
             )}
           </CollapsibleTrigger>
@@ -469,10 +493,9 @@ export function JournalForm({
               {/* Manual vitals — shown when no integration provides them automatically */}
               {!hasActiveConnection && (
                 <div className="glass rounded-[2rem] p-6">
-                  <h3 className="label-micro mb-6">Today&apos;s Vitals</h3>
+                  <h3 className="label-micro mb-6">{m.vitalsTitle}</h3>
                   <p className="mb-4 text-label text-ink-muted">
-                    Enter your morning readings. Log HRV &amp; resting HR daily
-                    to unlock your readiness score after 14 days.
+                    {m.vitalsIntro}
                   </p>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
@@ -480,7 +503,7 @@ export function JournalForm({
                         htmlFor="manual-hrv"
                         className="mb-1 block text-label font-bold uppercase text-ink-muted"
                       >
-                        HRV (ms)
+                        {m.hrv}
                       </label>
                       <input
                         id="manual-hrv"
@@ -491,7 +514,7 @@ export function JournalForm({
                         step={0.1}
                         value={manualHrv}
                         onChange={(e) => setManualHrv(e.target.value)}
-                        placeholder="e.g. 55"
+                        placeholder={m.eg("55")}
                         className="w-full rounded-xl border border-hairline bg-surface-overlay px-3 py-2 text-caption text-ink-primary outline-none placeholder:text-ink-muted focus:border-accent"
                       />
                     </div>
@@ -500,7 +523,7 @@ export function JournalForm({
                         htmlFor="manual-rhr"
                         className="mb-1 block text-label font-bold uppercase text-ink-muted"
                       >
-                        Resting HR (bpm)
+                        {m.restingHr}
                       </label>
                       <input
                         id="manual-rhr"
@@ -511,7 +534,7 @@ export function JournalForm({
                         step={1}
                         value={manualRhr}
                         onChange={(e) => setManualRhr(e.target.value)}
-                        placeholder="e.g. 58"
+                        placeholder={m.eg("58")}
                         className="w-full rounded-xl border border-hairline bg-surface-overlay px-3 py-2 text-caption text-ink-primary outline-none placeholder:text-ink-muted focus:border-accent"
                       />
                     </div>
@@ -520,7 +543,7 @@ export function JournalForm({
                         htmlFor="manual-sleep"
                         className="mb-1 block text-label font-bold uppercase text-ink-muted"
                       >
-                        Sleep (hours)
+                        {m.sleepHours}
                       </label>
                       <input
                         id="manual-sleep"
@@ -531,7 +554,7 @@ export function JournalForm({
                         step={0.25}
                         value={manualSleep}
                         onChange={(e) => setManualSleep(e.target.value)}
-                        placeholder="e.g. 7.5"
+                        placeholder={m.eg("7.5")}
                         className="w-full rounded-xl border border-hairline bg-surface-overlay px-3 py-2 text-caption text-ink-primary outline-none placeholder:text-ink-muted focus:border-accent"
                       />
                     </div>
@@ -540,7 +563,7 @@ export function JournalForm({
                         htmlFor="manual-weight"
                         className="mb-1 block text-label font-bold uppercase text-ink-muted"
                       >
-                        Weight (kg)
+                        {m.weight}
                       </label>
                       <input
                         id="manual-weight"
@@ -551,7 +574,7 @@ export function JournalForm({
                         step={0.1}
                         value={manualWeight}
                         onChange={(e) => setManualWeight(e.target.value)}
-                        placeholder="e.g. 72"
+                        placeholder={m.eg("72")}
                         className="w-full rounded-xl border border-hairline bg-surface-overlay px-3 py-2 text-caption text-ink-primary outline-none placeholder:text-ink-muted focus:border-accent"
                       />
                     </div>
@@ -594,12 +617,12 @@ export function JournalForm({
 
         {/* 4. Behavior tags */}
         <div className="glass rounded-[2rem] p-6">
-          <h3 className="label-micro mb-6">Behavior Tags</h3>
+          <h3 className="label-micro mb-6">{m.tagsTitle}</h3>
           <div className="space-y-6">
             {BEHAVIOR_TAGS.map((group) => (
               <div key={group.group}>
                 <h4 className="mb-3 text-label font-bold uppercase text-ink-muted">
-                  {group.group}
+                  {log.tagGroups[group.group]}
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {group.tags.map((tag) => (
@@ -612,7 +635,7 @@ export function JournalForm({
                         activeTags.has(tag) ? "tag-active" : ""
                       }`}
                     >
-                      {tag}
+                      {log.tags[tag] ?? tag}
                     </button>
                   ))}
                 </div>
@@ -632,13 +655,13 @@ export function JournalForm({
             pendingLabel={
               <>
                 <Star aria-hidden className="size-3" />
-                Saving…
+                {log.saving}
               </>
             }
             className="mt-6 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-surface-overlay py-2.5 text-label font-bold uppercase tracking-wide text-ink-secondary transition-colors hover:bg-surface-raised disabled:opacity-50"
           >
             <Star aria-hidden className="size-3" />
-            {rememberSaved ? "Saved as your usual" : "Remember these as usual"}
+            {rememberSaved ? m.savedAsUsual : m.rememberAsUsual}
           </PendingButton>
         </div>
 
@@ -646,13 +669,13 @@ export function JournalForm({
             Visually distinct from behavior tags above: a tag is a choice you
             want measured, a flag is a fact that discounts the measurement. */}
         <div className="glass rounded-[2rem] p-6">
-          <h3 className="label-micro mb-4">Anything unusual today?</h3>
+          <h3 className="label-micro mb-4">{m.unusualTitle}</h3>
           <div
             className="flex flex-wrap gap-2"
             role="group"
-            aria-label="Day flags"
+            aria-label={m.dayFlags}
           >
-            {ALL_DAY_FLAGS.map(({ key, emoji, label }) => (
+            {ALL_DAY_FLAGS.map(({ key, emoji }) => (
               <button
                 key={key}
                 type="button"
@@ -662,14 +685,11 @@ export function JournalForm({
                   dayFlags.has(key) ? "tag-active" : ""
                 }`}
               >
-                <span aria-hidden>{emoji}</span> {label}
+                <span aria-hidden>{emoji}</span> {log.dayFlags[key]}
               </button>
             ))}
           </div>
-          <p className="mt-3 text-label text-ink-muted">
-            Flagged days still get a score — they&apos;re just left out of your
-            baselines.
-          </p>
+          <p className="mt-3 text-label text-ink-muted">{m.flaggedNote}</p>
         </div>
 
         {/* 5. Notes */}
@@ -679,8 +699,23 @@ export function JournalForm({
               ✏️
             </span>
             <label htmlFor="journal-notes" className="label-micro">
-              Today&apos;s Notes
+              {m.notesTitle}
             </label>
+            {dictation.supported && (
+              <button
+                type="button"
+                onClick={dictation.toggle}
+                aria-pressed={dictation.dictating}
+                aria-label={log.checkin.dictate}
+                className={`tap-target ml-auto shrink-0 rounded-full p-1.5 transition-colors ${
+                  dictation.dictating
+                    ? "bg-success-tint text-success-ink"
+                    : "text-ink-muted"
+                }`}
+              >
+                <Mic aria-hidden className="size-4" />
+              </button>
+            )}
           </div>
           <textarea
             id="journal-notes"
@@ -689,7 +724,7 @@ export function JournalForm({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             className="h-32 w-full resize-none rounded-xl bg-transparent text-caption leading-relaxed text-ink-secondary outline-none placeholder:text-ink-muted focus-visible:ring-2 focus-visible:ring-accent"
-            placeholder="Anything on your mind — training, recovery, life..."
+            placeholder={m.notesPlaceholder}
           />
         </div>
 
@@ -699,16 +734,27 @@ export function JournalForm({
             role="status"
             className={`text-center text-caption ${state.ok ? "text-chart-2" : "text-chart-5"}`}
           >
-            {state.message}
+            {say(state.message)}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={pending}
-          className="w-full rounded-2xl bg-accent py-4 font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+        {/* In the sheet the form is three screens long and the sliders are
+            all a quick check-in needs, so Save stays in reach at the bottom
+            of the sheet instead of waiting below the last card. */}
+        <div
+          className={
+            sheet ? "sticky bottom-0 z-10 bg-surface-overlay pt-2 pb-1" : ""
+          }
         >
-          {pending ? "Saving…" : `Save check-in for ${selectedDate}`}
-        </button>
+          <button
+            type="submit"
+            disabled={pending}
+            className="w-full rounded-2xl bg-accent py-4 font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+          >
+            {pending
+              ? log.saving
+              : m.saveFor(formatWeekdayDay(selectedDate, locale))}
+          </button>
+        </div>
       </form>
     </div>
   );

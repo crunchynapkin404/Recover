@@ -173,8 +173,7 @@ docker compose up -d
 Open http://localhost:3000, sign in with your owner credentials, and start
 logging — or connect intervals.icu under **Settings** for automatic sync.
 Details, tunnel setup, upgrading, and troubleshooting:
-[docs/SELF-HOSTING.md](docs/SELF-HOSTING.md). Prefer serverless? See
-[docs/DEPLOY-VERCEL.md](docs/DEPLOY-VERCEL.md) for Vercel + Neon.
+[docs/SELF-HOSTING.md](docs/SELF-HOSTING.md).
 
 Want to poke around without real data? `SEED_DEMO=1 npm run db:seed-demo`
 fills a demo account with 90 days of plausible training history (see

@@ -1,3 +1,5 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
 import { Medal } from "lucide-react";
 import type { Milestones } from "@/lib/insights/milestones";
 
@@ -8,33 +10,33 @@ export function MilestonesCard({
   planWeeksCompleted,
   plansCompleted,
   hideStreak = false,
+  locale,
 }: Milestones & {
   /** Drop the logging-streak row where it is already shown (the page
    * header's streak chip) — avoids showing the same streak twice on a
    * page. */
   hideStreak?: boolean;
+  locale?: Locale;
 }) {
+  const m = messagesFor(locale).body.milestones;
   const rows: { label: string; value: string | null; detail: string | null }[] =
     [
       ...(hideStreak
         ? []
         : [
             {
-              label: "Logging streak",
-              value:
-                currentStreak > 0
-                  ? `${currentStreak} ${currentStreak === 1 ? "day" : "days"}`
-                  : null,
-              detail: bestStreak > 0 ? `best ${bestStreak}` : null,
+              label: m.streak,
+              value: currentStreak > 0 ? m.days(currentStreak) : null,
+              detail: bestStreak > 0 ? m.best(bestStreak) : null,
             },
           ]),
       {
-        label: "Plan weeks completed (≥70%)",
+        label: m.planWeeks,
         value: planWeeksCompleted > 0 ? String(planWeeksCompleted) : null,
         detail: null,
       },
       {
-        label: "Plans completed",
+        label: m.plans,
         value: plansCompleted > 0 ? String(plansCompleted) : null,
         detail: null,
       },
@@ -44,7 +46,7 @@ export function MilestonesCard({
     <div className="glass rounded-[2rem] p-6">
       <div className="mb-4 flex items-center gap-2">
         <Medal className="size-4 text-chart-2" />
-        <h3 className="label-micro">Milestones</h3>
+        <h3 className="label-micro">{m.title}</h3>
       </div>
       <div className="space-y-3">
         {rows.map((r) => (

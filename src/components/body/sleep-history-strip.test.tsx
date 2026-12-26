@@ -66,8 +66,8 @@ describe("SleepHistoryStrip", () => {
         href={href}
       />
     );
-    expect(html).toContain("2026-08-01, no stage data");
-    expect(html).toContain("2026-07-31");
+    expect(html).toContain("Aug 1, 2026, no stage data");
+    expect(html).toContain("Jul 31, 2026");
   });
 
   // WCAG 2.5.3, Label in Name: each night shows a weekday initial over a day
@@ -86,7 +86,7 @@ describe("SleepHistoryStrip", () => {
     for (const a of links) {
       expect(labelInName(a)).toMatchObject({ ok: true });
     }
-    expect(labelInName(links[0]).name).toBe("S 01, 2026-08-01, no stage data");
+    expect(labelInName(links[0]).name).toBe("S 01, Aug 1, 2026, no stage data");
   });
 
   it("links every night through the supplied href builder", () => {

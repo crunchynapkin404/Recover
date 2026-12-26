@@ -1,3 +1,4 @@
+import { getMessages } from "@/lib/i18n/server";
 import Link from "next/link";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
@@ -16,6 +17,7 @@ export async function DebriefChip({ userId }: { userId: string }) {
   });
   if (!pending) return null;
   const name = pending.name ?? pending.sport;
+  const m = (await getMessages()).today.debrief;
 
   return (
     <Link
@@ -23,11 +25,11 @@ export async function DebriefChip({ userId }: { userId: string }) {
       className="flex items-center justify-between rounded-[14px] glass px-3.5 py-2.5 transition-colors hover:bg-surface-overlay"
     >
       <span className="text-caption text-ink-secondary">
-        How was <strong className="font-bold text-ink-primary">{name}</strong>?
+        {m.howWasBefore}
+        <strong className="font-bold text-ink-primary">{name}</strong>
+        {m.howWasAfter}
       </span>
-      <span className="shrink-0 text-label font-bold text-accent">
-        Debrief · 30s →
-      </span>
+      <span className="shrink-0 text-label font-bold text-accent">{m.cta}</span>
     </Link>
   );
 }

@@ -1,14 +1,10 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useActionState } from "react";
 import type { QuickState } from "@/app/plan/actions";
 import { QuickActionError } from "./quick-action-error";
 import type { PlanStyle } from "@/lib/plan-style/types";
-
-const LABEL: Record<PlanStyle, string> = {
-  balanced: "Balanced",
-  block_lite: "Block-lite",
-};
 
 /**
  * Same segmented-control shape and chip-trap reasoning as SeasonModeSwitch
@@ -23,11 +19,12 @@ export function PlanStyleSwitch({
   action: (state: QuickState, formData: FormData) => Promise<QuickState>;
 }) {
   const [state, formAction] = useActionState(action, { error: null });
+  const m = useMessages().train.actions;
   return (
     <div className="flex flex-col items-start">
       <div className="flex items-center gap-1 rounded-full border border-hairline bg-surface-selected p-1">
         <span className="px-2 text-label font-semibold text-ink-secondary">
-          Style
+          {m.style}
         </span>
         {(["balanced", "block_lite"] as const).map((style) => {
           const active = style === effectiveStyle;
@@ -44,13 +41,13 @@ export function PlanStyleSwitch({
                     : "text-ink-muted hover:text-ink-secondary"
                 }`}
               >
-                {LABEL[style]}
+                {m.styles[style]}
               </button>
             </form>
           );
         })}
       </div>
-      <QuickActionError error={state.error} subject="plan style" />
+      <QuickActionError error={state.error} subject="planStyle" />
     </div>
   );
 }

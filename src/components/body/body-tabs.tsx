@@ -1,12 +1,7 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
 import { BODY_TABS, type BodyTab } from "@/lib/log-href";
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
-
-const LABEL: Record<BodyTab, string> = {
-  trends: "Trends",
-  sleep: "Sleep",
-  journal: "Journal",
-  labs: "Labs",
-};
 
 /**
  * Body's segmented control. Its treatment used to be kept identical to
@@ -20,18 +15,21 @@ const LABEL: Record<BodyTab, string> = {
 export function BodyTabs({
   active,
   href,
+  locale,
 }: {
   active: BodyTab;
   href: (over: { tab?: BodyTab }) => string;
+  locale?: Locale;
 }) {
+  const m = messagesFor(locale).body;
   return (
     <SegmentedTabs
-      navLabel="Body sections"
+      navLabel={m.sections}
       className="flex-wrap"
       active={active}
       items={BODY_TABS.map((t) => ({
         key: t,
-        label: LABEL[t],
+        label: m.tabs[t],
         href: href({ tab: t }),
       }))}
     />

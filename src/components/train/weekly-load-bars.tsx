@@ -1,17 +1,27 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
+import { formatDay } from "@/lib/i18n/datetime";
 import { formatChartValue, type WeeklyLoad } from "@/lib/charts";
 
-export function WeeklyLoadBars({ data }: { data: WeeklyLoad[] }) {
+export function WeeklyLoadBars({
+  data,
+  locale,
+}: {
+  data: WeeklyLoad[];
+  locale?: Locale;
+}) {
+  const m = messagesFor(locale).train.fitness;
   const max = Math.max(...data.map((d) => d.load), 1);
   return (
     <div className="glass rounded-[2rem] p-6">
       <div className="mb-3 flex items-baseline justify-between">
-        <h3 className="text-caption font-bold">Weekly load</h3>
-        <span className="label-micro">Last {data.length} weeks</span>
+        <h3 className="text-caption font-bold">{m.weeklyLoad}</h3>
+        <span className="label-micro">{m.lastWeeks(data.length)}</span>
       </div>
       <div
         className="flex h-24 items-end gap-1.5"
         role="img"
-        aria-label={`Weekly training load over the last ${data.length} weeks`}
+        aria-label={m.weeklyLoadChart(data.length)}
       >
         {data.map((w) => (
           <div
@@ -33,7 +43,7 @@ export function WeeklyLoadBars({ data }: { data: WeeklyLoad[] }) {
               style={{
                 height: `${Math.max((w.load / max) * 100, w.load > 0 ? 4 : 1)}%`,
               }}
-              title={`${w.weekStart}: ${formatChartValue(w.load)}`}
+              title={`${formatDay(w.weekStart, locale)}: ${formatChartValue(w.load)}`}
             />
           </div>
         ))}

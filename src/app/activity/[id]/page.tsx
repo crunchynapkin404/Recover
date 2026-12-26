@@ -1,3 +1,6 @@
+import { canonicalSport } from "@/lib/canonical-sport";
+import { messagesFor } from "@/lib/i18n/messages";
+import { getLocale } from "@/lib/i18n/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -29,6 +32,8 @@ export default async function ActivityPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const locale = await getLocale();
+  const m = messagesFor(locale).activity;
   const user = await requireUser();
   await recordSurfaceView(user.id, "activity");
   const { id } = await params;
@@ -38,11 +43,22 @@ export default async function ActivityPage({
 
   // One owner, shared with Today's "just landed" block — see
   // src/lib/activity-stats.ts for why these stopped being two literals.
-  const stats = activityStats(activity);
+  const stats = activityStats(activity, locale);
 
-  const pace = streams?.velocity_smooth?.map((v) =>
-    v != null && v > 0.5 ? 1000 / 60 / v : null
-  );
+  // A ride is read in km/h; min/km on a ride is a number no cyclist uses.
+  const isRide = canonicalSport(activity.sport) === "Bike";
+  const pace = isRide
+    ? undefined
+    : streams?.velocity_smooth?.map((v) =>
+        v != null && v > 0.5 ? 1000 / 60 / v : null
+      );
+  const speed = isRide
+    ? streams?.velocity_smooth?.map((v) => (v != null ? v * 3.6 : null))
+    : undefined;
+  // The time stream's last sample is how long the streams run; the stored
+  // duration is the fallback for a provider that sends none.
+  const lastTime = streams?.time?.findLast((v) => v != null);
+  const durationSecs = lastTime ?? activity.durationS ?? null;
 
   return (
     <AppShell
@@ -57,7 +73,7 @@ export default async function ActivityPage({
           href="/train?tab=history"
           className="mb-3 inline-flex items-center gap-1.5 text-label font-bold uppercase tracking-[0.15em] text-ink-secondary transition-colors hover:text-ink-primary"
         >
-          <ArrowLeft aria-hidden className="size-3" /> Train / History
+          <ArrowLeft aria-hidden className="size-3" /> {m.back}
         </Link>
         <div className="flex items-start justify-between gap-3">
           <h1 className="text-title font-bold tracking-[-0.03em]">
@@ -69,7 +85,7 @@ export default async function ActivityPage({
           />
         </div>
         <p className="mt-1 text-label font-bold uppercase tracking-[0.15em] text-ink-secondary">
-          {activityMeta(activity)}
+          {activityMeta(activity, locale)}
         </p>
       </header>
 
@@ -96,11 +112,17 @@ export default async function ActivityPage({
           ))}
         </section>
 
-        <ActivityDebriefSection activityId={id} userId={user.id} />
+        <ActivityDebriefSection
+          activityId={id}
+          userId={user.id}
+          locale={locale}
+        />
 
         {streams?.heartrate && (
           <StreamChart
-            label="Heart rate"
+            locale={locale}
+            durationSecs={durationSecs}
+            label={m.streams.heartRate}
             unit="bpm"
             color={STREAM_COLORS.heartrate}
             values={streams.heartrate}
@@ -108,7 +130,9 @@ export default async function ActivityPage({
         )}
         {streams?.watts && (
           <StreamChart
-            label="Power"
+            locale={locale}
+            durationSecs={durationSecs}
+            label={m.streams.power}
             unit="W"
             color={STREAM_COLORS.power}
             values={streams.watts}
@@ -116,27 +140,42 @@ export default async function ActivityPage({
         )}
         {pace && (
           <StreamChart
-            label="Pace"
+            locale={locale}
+            durationSecs={durationSecs}
+            label={m.streams.pace}
             unit="/km"
             color={STREAM_COLORS.pace}
             values={pace}
             format={paceMinKm}
           />
         )}
+        {speed && (
+          <StreamChart
+            locale={locale}
+            durationSecs={durationSecs}
+            label={m.streams.speed}
+            unit="km/h"
+            color={STREAM_COLORS.pace}
+            values={speed}
+            format={(v) => v.toFixed(1)}
+          />
+        )}
         {streams?.altitude && (
           <StreamChart
-            label="Elevation"
+            locale={locale}
+            durationSecs={durationSecs}
+            label={m.streams.elevation}
             unit="m"
             color={STREAM_COLORS.elevation}
             values={streams.altitude}
-            height={44}
+            size="short"
             fill={chartFill(STREAM_COLORS.elevation, 0.15)}
           />
         )}
 
-        {laps && laps.length > 0 && <LapsTable laps={laps} />}
+        {laps && laps.length > 0 && <LapsTable laps={laps} locale={locale} />}
 
-        {!streams && <StreamDataEmpty reason={reason} />}
+        {!streams && <StreamDataEmpty reason={reason} locale={locale} />}
       </div>
     </AppShell>
   );

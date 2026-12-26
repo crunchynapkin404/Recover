@@ -4,6 +4,7 @@ import { db, schema } from "@/lib/db";
 import { and, eq } from "drizzle-orm";
 import { decrypt } from "@/lib/crypto";
 import { fetchPlannedWorkouts } from "@/lib/connectors/intervals";
+import { getUserTimezone, shiftYmd, todayYmd } from "@/lib/timezone";
 
 const parameters = z.object({
   days: z
@@ -28,10 +29,8 @@ async function execute(args: z.infer<typeof parameters>, ctx: ToolContext) {
     return { available: false, reason: "no_connection" };
   }
 
-  const startDate = new Date().toISOString().slice(0, 10);
-  const endDate = new Date(Date.now() + args.days * 86400000)
-    .toISOString()
-    .slice(0, 10);
+  const startDate = todayYmd(await getUserTimezone(ctx.userId));
+  const endDate = shiftYmd(startDate, args.days);
 
   try {
     const workouts = await fetchPlannedWorkouts({

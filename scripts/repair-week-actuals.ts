@@ -186,16 +186,6 @@ async function main() {
         // that staleness would never self-heal. See src/lib/sync/*-sync.ts,
         // src/lib/race/debrief.ts and src/lib/debrief/ride-review.ts for the
         // same `db.transaction` idiom elsewhere in this codebase.
-        //
-        // This relies on `db.transaction()` being available, which in turn
-        // requires DATABASE_DRIVER=pg. That is not optional in any real
-        // deployment of this app (see docs/DEPLOY-VERCEL.md's "mandatory,
-        // not optional" and docs/SELF-HOSTING.md) — the scheduler already
-        // depends on it for advisory locks. Under the Neon HTTP driver
-        // (DATABASE_DRIVER unset) `db.transaction()` throws synchronously
-        // ("No transactions support in neon-http driver") rather than
-        // silently falling back to unwrapped writes, so a misconfigured run
-        // fails loud on the first write instead of corrupting data quietly.
         await db.transaction(async (tx) => {
           await tx
             .update(schema.weekPlans)

@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocale, useMessages } from "@/lib/i18n/client";
+import { messagesFor, type Messages } from "@/lib/i18n/messages";
+import { formatWeekday } from "@/lib/i18n/datetime";
 import { useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import {
@@ -37,22 +40,19 @@ type Action = "move" | "swap" | "skip";
 // previewPlanChange/applyPlanChange (src/app/plan/actions.ts) return raw
 // codes on failure — never show those verbatim, translate them here (same
 // idea as races-section.tsx's past_date handling).
-const PLAN_ERROR_MESSAGES: Record<string, string> = {
-  invalid:
-    "That move isn't allowed — a day involved may already hold two sessions, or the target day may be taken, unavailable, or too close to another hard session.",
-  no_open_week: "No open week to change right now.",
-};
+type ActionMessages = Messages["train"]["actions"];
 
-export function friendlyPlanError(code: string | null | undefined): string {
-  if (!code) return "Could not apply the change.";
-  return PLAN_ERROR_MESSAGES[code] ?? "Could not apply the change.";
-}
-
-/** "2026-07-24" → "Fri" — target days are always inside the open week. */
-function dayName(ymd: string): string {
-  return new Date(ymd + "T00:00:00").toLocaleDateString("en-US", {
-    weekday: "short",
-  });
+/**
+ * A plan action's error code as a sentence. Takes the interface text so the
+ * sentence is in the athlete's language; English when a caller has none.
+ */
+export function friendlyPlanError(
+  code: string | null | undefined,
+  m: ActionMessages = messagesFor().train.actions
+): string {
+  if (code === "invalid") return m.errInvalid;
+  if (code === "no_open_week") return m.errNoOpenWeek;
+  return m.errGeneric;
 }
 
 type Preview =
@@ -72,9 +72,6 @@ type Preview =
 // `why` is optional at the type level, even though raceCard()/simulateRaceForm()
 // always supply one today) — the caveat must never silently vanish because a
 // second field happened to be absent. That was this release's own headline bug.
-const CAPPED_FALLBACK_WHY =
-  "Projection ends at plan end, before race day — it is not a race-day figure.";
-
 /**
  * Move/swap/skip a day's workout with a projected-form preview before
  * committing. Race days never carry a workout (materializeWeek clears it),
@@ -88,6 +85,8 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [applied, setApplied] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const locale = useLocale();
+  const m = useMessages().train.actions;
 
   if (day.workoutCount === 0) return null;
 
@@ -120,7 +119,7 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
         toDate: needsTarget ? target : undefined,
       });
       if (!result.ok) {
-        setError(friendlyPlanError(result.error));
+        setError(friendlyPlanError(result.error, m));
         return;
       }
       setPreview(
@@ -154,7 +153,7 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
         toDate: target,
       });
       if (!result.ok) {
-        setError(friendlyPlanError(result.error));
+        setError(friendlyPlanError(result.error, m));
         return;
       }
       setApplied(true);
@@ -165,25 +164,34 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
     <div className={bare ? "contents" : "mt-3 border-t border-hairline pt-3"}>
       {applied ? (
         <p className="text-label font-bold text-chart-2">
-          {action === "move" ? "Moved." : "Swapped."}
+          {action === "move" ? m.moved : m.swapped}
         </p>
       ) : preview ? (
         <div className="space-y-2">
           {!preview.available ? (
             <p className="text-label text-ink-muted">
-              {unavailableMessage({
-                kind: "missing_input",
-                needs: preview.needs ?? "more training history to project form",
-              })}
+              {unavailableMessage(
+                {
+                  kind: "missing_input",
+                  needs:
+                    preview.needs ?? "more training history to project form",
+                },
+                locale
+              )}
             </p>
           ) : (
             <>
               <p className="text-label text-ink-secondary">
-                {`${preview.anchorRace ? "Race-day form" : "Week-end form"}: ${preview.beforeTsb} → ${preview.afterTsb} TSB (${preview.afterBand})`}
+                {m.form(
+                  Boolean(preview.anchorRace),
+                  preview.beforeTsb,
+                  preview.afterTsb,
+                  preview.afterBand
+                )}
               </p>
               {preview.capped && (
                 <p className="text-label text-ink-muted">
-                  {preview.why ?? CAPPED_FALLBACK_WHY}
+                  {preview.why ?? m.cappedNote}
                 </p>
               )}
             </>
@@ -192,7 +200,7 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
             preview.loadDelta !== null &&
             preview.loadDelta !== 0 && (
               <p className="text-label text-ink-muted">
-                {`Load change: ${preview.loadDelta}`}
+                {m.loadChange(preview.loadDelta)}
               </p>
             )}
           <div className="flex gap-2">
@@ -201,44 +209,47 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
                 type="button"
                 pending={pending}
                 onClick={confirmApply}
-                className="rounded-lg bg-accent px-3 py-1 text-label font-bold text-primary-foreground disabled:opacity-50"
+                className="h-11 rounded-lg bg-accent px-4 text-label font-bold text-primary-foreground disabled:opacity-50"
               >
-                Confirm
+                {m.confirm}
               </PendingButton>
             )}
             <button
               type="button"
               onClick={resetPreview}
-              className="rounded-lg border border-hairline px-3 py-1 text-label font-bold text-ink-secondary"
+              className="h-11 rounded-lg border border-hairline px-4 text-label font-bold text-ink-secondary"
             >
-              {action === "skip" ? "Close" : "Cancel"}
+              {action === "skip" ? m.close : m.cancel}
             </button>
           </div>
           {error && <p className="text-label text-chart-5">{error}</p>}
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
+          {/* 44px tall, all four: a select cannot carry the tap-target
+              pseudo-element, and at 28px with an 8px gap the hit areas of
+              two wrapped rows overlapped. */}
           <select
             value={action}
-            aria-label="Plan change"
+            aria-label={m.planChange}
             onChange={(e) => changeAction(e.target.value as Action)}
-            className="rounded-full border border-hairline px-3 py-1 text-label font-bold text-ink-secondary focus:border-accent focus:outline-none"
+            className="h-11 rounded-full border border-hairline px-3 text-label font-bold text-ink-secondary focus:border-accent focus:outline-none"
           >
-            <option value="move">Move</option>
-            <option value="swap">Swap</option>
-            <option value="skip">Skip</option>
+            <option value="move">{m.move}</option>
+            <option value="swap">{m.swap}</option>
+            <option value="skip">{m.skip}</option>
           </select>
           {needsTarget && (
             <select
               value={target}
-              aria-label="Target day"
+              aria-label={m.targetDay}
               onChange={(e) => setTarget(e.target.value)}
-              className="rounded-full border border-hairline px-3 py-1 text-label text-ink-secondary focus:border-accent focus:outline-none"
+              className="h-11 rounded-full border border-hairline px-3 text-label text-ink-secondary focus:border-accent focus:outline-none"
             >
-              <option value="">Target day…</option>
+              <option value="">{m.targetDayPlaceholder}</option>
               {targets.map((t) => (
                 <option key={t.date} value={t.date}>
-                  {dayName(t.date)}
+                  {formatWeekday(t.date, locale)}
                 </option>
               ))}
             </select>
@@ -249,7 +260,7 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
             type="button"
             disabled={pending || (needsTarget && target === "")}
             onClick={runPreview}
-            className="tap-target rounded-full border px-3 py-1 text-label font-bold disabled:opacity-40"
+            className="h-11 rounded-full border px-4 text-label font-bold disabled:opacity-40"
             // color was the literal #a78bfa, which IS dark's --coach-ink — the
             // token hardcoded. Referencing it instead leaves dark unmoved and
             // fixes light, where the literal measured 2.52:1 on --surface-base.
@@ -262,7 +273,7 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
               color: "var(--coach-ink)",
             }}
           >
-            What if?
+            {m.whatIf}
           </button>
           {/* Pins this date to zero — an override, so it survives any later
               change to the standard week (that is the whole point). */}
@@ -272,12 +283,12 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
             onClick={() =>
               startTransition(async () => {
                 const r = await zeroDay(day.date);
-                if (!r.ok) setError(friendlyPlanError(r.error));
+                if (!r.ok) setError(friendlyPlanError(r.error, m));
               })
             }
-            className="tap-target rounded-full border border-hairline px-3 py-1 text-label font-bold text-ink-secondary disabled:opacity-40"
+            className="h-11 rounded-full border border-hairline px-4 text-label font-bold text-ink-secondary disabled:opacity-40"
           >
-            No time today
+            {m.noTimeToday}
           </button>
           {error && <span className="text-label text-chart-5">{error}</span>}
         </div>

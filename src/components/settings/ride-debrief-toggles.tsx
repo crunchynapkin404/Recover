@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useState, useTransition } from "react";
 import {
   setRideDebriefs,
@@ -13,23 +14,22 @@ export function RideDebriefToggles({
   rideDebriefsEnabled: boolean;
   debriefPushEnabled: boolean;
 }) {
+  const m = useMessages().settings.debriefs;
   const [loop, setLoop] = useState(rideDebriefsEnabled);
   const [push, setPush] = useState(debriefPushEnabled);
   const [, startTransition] = useTransition();
 
   return (
     <section className="glass rounded-[2rem] p-6">
-      <h3 className="label-micro">Ride debriefs</h3>
-      <p className="mt-2 text-caption text-ink-muted">
-        After a ride syncs, the coach asks how it went and writes a review.
-      </p>
+      <h3 className="label-micro">{m.title}</h3>
+      <p className="mt-2 text-caption text-ink-muted">{m.intro}</p>
 
       <div className="mt-4 flex flex-col gap-3">
         <label className="flex items-center justify-between py-3 text-caption font-medium">
           <span className="flex flex-col">
-            <span>Ride debriefs</span>
+            <span>{m.toggle}</span>
             <span className="text-label font-bold uppercase text-ink-muted">
-              Ask how the ride went after it syncs
+              {m.toggleDetail}
             </span>
           </span>
           <input
@@ -41,17 +41,15 @@ export function RideDebriefToggles({
               startTransition(() => setRideDebriefs(next));
             }}
             className="h-5 w-5 accent-emerald-500"
-            aria-label="Ride debriefs"
+            aria-label={m.toggle}
           />
         </label>
 
         <label className="flex items-center justify-between border-t border-hairline py-3 text-caption font-medium has-[:disabled]:opacity-40">
           <span className="flex flex-col">
-            <span>Debrief push</span>
+            <span>{m.push}</span>
             <span className="text-label font-bold uppercase text-ink-muted">
-              {loop
-                ? "Notify when a ride is ready to debrief"
-                : "Turn ride debriefs on first"}
+              {loop ? m.pushDetail : m.pushNeedsDebriefs}
             </span>
           </span>
           <input
@@ -64,7 +62,7 @@ export function RideDebriefToggles({
               startTransition(() => setDebriefPush(next));
             }}
             className="h-5 w-5 accent-emerald-500 disabled:opacity-40"
-            aria-label="Debrief push"
+            aria-label={m.push}
           />
         </label>
       </div>

@@ -1,3 +1,5 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import { InlineMarkdown } from "@/components/ui/inline-markdown";
@@ -10,12 +12,15 @@ export function CoachBrief({
   text,
   threadId,
   inboxTeaser,
+  locale,
 }: {
   text: string;
   threadId: string;
   /** 3a: what else is waiting in the inbox. Desktop only; null when empty. */
   inboxTeaser?: string | null;
+  locale?: Locale;
 }) {
+  const m = messagesFor(locale).today.coach;
   return (
     <Link
       href={`/coach?thread=${threadId}`}
@@ -25,10 +30,10 @@ export function CoachBrief({
         <span className="flex items-center gap-1.5">
           <Sparkles aria-hidden className="size-3.5 text-coach-ink" />
           <span className="text-label font-bold uppercase tracking-[0.14em] text-ink-muted">
-            Coach
+            {m.title}
           </span>
         </span>
-        <span className="text-label font-bold text-accent">Reply &rarr;</span>
+        <span className="text-label font-bold text-accent">{m.reply}</span>
       </div>
       <p className="line-clamp-3 text-caption leading-[1.55] text-ink-secondary">
         <InlineMarkdown text={text} />

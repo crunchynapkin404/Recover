@@ -1,3 +1,6 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
+
 /**
  * The Season tab, reduced to what it actually said. That tab was one screen
  * with zero actions (docs/2026-08-26-flow-inventory.md) — a report wearing a
@@ -11,11 +14,14 @@ export function SeasonProgress({
   progressPct,
   weeksToRace,
   raceName,
+  locale,
 }: {
   progressPct: number | null;
   weeksToRace: number | null;
   raceName: string | null;
+  locale?: Locale;
 }) {
+  const m = messagesFor(locale).train.week;
   if (progressPct == null && weeksToRace == null) return null;
   return (
     <div
@@ -28,7 +34,7 @@ export function SeasonProgress({
             {Math.round(progressPct)}%
           </p>
           <p className="text-label font-bold uppercase tracking-[0.13em] text-ink-muted">
-            Progress
+            {m.progress}
           </p>
         </div>
       )}
@@ -38,7 +44,7 @@ export function SeasonProgress({
             {weeksToRace}
           </p>
           <p className="text-label font-bold uppercase tracking-[0.13em] text-ink-muted">
-            {raceName ? "Weeks to race" : "Weeks left"}
+            {raceName ? m.weeksToRace : m.weeksLeft}
           </p>
         </div>
       )}

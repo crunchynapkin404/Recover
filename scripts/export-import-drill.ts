@@ -68,11 +68,6 @@ function fail(msg: string): never {
 function assertScratchTarget() {
   const url = process.env.DATABASE_URL;
   if (!url) fail("DATABASE_URL is not set");
-  if (process.env.DATABASE_DRIVER !== "pg") {
-    fail(
-      `DATABASE_DRIVER must be "pg" for this drill (got ${process.env.DATABASE_DRIVER ?? "unset"})`
-    );
-  }
   const parsed = new URL(url!);
   if (parsed.hostname !== "127.0.0.1" && parsed.hostname !== "localhost") {
     fail(`refusing to run against non-local host "${parsed.hostname}"`);

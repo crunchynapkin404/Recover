@@ -1,3 +1,5 @@
+import { formatNumber, formatWeekdayDay } from "@/lib/i18n/datetime";
+import type { Locale } from "@/lib/i18n/locale";
 import Link from "next/link";
 
 export interface HistoryRow {
@@ -33,20 +35,17 @@ export function clockDuration(seconds: number | null): string | null {
   return `${h}:${String(m).padStart(2, "0")}`;
 }
 
-export function compactKm(meters: number | null): string | null {
+export function compactKm(
+  meters: number | null,
+  locale?: Locale
+): string | null {
   if (meters == null) return null;
   const km = meters / 1000;
-  return `${km.toLocaleString("en-US", { maximumFractionDigits: km < 10 ? 1 : 0 })}km`;
+  return `${formatNumber(km, locale, { maximumFractionDigits: km < 10 ? 1 : 0 })}km`;
 }
 
-function dayLabel(d: Date): string {
-  return d
-    .toLocaleDateString("en-US", {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-    })
-    .toUpperCase();
+function dayLabel(d: Date, locale?: Locale): string {
+  return formatWeekdayDay(d, locale).toUpperCase();
 }
 
 /**
@@ -55,13 +54,19 @@ function dayLabel(d: Date): string {
  * athlete scans for (what, how it felt, how long/hard/far) is on one line;
  * the detail lives one tap away on /activity/[id].
  */
-export function HistoryList({ groups }: { groups: HistoryGroup[] }) {
+export function HistoryList({
+  groups,
+  locale,
+}: {
+  groups: HistoryGroup[];
+  locale?: Locale;
+}) {
   return (
     <div className="space-y-5">
       {groups.map((g) => (
         <section key={g.day}>
           <h3 className="mb-2 px-1 text-label font-bold uppercase tracking-[0.15em] text-ink-muted">
-            {dayLabel(g.items[0].startDate)}
+            {dayLabel(g.items[0].startDate, locale)}
           </h3>
           <div className="glass overflow-hidden rounded-[18px]">
             {g.items.map((a) => (
@@ -87,7 +92,7 @@ export function HistoryList({ groups }: { groups: HistoryGroup[] }) {
                   {[
                     clockDuration(a.durationS),
                     a.load != null ? String(Math.round(a.load)) : null,
-                    compactKm(a.distanceM),
+                    compactKm(a.distanceM, locale),
                   ]
                     .filter(Boolean)
                     .join(" · ")}

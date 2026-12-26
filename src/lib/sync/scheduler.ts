@@ -2,6 +2,7 @@ import { and, eq, inArray, lt, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { pruneSurfaceViews } from "@/lib/telemetry";
+import { singleFlight } from "@/lib/sync/single-flight";
 
 /** Arbitrary app-wide advisory lock key for the scheduler tick. */
 const TICK_LOCK_KEY = 727_001;
@@ -273,20 +274,50 @@ export async function getLastSyncAt(userId: string): Promise<string | null> {
   return last?.toISOString() ?? null;
 }
 
+/** A tick older than this no longer blocks the next one (see single-flight.ts). */
+const TICK_STALE_MS = 30 * 60_000;
+
+/**
+ * The only way a tick should be started: one at a time per process. Used by
+ * the in-process interval (instrumentation.ts) and by /api/cron, which would
+ * otherwise overlap each other as well as themselves.
+ */
+export async function runGuardedTick(): Promise<
+  | { skipped: false; claimed: number; failed: number }
+  | { skipped: true; runningForMs: number }
+> {
+  const result = await singleFlight(
+    "scheduler-tick",
+    async () => {
+      await ensureJobsForConnections();
+      return runSchedulerTick();
+    },
+    {
+      staleAfterMs: TICK_STALE_MS,
+      onStale: (runningForMs) =>
+        logger.error("scheduler tick still running; starting another", {
+          runningForMs,
+        }),
+    }
+  );
+  if (!result.ran) {
+    logger.warn("scheduler tick skipped: previous tick still running", {
+      runningForMs: result.runningForMs,
+    });
+    return { skipped: true, runningForMs: result.runningForMs };
+  }
+  return { skipped: false, ...result.value };
+}
+
 /**
  * One scheduler tick: claim due jobs (single runner via pg advisory lock,
  * SKIP LOCKED against concurrent claimers, stale-"running" reclaim) and
- * process them. Safe to call from both the in-process interval and /api/cron.
- * pg driver only — the Neon HTTP driver has no advisory locks (docs/PLAN.md).
+ * process them. Call it through `runGuardedTick` — the lock here covers the
+ * claim only, not the passes that follow it.
  */
 export async function runSchedulerTick(
   processor: JobProcessor = defaultProcessor
 ): Promise<{ claimed: number; failed: number }> {
-  if (process.env.DATABASE_DRIVER !== "pg") {
-    logger.warn("scheduler tick skipped: requires DATABASE_DRIVER=pg");
-    return { claimed: 0, failed: 0 };
-  }
-
   const staleCutoff = new Date(Date.now() - STALE_RUNNING_MINUTES * 60_000);
 
   const claimed = await db.transaction(async (tx) => {

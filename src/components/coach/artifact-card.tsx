@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useState } from "react";
 import type { ChartSpec } from "@/lib/tools/render-chart";
 import { CHART_TOKENS } from "@/lib/charts";
@@ -149,6 +150,7 @@ function TableChart({ spec }: { spec: ChartSpec }) {
 }
 
 export function ArtifactCard({ spec }: { spec: ChartSpec }) {
+  const t = useMessages().coach;
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -158,11 +160,12 @@ export function ArtifactCard({ spec }: { spec: ChartSpec }) {
       <button
         type="button"
         onClick={() => setExpanded((e) => !e)}
+        aria-expanded={expanded}
         className="flex w-full items-center justify-between px-4 py-2"
       >
         <span className="text-caption font-bold">{spec.title}</span>
         <span className="text-label text-ink-muted">
-          {expanded ? "collapse" : "expand"}
+          {expanded ? t.collapse : t.expand}
         </span>
       </button>
       <div className="px-4 pb-4">

@@ -1,7 +1,11 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import { formatNumber } from "@/lib/i18n/datetime";
+import { getLocale } from "@/lib/i18n/server";
 import { requireUser } from "@/lib/session";
 import { getUsageSummary } from "@/lib/llm-usage";
 
 export async function LlmUsageCard() {
+  const locale = await getLocale();
   const user = await requireUser();
   const now = new Date();
   const thisMonth = await getUsageSummary(user.id, now);
@@ -16,25 +20,26 @@ export async function LlmUsageCard() {
     );
   const t = total(thisMonth);
   const p = total(prevMonth);
+  const m = messagesFor(locale).settings.usage;
   return (
     <section className="glass rounded-[2rem] p-6">
-      <h3 className="label-micro">Coach usage</h3>
-      <p className="mt-2 text-caption text-ink-muted">
-        Tokens your own LLM endpoints processed. Tokens, not cost — pricing
-        depends on your provider. Calls whose provider reports no usage
-        aren&apos;t counted.
-      </p>
+      <h3 className="label-micro">{m.title}</h3>
+      <p className="mt-2 text-caption text-ink-muted">{m.intro}</p>
       {thisMonth.length === 0 && prevMonth.length === 0 ? (
-        <p className="mt-4 text-label text-ink-muted">No usage recorded yet.</p>
+        <p className="mt-4 text-label text-ink-muted">{m.none}</p>
       ) : (
         <div className="mt-4 space-y-3 text-label">
           <p className="text-ink-secondary">
-            This month: {t.in.toLocaleString()} in / {t.out.toLocaleString()}{" "}
-            out
+            {m.thisMonth(
+              formatNumber(t.in, locale),
+              formatNumber(t.out, locale)
+            )}
             {p.in + p.out > 0 && (
               <span className="text-ink-muted">
-                {" "}
-                · last month {p.in.toLocaleString()} / {p.out.toLocaleString()}
+                {m.lastMonth(
+                  formatNumber(p.in, locale),
+                  formatNumber(p.out, locale)
+                )}
               </span>
             )}
           </p>
@@ -50,8 +55,8 @@ export async function LlmUsageCard() {
                     {r.model} · {r.purpose} ({r.calls}×)
                   </span>
                   <span>
-                    {r.inputTokens.toLocaleString()} /{" "}
-                    {r.outputTokens.toLocaleString()}
+                    {formatNumber(r.inputTokens, locale)} /{" "}
+                    {formatNumber(r.outputTokens, locale)}
                   </span>
                 </div>
               ))}

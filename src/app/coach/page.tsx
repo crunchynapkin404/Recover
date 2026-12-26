@@ -1,3 +1,5 @@
+import { getLocale } from "@/lib/i18n/server";
+import { messagesFor } from "@/lib/i18n/messages";
 import { redirect } from "next/navigation";
 import { and, eq, desc } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
@@ -18,6 +20,8 @@ export default async function CoachPage({
   searchParams: Promise<{ thread?: string; tab?: string; history?: string }>;
 }) {
   const user = await requireUser();
+  const locale = await getLocale();
+  const m = messagesFor(locale).coach;
   const { thread: initialThreadId, tab, history } = await searchParams;
 
   // The merged History panel covers what the old Inbox tab did.
@@ -54,7 +58,7 @@ export default async function CoachPage({
 
   const threads = threadRows.map((t) => ({
     id: t.id,
-    title: t.title ?? "New chat",
+    title: t.title ?? m.newChat,
     updatedAt: t.updatedAt.toISOString(),
     ephemeral: t.ephemeral,
   }));
@@ -89,6 +93,7 @@ export default async function CoachPage({
         >
           <div className="mx-auto max-w-sm space-y-4 text-center">
             <Unavailable
+              locale={locale}
               full
               state={{
                 kind: "missing_input",

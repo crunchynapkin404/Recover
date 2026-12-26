@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/i18n/locale";
+import { messagesFor } from "@/lib/i18n/messages";
 import { CloudOff, LineChart } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -8,21 +10,14 @@ import { EmptyState } from "@/components/ui/empty-state";
  */
 export function StreamDataEmpty({
   reason,
+  locale,
 }: {
   reason?: "unavailable" | "fetch_failed";
+  locale?: Locale;
 }) {
+  const m = messagesFor(locale).activity;
   if (reason === "fetch_failed") {
-    return (
-      <EmptyState
-        icon={CloudOff}
-        message="Couldn't load detailed data from intervals.icu right now — the summary above is still accurate."
-      />
-    );
+    return <EmptyState icon={CloudOff} message={m.streamsFailed} />;
   }
-  return (
-    <EmptyState
-      icon={LineChart}
-      message="This activity has no stream data to chart yet."
-    />
-  );
+  return <EmptyState icon={LineChart} message={m.noStreams} />;
 }

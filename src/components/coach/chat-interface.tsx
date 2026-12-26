@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -145,8 +146,12 @@ export function ChatInterface({
   unread,
   language,
 }: Props) {
+  const t = useMessages().coach;
+  // "auto" has no language of its own: the starters follow the interface.
   const suggestions =
-    SUGGESTIONS_BY_LANGUAGE[language ?? "auto"] ?? SUGGESTIONS_BY_LANGUAGE.auto;
+    !language || language === "auto"
+      ? t.suggestions
+      : (SUGGESTIONS_BY_LANGUAGE[language] ?? t.suggestions);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(
     initialThreadId ?? null
   );
@@ -323,15 +328,12 @@ export function ChatInterface({
     return (
       <div className="flex min-h-[60svh] items-center justify-center px-6">
         <div className="glass mx-auto max-w-sm rounded-[2.5rem] p-8 text-center">
-          <p className="mb-4 text-caption text-ink-secondary">
-            The AI coach needs an LLM key to work. Add your Anthropic API key or
-            configure a local Ollama endpoint in Settings.
-          </p>
+          <p className="mb-4 text-caption text-ink-secondary">{t.needsKey}</p>
           <Link
             href="/settings?open=coach#coach"
             className="inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-6 py-3 font-bold text-accent-foreground transition-colors hover:bg-accent/90"
           >
-            Configure AI Coach
+            {t.configure}
           </Link>
         </div>
       </div>
@@ -341,7 +343,7 @@ export function ChatInterface({
   const activeTitle =
     threads.find((t) => t.id === activeThreadId)?.title ??
     inboxItems.find((i) => i.threadId === activeThreadId)?.title ??
-    "New chat";
+    t.newChat;
   const historyHref = `/coach?history=1${activeThreadId ? `&thread=${activeThreadId}` : ""}`;
 
   return (
@@ -351,13 +353,15 @@ export function ChatInterface({
         <div className="mx-auto w-full max-w-3xl px-5 pt-6 lg:pt-7">
           {/* Mobile */}
           <div className="flex items-center justify-between lg:hidden">
-            <h1 className="text-title font-bold tracking-[-0.03em]">Coach</h1>
+            <h1 className="text-title font-bold tracking-[-0.03em]">
+              {t.title}
+            </h1>
             <div className="flex items-center gap-2">
               {!activeThreadId && (
                 <button
                   onClick={() => setGhost((g) => !g)}
                   aria-pressed={ghost}
-                  aria-label="Ghost chat — deletes after 24 hours"
+                  aria-label={t.ghostLabel}
                   className={`glass flex h-10 w-10 items-center justify-center rounded-full transition-transform active:scale-95 ${
                     ghost
                       ? "bg-ghost-tint text-ghost-ink"
@@ -371,20 +375,16 @@ export function ChatInterface({
                 href={historyHref}
                 // Contains what the link shows ("History · 3"), WCAG 2.5.3
                 // Label in Name, so a speech user can say what they see.
-                aria-label={
-                  unread > 0
-                    ? `History, ${unread} unread, and inbox`
-                    : "History and inbox"
-                }
+                aria-label={t.historyLabel(unread)}
                 className="glass flex items-center gap-1.5 rounded-full px-3.5 py-2.5 text-label font-bold uppercase tracking-wider text-ink-secondary"
               >
                 <History className="size-3.5" aria-hidden />
-                History
+                {t.history}
                 {unread > 0 && <span className="text-accent">· {unread}</span>}
               </Link>
               <button
                 onClick={startNewChat}
-                aria-label="Start new chat"
+                aria-label={t.startNew}
                 className="glass flex h-10 w-10 items-center justify-center rounded-full transition-transform active:scale-95"
               >
                 <SquarePen aria-hidden className="size-[18px]" />
@@ -435,7 +435,7 @@ export function ChatInterface({
                 <button
                   onClick={() => setGhost((g) => !g)}
                   aria-pressed={ghost}
-                  aria-label="Ghost chat — deletes after 24 hours"
+                  aria-label={t.ghostLabel}
                   className={`glass flex h-[38px] w-[38px] items-center justify-center rounded-full transition-transform active:scale-95 ${
                     ghost
                       ? "bg-ghost-tint text-ghost-ink"
@@ -447,7 +447,7 @@ export function ChatInterface({
               )}
               <button
                 onClick={startNewChat}
-                aria-label="Start new chat"
+                aria-label={t.startNew}
                 className="glass flex h-[38px] w-[38px] items-center justify-center rounded-full transition-transform active:scale-95"
               >
                 <SquarePen aria-hidden className="size-4" />
@@ -468,7 +468,7 @@ export function ChatInterface({
           // verified with a throwaway script instead. Copy is unchanged:
           // still says it's a ghost chat and that it disappears in 24h.
           <p className="mt-2 text-center text-label font-bold uppercase tracking-wide text-ghost-ink">
-            Ghost chat — deletes in 24 h, no memories saved
+            {t.ghostNote}
           </p>
         )}
       </header>
@@ -488,7 +488,7 @@ export function ChatInterface({
             <div className="flex flex-col items-center gap-5 pt-[8vh] text-center">
               <EmptyState
                 icon={Sparkles}
-                message="Ask about your readiness, training load, recovery trends — the coach cites your real numbers."
+                message={t.empty}
                 className="max-w-sm"
               />
               <div className="flex w-full max-w-[300px] flex-col gap-2">
@@ -571,8 +571,7 @@ export function ChatInterface({
           {chatError && (
             <div className="mb-6 flex max-w-[85%] flex-col items-start">
               <div className="rounded-2xl border border-destructive-ink bg-destructive-tint p-4 text-caption text-destructive-ink">
-                Coach error:{" "}
-                {chatError.message || "Connection failed. Check LLM settings."}
+                {t.error} {chatError.message || t.connectionFailed}
               </div>
             </div>
           )}
@@ -587,7 +586,7 @@ export function ChatInterface({
         >
           <div
             role="group"
-            aria-label="Thinking mode"
+            aria-label={t.thinkingMode}
             className="mb-0.5 flex shrink-0 rounded-full bg-surface-raised p-0.5"
           >
             {(["quick", "deep"] as const).map((m) => (
@@ -615,7 +614,7 @@ export function ChatInterface({
                 {m === "quick" ? "⚡" : "🧠"}
                 <span className="hidden lg:inline">
                   {" "}
-                  {m === "quick" ? "Quick" : "Deep"}
+                  {m === "quick" ? t.quick : t.deep}
                 </span>
               </button>
             ))}
@@ -626,7 +625,7 @@ export function ChatInterface({
             value={input}
             onChange={handleTextareaChange}
             onKeyDown={handleTextareaKeyDown}
-            placeholder="Message your coach…"
+            placeholder={t.placeholder}
             disabled={isLoading}
             className="max-h-[120px] flex-1 resize-none bg-transparent px-2 py-2 text-body leading-relaxed text-ink-primary outline-none placeholder:text-ink-muted"
           />
@@ -635,9 +634,7 @@ export function ChatInterface({
               type="button"
               onClick={toggleDictation}
               aria-pressed={dictation.dictating}
-              aria-label={
-                dictation.dictating ? "Stop dictation" : "Dictate a message"
-              }
+              aria-label={dictation.dictating ? t.stopDictation : t.dictate}
               className={`mb-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
                 dictation.dictating
                   ? "bg-destructive-tint text-destructive-ink"
@@ -654,7 +651,7 @@ export function ChatInterface({
           <button
             type="submit"
             disabled={isLoading || !input.trim()}
-            aria-label="Send message"
+            aria-label={t.send}
             className="mb-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-[0_0_20px_rgba(16,185,129,0.3)] transition-transform active:scale-90 disabled:opacity-40"
           >
             <Send aria-hidden className="size-[18px]" />
@@ -662,8 +659,7 @@ export function ChatInterface({
         </form>
         {showDictationHint && (
           <p className="mt-2 px-2 text-center text-label text-ink-muted">
-            Speech is transcribed by your browser and may be processed on its
-            vendor&apos;s servers. Recover never sees or stores audio.
+            {t.dictationHint}
           </p>
         )}
       </div>

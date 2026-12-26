@@ -1,5 +1,8 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import { formatDate } from "@/lib/i18n/datetime";
+import type { Locale } from "@/lib/i18n/locale";
 import Link from "next/link";
-import { WEEKDAY_INITIAL, weekdayIndex } from "@/lib/weekdays";
+import { weekdayIndex } from "@/lib/weekdays";
 
 export interface StripNight {
   date: string;
@@ -13,19 +16,12 @@ interface Props {
   nights: StripNight[];
   selectedDate: string | null;
   href: (night: string) => string;
+  locale?: Locale;
 }
 
 /** "31" from "2026-07-31" — the strip is dense, so day-of-month only. */
 function dayLabel(date: string): string {
   return date.slice(8, 10);
-}
-
-/** Weekday initial, for orientation without spending width on a full name. */
-function weekdayLabel(date: string): string {
-  // This was the app's one Sunday-first weekday array. weekdayIndex is
-  // Monday-first like every other surface, and carries the UTC construction
-  // that keeps the label from shifting for a server east or west of it.
-  return WEEKDAY_INITIAL[weekdayIndex(date)];
 }
 
 const SEGMENTS = [
@@ -43,7 +39,19 @@ const SEGMENTS = [
  * routinely stage-less while the ones behind it are complete, and the old
  * single-night view made that look like the provider sent no stages at all.
  */
-export function SleepHistoryStrip({ nights, selectedDate, href }: Props) {
+export function SleepHistoryStrip({
+  nights,
+  selectedDate,
+  href,
+  locale,
+}: Props) {
+  const m = messagesFor(locale).body.night;
+  // Weekday initial, for orientation without spending width on a full name.
+  // weekdayIndex is Monday-first and UTC-built, so the label cannot shift for
+  // a server east or west of the athlete.
+  const short = messagesFor(locale).weekdays.short;
+  const weekdayLabel = (date: string) =>
+    short[weekdayIndex(date)].charAt(0).toUpperCase();
   if (nights.length === 0) return null;
 
   // Newest first. `nights` arrives oldest → newest because the arrows step
@@ -58,7 +66,7 @@ export function SleepHistoryStrip({ nights, selectedDate, href }: Props) {
 
   return (
     <nav
-      aria-label="Sleep history"
+      aria-label={m.history}
       className="mb-3 -mx-1 overflow-x-auto px-1 pb-1"
     >
       <ul className="flex gap-1.5">
@@ -77,7 +85,7 @@ export function SleepHistoryStrip({ nights, selectedDate, href }: Props) {
                 aria-current={isSelected ? "date" : undefined}
                 // Starts with what the cell shows ("S 01"), WCAG 2.5.3 Label in
                 // Name, so a speech user can say what they see.
-                aria-label={`${weekdayLabel(n.date)} ${dayLabel(n.date)}, ${n.date}${hasStages ? "" : ", no stage data"}`}
+                aria-label={`${weekdayLabel(n.date)} ${dayLabel(n.date)}, ${formatDate(n.date, locale)}${hasStages ? "" : `, ${m.noStageData}`}`}
                 className={`flex w-9 flex-col items-center gap-1 rounded-[9px] border px-1 py-1.5 transition-colors ${
                   isSelected
                     ? "border-ink-muted bg-surface-overlay"

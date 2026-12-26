@@ -139,6 +139,41 @@ Fifteen. The ones that carry a rule rather than a shape:
 | `confidence-chip`, `unavailable`            | the uncertainty vocabulary         |
 | `button`, `badge`, `card`, `input`, `label` | shape, on the scales above         |
 
+## Rows of choices, field labels, tap targets
+
+- **One control for a row of choices.** `SegmentedTabs` is the only tab or
+  filter row: `size="tab"` for a named section or period, `size="pill"` for a
+  tighter filter (months, sports). Sentence case, never uppercase. A row that
+  can outgrow a phone scrolls sideways (`hide-scrollbar -mx-6 overflow-x-auto
+px-6 py-2`) rather than wrapping. A filter that is a labelled `nav` but does
+  not change the page passes `current="true"`.
+- **Field labels use `field-label`**: sentence case at the label size.
+  `.label-micro` (uppercase, wide tracking) is for section headings only; on a
+  field in a two- or three-column form it wraps to several lines.
+- **44px to tap.** A link or button smaller than 44px carries `tap-target`,
+  which grows the hit area without changing the look. A `select` cannot carry
+  a pseudo-element, so it is 44px tall for real (`h-11`), and so are the
+  buttons that sit in a row with one. Inline links in running text are exempt.
+
+## Desktop
+
+Phone first. From `lg` the sidebar replaces the tab bar and the page is one
+reading column (`lg:max-w-3xl`). A page with more to show passes `wide` to
+`AppShell` and lays out in columns from `xl` (Train, Body; Today has its own
+grid). Columns are added with `xl:grid` around content that stays in phone
+order in the DOM, so nothing is rendered twice and the phone layout cannot
+drift. Content with nothing to put beside it keeps `xl:max-w-3xl`.
+
+## Charts
+
+Charts stay hand-rolled, server-rendered SVG. `ChartReadout`
+(`src/components/ui/chart-readout.tsx`) wraps one to give it what a stretched
+SVG cannot draw: a scale in a gutter at the right, the two ends of the x axis
+underneath, and the value at the point under the mouse or the last tap. Pass
+it strings that are already formatted, so locale and unit stay on the server.
+A chart is taller from `lg` up (`h-[90px] lg:h-40`). Never set `touch-action`
+on a chart: it takes pinch-zoom away.
+
 ## The three vocabularies
 
 Each exists so a state is expressed one way rather than N.
@@ -172,9 +207,81 @@ three kinds — `calibrating`, `missing_input`, `not_supported` — rendered by
 `<Unavailable>`. `src/lib/uncertainty.ts`, guarded by
 `tests/uncertainty-dialects-guard.test.ts`.
 
+## Dates, times and numbers
+
+One file decides how they are written: `src/lib/i18n/datetime.ts`. Every
+function takes the locale last (`"en"` or `"nl"`, English by default).
+
+| Use                | English       | Dutch         |
+| ------------------ | ------------- | ------------- |
+| `formatDay`        | Dec 26        | 26 dec        |
+| `formatDate`       | Dec 26, 2026  | 26 dec 2026   |
+| `formatWeekdayDay` | Sat, Dec 26   | za 26 dec     |
+| `formatMonthYear`  | December 2026 | december 2026 |
+| `formatTime`       | 13:18         | 13:18         |
+| `formatDateTime`   | Dec 26, 13:18 | 26 dec 13:18  |
+| `formatDayRange`   | Dec 21–27     | 21–27 dec     |
+| `formatNumber`     | 1,640         | 1.640         |
+
+- **The clock is 24-hour in both languages.** One notation, no AM/PM.
+- **No raw ISO dates in the interface.** `2026-12-26` is a storage format.
+- **Where the locale comes from.** A server component calls
+  `await getLocale()` (`src/lib/i18n/server.ts`); a client component calls
+  `useLocale()` (`src/lib/i18n/client.tsx`); a plain presentational component
+  takes a `locale` prop.
+- **Not covered:** the admin screens keep UTC timestamps on purpose, and
+  `toLocaleDateString("en-CA")` stays where it builds a `YYYY-MM-DD` form
+  value rather than text.
+
+## Interface text in two languages
+
+English and Dutch. The text lives in `src/lib/i18n/messages/en.ts` and
+`nl.ts`; `en.ts` defines the shape, so a key missing from `nl.ts` is a type
+error.
+
+- **How a component gets its text.** Server component:
+  `const m = await getMessages()`. Client component: `const m = useMessages()`.
+  Plain presentational component: a `locale` prop and `messagesFor(locale)`.
+  All three default to English.
+- **A message with a number or a name in it is a function**, so each language
+  owns its word order and plural. Do not glue fragments together in JSX.
+- **Dutch is informal ("je") and short.** A label has to fit where the English
+  one did; the bottom tab bar at 360pt is the tightest place.
+- **What is not in the dictionaries:** text the coach writes, and names that
+  come from data (a workout's name, a race).
+- **Which language a request gets.** The athlete's choice is the
+  `recover_locale` cookie, set from Settings → App → Language, and it always
+  wins. Without it, `getLocale()` follows the browser's `Accept-Language`
+  (`localeFromAcceptLanguage` in `src/lib/i18n/locale.ts`): the first
+  supported language by q-value, English when none is named. The capture
+  scripts and the server-component tests run in English.
+- **What is translated:** every athlete-facing screen. Stored values (mood,
+  behaviour tags, day flags, sport names, debrief feel) keep their English
+  text in the database; `log.tags`, `log.moods`, `log.dayFlags`,
+  `activity.sports` and `activity.debrief.feels` map them for display, and an
+  unknown value shows as stored.
+- **Short phrases from the engine** ("Needs your FTP", why a figure does not
+  apply, a fix link's label) are English in the engine, because the coach and
+  the MCP tools read the same values. The interface translates them when it
+  shows them: `unavailableMessage(state, locale)` and `<Unavailable locale>`
+  look the phrase up in `src/lib/i18n/phrases.ts`. An unknown phrase is shown
+  as written. `tests/phrases-guard.test.ts` fails when a phrase in the source
+  has no Dutch line.
+- **Still English:** the admin screens, and sentences the engine or the coach
+  stores or builds with numbers in them (the reasons under "What changed &
+  why", the verdict line, fuelling notes, save results). Those need codes
+  instead of sentences and are a change of their own.
+
+The planner's own sentences are translated where they are shown, and the
+engine keeps writing English for the coach and MCP clients: the week's verdict
+(`train.verdict`), the fuelling line, plan-review warnings and refusals
+(`phrases.ts`), and the workout library's names and reasons
+(`src/lib/i18n/workouts.ts`, translated part by part). Each has a test that
+fails when a sentence has no Dutch.
+
 ## The guards, and what each is for
 
-Fourteen. The design-system ones:
+Fifteen. The design-system ones:
 
 | Guard                  | Holds                                               |
 | ---------------------- | --------------------------------------------------- |
@@ -184,6 +291,7 @@ Fourteen. The design-system ones:
 | `glass-contrast-guard` | text over translucent surfaces                      |
 | `theme-color-guard`    | the browser chrome colour per theme                 |
 | `viewport-zoom-guard`  | pinch-zoom is never disabled                        |
+| `date-notation-guard`  | dates and numbers are formatted in one place        |
 
 **A guard you can trip by writing prose is a guard people work around.** Four
 scans in `motion-scale-guard` strip comments before matching, each after being

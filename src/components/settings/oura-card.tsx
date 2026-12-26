@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useActionState, useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import {
@@ -26,6 +27,7 @@ interface Props {
 }
 
 export function OuraCard({ connection }: Props) {
+  const m = useMessages().settings.connectors;
   const [connectState, connectAction, connecting] = useActionState<
     ActionResult | null,
     FormData
@@ -58,9 +60,7 @@ export function OuraCard({ connection }: Props) {
       tone="oura"
       glyph="◍"
       subtitle={
-        connection
-          ? `Connected${connection.accountName ? ` · ${connection.accountName}` : ""}`
-          : "Staged sleep, HRV, temperature"
+        connection ? m.connectedAccount(connection.accountName) : m.oura.brings
       }
       // A token paste, not a redirect: the form below is visible proof of
       // that, but only once the athlete has read down to it. The note says
@@ -99,7 +99,7 @@ export function OuraCard({ connection }: Props) {
         message || connection?.lastError
           ? {
               ok: messageOk ?? false,
-              message: message ?? `Last error: ${connection?.lastError}`,
+              message: message ?? m.lastError(connection?.lastError),
             }
           : null
       }
@@ -113,7 +113,7 @@ export function OuraCard({ connection }: Props) {
               onClick={() => run("sync", ouraSyncNow)}
               className={connectorPillClass}
             >
-              Sync
+              {m.sync}
             </PendingButton>
             <PendingButton
               type="button"
@@ -122,7 +122,7 @@ export function OuraCard({ connection }: Props) {
               onClick={() => run("disconnect", ouraDisconnect)}
               className={connectorGhostClass}
             >
-              Disconnect
+              {m.disconnect}
             </PendingButton>
           </div>
         ) : null
@@ -133,7 +133,7 @@ export function OuraCard({ connection }: Props) {
           <input
             name="token"
             type="password"
-            placeholder="Personal access token"
+            placeholder={m.oura.tokenPlaceholder}
             autoComplete="off"
             required
             className="min-w-0 flex-1 rounded-xl border border-hairline bg-surface-overlay px-3 py-2 text-caption text-ink-primary"
@@ -144,15 +144,12 @@ export function OuraCard({ connection }: Props) {
             aria-describedby={mechanismNoteId("Oura")}
             className={`${connectorCtaClass} shrink-0`}
           >
-            {connecting ? "…" : "Connect"}
+            {connecting ? "…" : m.connect}
           </button>
         </form>
       )}
       {!connection && (
-        <p className="mt-2 text-label text-ink-muted">
-          Create a token at cloud.ouraring.com → Personal Access Tokens. Stored
-          encrypted (AES-256-GCM).
-        </p>
+        <p className="mt-2 text-label text-ink-muted">{m.oura.help}</p>
       )}
     </ConnectorCard>
   );
