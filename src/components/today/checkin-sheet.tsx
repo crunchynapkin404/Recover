@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "@/lib/i18n/client";
+import { useLocale, useMessages } from "@/lib/i18n/client";
 import { formatDay } from "@/lib/i18n/datetime";
 import { useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
@@ -21,9 +21,9 @@ const EXTRA_TAGS = [
 ];
 
 const SLIDERS = [
-  { key: "energy", label: "Energy" },
-  { key: "soreness", label: "Soreness" },
-  { key: "stress", label: "Stress" },
+  { key: "energy" },
+  { key: "soreness" },
+  { key: "stress" },
 ] as const;
 
 type SliderKey = (typeof SLIDERS)[number]["key"];
@@ -66,6 +66,8 @@ export function CheckinSheet({
   closeHref,
 }: CheckinSheetProps) {
   const locale = useLocale();
+  const log = useMessages().log;
+  const m = log.checkin;
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -82,9 +84,9 @@ export function CheckinSheet({
   );
 
   const syncedParts = [
-    synced.hrv != null ? `HRV ${Math.round(synced.hrv)}` : null,
-    synced.rhr != null ? `RHR ${Math.round(synced.rhr)}` : null,
-    synced.sleepClock ? `sleep ${synced.sleepClock}` : null,
+    synced.hrv != null ? m.hrv(Math.round(synced.hrv)) : null,
+    synced.rhr != null ? m.rhr(Math.round(synced.rhr)) : null,
+    synced.sleepClock ? m.sleep(synced.sleepClock) : null,
   ].filter(Boolean);
 
   const visibleTags = showMore
@@ -107,7 +109,7 @@ export function CheckinSheet({
     startTransition(async () => {
       const res = await logWellness(null, form);
       if (!res.ok) {
-        setError(res.message ?? "Could not save the check-in.");
+        setError(res.message ?? m.couldNotSave);
         return;
       }
       router.push(closeHref);
@@ -116,11 +118,7 @@ export function CheckinSheet({
   }
 
   return (
-    <BottomSheet
-      title="Morning check-in"
-      subtitle={dateLabel}
-      closeHref={closeHref}
-    >
+    <BottomSheet title={m.title} subtitle={dateLabel} closeHref={closeHref}>
       {syncedParts.length > 0 && (
         <div
           className={`mb-4 flex flex-wrap items-baseline gap-x-2 rounded-xl border px-3.5 py-2.5 ${
@@ -135,8 +133,8 @@ export function CheckinSheet({
             }`}
           >
             {synced.from
-              ? `Last synced ${formatDay(synced.from, locale)}`
-              : "✓ Synced"}
+              ? m.lastSynced(formatDay(synced.from, locale))
+              : m.synced}
           </span>
           <span className="font-mono text-label text-ink-secondary">
             {syncedParts.join(" · ")}
@@ -153,7 +151,7 @@ export function CheckinSheet({
                 htmlFor={`checkin-${s.key}`}
                 className="text-label font-semibold text-ink-primary"
               >
-                {s.label}
+                {m.sliders[s.key]}
               </label>
               <span
                 className={`font-mono text-label font-bold ${
@@ -187,10 +185,10 @@ export function CheckinSheet({
       })}
 
       <p className="mb-2 mt-4 text-label font-bold uppercase tracking-[0.15em] text-ink-muted">
-        Yesterday&apos;s behaviors
+        {m.behaviors}
         {usualTags.length > 0 && (
           <span className="ml-1.5 font-medium normal-case tracking-normal text-ink-muted">
-            · usual pre-toggled
+            {m.usualPreToggled}
           </span>
         )}
       </p>
@@ -216,7 +214,7 @@ export function CheckinSheet({
                   : "border-hairline bg-surface-selected text-ink-secondary"
               }`}
             >
-              {t}
+              {log.tags[t] ?? t}
             </button>
           );
         })}
@@ -226,7 +224,7 @@ export function CheckinSheet({
             onClick={() => setShowMore(true)}
             className="rounded-full border border-hairline bg-surface-selected px-3 py-1.5 text-label font-semibold text-ink-secondary"
           >
-            + more
+            {m.more}
           </button>
         )}
       </div>
@@ -235,8 +233,8 @@ export function CheckinSheet({
         <input
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="Anything to note?"
-          aria-label="Note"
+          placeholder={m.notePlaceholder}
+          aria-label={m.note}
           className="min-w-0 flex-1 bg-transparent text-label text-ink-primary outline-none placeholder:text-ink-muted"
         />
         {dictation.supported && (
@@ -244,7 +242,7 @@ export function CheckinSheet({
             type="button"
             onClick={dictation.toggle}
             aria-pressed={dictation.dictating}
-            aria-label="Dictate note"
+            aria-label={m.dictate}
             className={`shrink-0 rounded-full p-1.5 transition-colors ${
               dictation.dictating
                 ? "bg-success-tint text-success-ink"
@@ -262,18 +260,18 @@ export function CheckinSheet({
         <PendingButton
           type="button"
           pending={pending}
-          pendingLabel="Saving…"
+          pendingLabel={log.saving}
           onClick={save}
           className="flex-1 rounded-full bg-accent py-3 text-caption font-bold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
         >
-          Save check-in
+          {m.save}
         </PendingButton>
         <button
           type="button"
           onClick={() => router.push(closeHref)}
           className="rounded-full border border-hairline bg-surface-selected px-6 py-3 text-caption font-semibold text-ink-secondary"
         >
-          Skip
+          {m.skip}
         </button>
       </div>
     </BottomSheet>

@@ -67,7 +67,7 @@ export function DayLogCard({
 
       {tags.length > 0 && (
         <p className="mt-3 text-caption text-ink-secondary">
-          {tags.join(" · ")}
+          {tags.map((t) => messagesFor(locale).log.tags[t] ?? t).join(" · ")}
         </p>
       )}
 

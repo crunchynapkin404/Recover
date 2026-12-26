@@ -217,8 +217,10 @@ error.
 - **The athlete's choice** is the `recover_locale` cookie, set from Settings →
   App → Language. Without it the app is English.
 - **Translated so far:** navigation, Today, Train (header, tabs,
-  History, Fitness, the week screen and its sheets) and Body (Trends, Sleep,
-  Labs; the Journal form follows with the check-in). Other screens stay English until
+  History, Fitness, the week screen and its sheets) and Body, and the morning
+  check-in. Stored values (mood, behaviour tags, day flags) keep their
+  English text in the database; `log.tags`, `log.moods` and `log.dayFlags`
+  map them for display. Other screens stay English until
   their own change; the Language card says so.
 
 ## The guards, and what each is for
