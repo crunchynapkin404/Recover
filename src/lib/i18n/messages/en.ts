@@ -168,6 +168,87 @@ export const en = {
       failed: "Sync failed.",
     },
   },
+  train: {
+    title: "Train",
+    sections: "Train sections",
+    tabs: {
+      week: "Week",
+      history: "History",
+      season: "Season",
+      fitness: "Fitness",
+    },
+    fitness: {
+      fitness: "Fitness",
+      fatigue: "Fatigue",
+      form: "Form",
+      levelOver28d: "level over 28d",
+      changeIn28d: (delta: number) =>
+        `${delta > 0 ? "▲ +" : "▼ −"}${Math.abs(delta)} in 28d`,
+      load7d: (load: number) => `7d load ${load}`,
+      fresh: "fresh",
+      deepFatigue: "deep fatigue",
+      neutralZone: "neutral zone",
+      maxPower: "Max Power",
+      ramp: "Ramp",
+      ramping: "Ramping ↑",
+      tapering: "Tapering ↓",
+      steady: "Steady",
+      noLoadData: "No training-load data yet.",
+      connectSource:
+        "Connect a training source in Settings to build a fitness picture.",
+      pmcChart:
+        "Performance management chart: fitness, fatigue, and form over time",
+      weeklyLoad: "Weekly load",
+      lastWeeks: (n: number) => `Last ${n} weeks`,
+      weeklyLoadChart: (n: number) =>
+        `Weekly training load over the last ${n} weeks`,
+      season: {
+        title: "Season progress",
+        empty:
+          "No week timeline yet. Materialize a plan week to start tracking target vs actual.",
+        subtitle: "Weekly target vs actual",
+        latestTarget: "Latest target",
+        latestActual: "Latest actual",
+        adherence: "Season adherence",
+        chart: "Season timeline chart showing weekly target and actual load",
+        targetTitle: (week: string, load: string | null) =>
+          `Target ${week}: ${load ?? "unknown"}`,
+        actualTitle: (week: string, load: string) => `Actual ${week}: ${load}`,
+        sessions: (n: number) => `${n} session${n === 1 ? "" : "s"}`,
+        upcoming: "Latest week is upcoming.",
+        inProgress: "Latest week is in progress.",
+        complete: "Latest week is complete.",
+        targetNote:
+          "Target stays unknown when that week has no effective target.",
+      },
+    },
+    history: {
+      logActivity: "Log activity",
+      scopeToday: "Today",
+      scopeWeek: "7 days",
+      load: "load",
+      sessions: "sessions",
+      views: { today: "Today", week: "Week", month: "Month" },
+      filterBySport: "Filter by sport",
+      all: "All",
+      /** `month` is the month's own label ("December 2026") in month view. */
+      empty: (
+        sport: string | null,
+        view: "today" | "week" | "month",
+        month: string
+      ): string => {
+        const when =
+          view === "today"
+            ? "today"
+            : view === "week"
+              ? "in 7 days"
+              : `in ${month.toLowerCase()}`;
+        return sport
+          ? `No ${sport} activities ${when}.`
+          : `No activities ${when}.`;
+      },
+    },
+  },
 };
 
 export type Messages = typeof en;

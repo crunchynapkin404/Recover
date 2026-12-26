@@ -1,3 +1,4 @@
+import { messagesFor } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import { and, asc, desc, eq, gte, lte, ne } from "drizzle-orm";
 import { ClipboardList, LineChart } from "lucide-react";
@@ -47,6 +48,7 @@ export async function FitnessTab({
   range: number;
 }) {
   const locale = await getLocale();
+  const m = messagesFor(locale).train.fitness;
   const wellness = await db.query.wellnessDaily.findMany({
     where: and(
       eq(schema.wellnessDaily.userId, userId),
@@ -177,7 +179,7 @@ export async function FitnessTab({
   const tiles: FitnessTile[] = [
     {
       label: "CTL",
-      srLabel: "Fitness",
+      srLabel: m.fitness,
       value:
         ctl != null
           ? Figure.available(String(Math.round(ctl)), "high")
@@ -188,8 +190,8 @@ export async function FitnessTab({
         ctlDelta == null
           ? null
           : ctlDelta === 0
-            ? "level over 28d"
-            : `${ctlDelta > 0 ? "▲ +" : "▼ −"}${Math.abs(ctlDelta)} in 28d`,
+            ? m.levelOver28d
+            : m.changeIn28d(ctlDelta),
       // Only a gain is tinted. The flat/negative case takes FitnessTiles'
       // default, which is the --ink-muted text floor: the literal that used
       // to be written here was the same 3.77:1 white-40% the component's own
@@ -200,17 +202,17 @@ export async function FitnessTab({
     },
     {
       label: "ATL",
-      srLabel: "Fatigue",
+      srLabel: m.fatigue,
       value:
         atl != null
           ? Figure.available(String(Math.round(atl)), "high")
           : Figure.missingInput("training-load history"),
       color: "var(--chart-5)",
-      context: weekLoad > 0 ? `7d load ${Math.round(weekLoad)}` : null,
+      context: weekLoad > 0 ? m.load7d(Math.round(weekLoad)) : null,
     },
     {
       label: "TSB",
-      srLabel: "Form",
+      srLabel: m.form,
       value:
         tsb != null
           ? Figure.available(
@@ -223,10 +225,10 @@ export async function FitnessTab({
         tsb == null
           ? null
           : tsb > 5
-            ? "fresh"
+            ? m.fresh
             : tsb < -10
-              ? "deep fatigue"
-              : "neutral zone",
+              ? m.deepFatigue
+              : m.neutralZone,
     },
   ];
 
@@ -236,14 +238,14 @@ export async function FitnessTab({
   const eftp = latestOf("eftp");
   const pMax = latestOf("pMax");
   const wPrime = latestOf("wPrime");
-  const rampLabel = rampTrendLabel(latestOf("rampRate"));
+  const rampLabel = rampTrendLabel(latestOf("rampRate"), locale);
 
   const fitnessStats: { label: string; value: string }[] = [];
   if (eftp != null) {
     fitnessStats.push({ label: "eFTP", value: `${Math.round(eftp)}W` });
   }
   if (pMax != null) {
-    fitnessStats.push({ label: "Max Power", value: `${Math.round(pMax)}W` });
+    fitnessStats.push({ label: m.maxPower, value: `${Math.round(pMax)}W` });
   }
   if (wPrime != null) {
     fitnessStats.push({
@@ -252,7 +254,7 @@ export async function FitnessTab({
     });
   }
   if (rampLabel != null) {
-    fitnessStats.push({ label: "Ramp", value: rampLabel });
+    fitnessStats.push({ label: m.ramp, value: rampLabel });
   }
 
   const hasLoadSeries = dailyMetrics.some((w) => w.ctl != null);
@@ -260,6 +262,7 @@ export async function FitnessTab({
   return (
     <>
       <TrainHeader
+        locale={locale}
         tab="fitness"
         href={href}
         action={<RangeTabs active={range} view="training" href={href} />}
@@ -276,6 +279,7 @@ export async function FitnessTab({
           {/* showStats off: the tiles above already carry CTL/ATL/TSB. */}
           <PmcChart
             showStats={false}
+            locale={locale}
             wellness={dailyMetrics.map((w) => ({
               date: w.date,
               ctl: w.ctl,
@@ -309,13 +313,13 @@ export async function FitnessTab({
         // how the other four Train call sites of EmptyState already render —
         // bare, in a plain div or a fragment.
         <div className="mb-4">
-          <EmptyState icon={LineChart} message="No training-load data yet." />
+          <EmptyState icon={LineChart} message={m.noLoadData} />
         </div>
       )}
 
       {weekly.some((w) => w.load > 0) && (
         <div className="mb-4">
-          <WeeklyLoadBars data={weekly} />
+          <WeeklyLoadBars data={weekly} locale={locale} />
         </div>
       )}
 
@@ -327,10 +331,7 @@ export async function FitnessTab({
 
       {!hasLoadSeries && fitnessStats.length === 0 && (
         <div className="mb-10">
-          <EmptyState
-            icon={ClipboardList}
-            message="Connect a training source in Settings to build a fitness picture."
-          />
+          <EmptyState icon={ClipboardList} message={m.connectSource} />
         </div>
       )}
     </>

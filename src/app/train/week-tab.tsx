@@ -209,7 +209,7 @@ export async function WeekTab({
     return {
       content: (
         <>
-          <TrainHeader tab="week" href={href} action={chip} />
+          <TrainHeader tab="week" href={href} action={chip} locale={locale} />
           {draftPreview ? (
             // Deliberately still inline, not the banner+sheet the with-plan
             // call site below gets (slice 2, task 5). That banner exists
@@ -1275,6 +1275,7 @@ export async function WeekTab({
     content: (
       <>
         <TrainHeader
+          locale={locale}
           tab="week"
           href={resolvedHref}
           subtitle={subtitle}

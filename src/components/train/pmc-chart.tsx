@@ -1,3 +1,5 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
 import { unavailableMessage } from "@/components/ui/unavailable";
 
 /** Fewer than this many real points can't draw a meaningful line. */
@@ -35,9 +37,11 @@ function polyline(
 export function PmcChart({
   wellness,
   showStats = true,
+  locale,
 }: {
   wellness: Day[];
   showStats?: boolean;
+  locale?: Locale;
 }) {
   const ctl = wellness.map((w) => w.ctl);
   const atl = wellness.map((w) => w.atl);
@@ -90,7 +94,7 @@ export function PmcChart({
         preserveAspectRatio="none"
         className="h-40 w-full"
         role="img"
-        aria-label="Performance management chart: fitness, fatigue, and form over time"
+        aria-label={messagesFor(locale).train.fitness.pmcChart}
       >
         {areaPath && <path d={areaPath} fill="#34d399" opacity="0.12" />}
         <line

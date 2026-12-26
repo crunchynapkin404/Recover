@@ -165,4 +165,78 @@ export const nl: Messages = {
       failed: "Synchroniseren mislukt.",
     },
   },
+  train: {
+    title: "Training",
+    sections: "Onderdelen van Training",
+    tabs: {
+      week: "Week",
+      history: "Historie",
+      season: "Seizoen",
+      fitness: "Fitheid",
+    },
+    fitness: {
+      fitness: "Fitheid",
+      fatigue: "Vermoeidheid",
+      form: "Vorm",
+      levelOver28d: "gelijk over 28 d",
+      changeIn28d: (delta) =>
+        `${delta > 0 ? "▲ +" : "▼ −"}${Math.abs(delta)} in 28 d`,
+      load7d: (load) => `belasting 7 d ${load}`,
+      fresh: "fris",
+      deepFatigue: "diep vermoeid",
+      neutralZone: "neutrale zone",
+      maxPower: "Max. vermogen",
+      ramp: "Opbouw",
+      ramping: "Opbouwen ↑",
+      tapering: "Afbouwen ↓",
+      steady: "Stabiel",
+      noLoadData: "Nog geen gegevens over trainingsbelasting.",
+      connectSource:
+        "Koppel een trainingsbron in Instellingen om een beeld van je fitheid op te bouwen.",
+      pmcChart: "Grafiek van fitheid, vermoeidheid en vorm door de tijd",
+      weeklyLoad: "Weekbelasting",
+      lastWeeks: (n) => `Laatste ${n} weken`,
+      weeklyLoadChart: (n) =>
+        `Trainingsbelasting per week over de laatste ${n} weken`,
+      season: {
+        title: "Seizoensvoortgang",
+        empty:
+          "Nog geen weekoverzicht. Maak een week van je plan aan om doel en werkelijkheid te volgen.",
+        subtitle: "Weekdoel tegenover gedaan",
+        latestTarget: "Laatste doel",
+        latestActual: "Laatst gedaan",
+        adherence: "Plan gevolgd dit seizoen",
+        chart: "Seizoensgrafiek met per week het doel en de gedane belasting",
+        targetTitle: (week, load) => `Doel ${week}: ${load ?? "onbekend"}`,
+        actualTitle: (week, load) => `Gedaan ${week}: ${load}`,
+        sessions: (n) => (n === 1 ? "1 training" : `${n} trainingen`),
+        upcoming: "De laatste week moet nog beginnen.",
+        inProgress: "De laatste week is bezig.",
+        complete: "De laatste week is afgerond.",
+        targetNote:
+          "Het doel blijft onbekend als die week geen geldig doel heeft.",
+      },
+    },
+    history: {
+      logActivity: "Activiteit loggen",
+      scopeToday: "Vandaag",
+      scopeWeek: "7 dagen",
+      load: "belasting",
+      sessions: "trainingen",
+      views: { today: "Vandaag", week: "Week", month: "Maand" },
+      filterBySport: "Filter op sport",
+      all: "Alles",
+      empty: (sport, view, month) => {
+        const when =
+          view === "today"
+            ? "vandaag"
+            : view === "week"
+              ? "in 7 dagen"
+              : `in ${month.toLowerCase()}`;
+        return sport
+          ? `Geen ${sport}-activiteiten ${when}.`
+          : `Geen activiteiten ${when}.`;
+      },
+    },
+  },
 };
