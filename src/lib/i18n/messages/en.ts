@@ -327,6 +327,40 @@ export const en = {
       quickFailed: (subject: string) =>
         `Couldn't change the ${subject}. Nothing was changed — try again.`,
     },
+    fuelling: {
+      detail: "Session fuelling detail",
+      confidence: { high: "high", medium: "medium", low: "low" },
+      before: "Before:",
+      during: "During:",
+      after: "After:",
+      and: "and",
+      carbs: "g carbs",
+      carbsPerHour: "g carbs/h",
+      fluidPerHour: "ml fluid/h",
+      protein: "g protein",
+      assumptions: "Assumptions:",
+    },
+    rationale: {
+      title: "Why this week",
+      /** `article` is "a" or "an", chosen for how the hours figure is said. */
+      plannedAgainst: (planned: string, article: string, target: string) =>
+        `${planned} planned against ${article} ${target} target.`,
+      lead: {
+        race: (race: string | null, hours: string) =>
+          `${race ?? "Your event"} asks about ${hours} a week.`,
+        ceiling: (hours: string) =>
+          `Your current training capacity calls for about ${hours} a week.`,
+        floor: (hours: string) =>
+          `Staying at maintenance calls for about ${hours} a week.`,
+        fallback: (hours: string) =>
+          `Your plan calls for about ${hours} a week.`,
+      },
+      noTime: "Your calendar offered no time at all this week.",
+      offersRace: (hours: string) =>
+        `Your calendar offers ${hours} — enough to ride it, not race it.`,
+      offersInstead: (hours: string) =>
+        `Your calendar offers ${hours} instead.`,
+    },
     fitness: {
       fitness: "Fitness",
       fatigue: "Fatigue",

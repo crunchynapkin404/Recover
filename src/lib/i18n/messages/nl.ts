@@ -321,6 +321,36 @@ export const nl: Messages = {
       quickFailed: (subject) =>
         `De ${subject} wijzigen is niet gelukt. Er is niets veranderd. Probeer het opnieuw.`,
     },
+    fuelling: {
+      detail: "Details over voeding bij de training",
+      confidence: { high: "hoog", medium: "gemiddeld", low: "laag" },
+      before: "Vooraf:",
+      during: "Tijdens:",
+      after: "Na afloop:",
+      and: "en",
+      carbs: "g koolhydraten",
+      carbsPerHour: "g koolhydraten/u",
+      fluidPerHour: "ml vocht/u",
+      protein: "g eiwit",
+      assumptions: "Aannames:",
+    },
+    rationale: {
+      title: "Waarom deze week",
+      plannedAgainst: (planned, _article, target) =>
+        `${planned} gepland tegenover een doel van ${target}.`,
+      lead: {
+        race: (race, hours) =>
+          `${race ?? "Je wedstrijd"} vraagt ongeveer ${hours} per week.`,
+        ceiling: (hours) =>
+          `Wat je nu aankunt komt neer op ongeveer ${hours} per week.`,
+        floor: (hours) => `Op peil blijven vraagt ongeveer ${hours} per week.`,
+        fallback: (hours) => `Je plan vraagt ongeveer ${hours} per week.`,
+      },
+      noTime: "Je agenda bood deze week helemaal geen tijd.",
+      offersRace: (hours) =>
+        `Je agenda biedt ${hours}: genoeg om hem uit te rijden, niet om te racen.`,
+      offersInstead: (hours) => `Je agenda biedt in plaats daarvan ${hours}.`,
+    },
     fitness: {
       fitness: "Fitheid",
       fatigue: "Vermoeidheid",

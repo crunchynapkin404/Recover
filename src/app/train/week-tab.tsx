@@ -739,6 +739,7 @@ export async function WeekTab({
       >
         {rationale && (
           <WeekRationale
+            locale={locale}
             reasons={rationale.reasons}
             targetHours={rationale.targetHours}
             plannedHours={rationale.plannedHours}
@@ -870,6 +871,7 @@ export async function WeekTab({
       >
         {openDaySlot.workouts.length > 0 ? (
           <FuellingDetail
+            locale={locale}
             workouts={openDaySlot.workouts}
             bodyMassKg={bodyMassKg}
           />
@@ -1423,6 +1425,7 @@ export async function WeekTab({
               handles an empty `workouts` array, not a missing day slot). */}
             {openDaySlot && (
               <FuellingLine
+                locale={locale}
                 workouts={openDaySlot.workouts}
                 bodyMassKg={bodyMassKg}
                 href={resolvedHref({ sheet: "fuelling" })}

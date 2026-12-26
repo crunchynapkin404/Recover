@@ -1,3 +1,6 @@
+import { messagesFor, type Messages } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
+
 /**
  * Why this week looks the way it does.
  *
@@ -36,6 +39,7 @@ interface Props {
    * business everywhere else, so it defaults to shown.
    */
   hideHeading?: boolean;
+  locale?: Locale;
 }
 
 /** "6h" for a whole number, "6.3h" otherwise. Exported so week-row.tsx's
@@ -83,19 +87,20 @@ const NO_AVAILABILITY_EPSILON = 0.05;
 function shortfallLead(
   source: Props["source"],
   raceName: string | null,
-  wantedHours: number
+  wantedHours: number,
+  m: Messages["train"]["rationale"]["lead"]
 ): string {
   const hours = fmt(wantedHours);
   switch (source) {
     case "race":
-      return `${raceName ?? "Your event"} asks about ${hours} a week.`;
+      return m.race(raceName, hours);
     case "ceiling":
-      return `Your current training capacity calls for about ${hours} a week.`;
+      return m.ceiling(hours);
     case "floor":
-      return `Staying at maintenance calls for about ${hours} a week.`;
+      return m.floor(hours);
     case "fallback":
     default:
-      return `Your plan calls for about ${hours} a week.`;
+      return m.fallback(hours);
   }
 }
 
@@ -107,7 +112,9 @@ export function WeekRationale({
   raceName,
   source,
   hideHeading = false,
+  locale,
 }: Props) {
+  const m = messagesFor(locale).train.rationale;
   if (reasons.length === 0 && targetHours == null && shortfall == null) {
     return null;
   }
@@ -123,35 +130,25 @@ export function WeekRationale({
     // globals.css) — already proven against contrast-guard.test.ts rather
     // than a new pairing this component would owe its own proof for.
     <div className="mt-4 rounded-[1.5rem] border border-hairline bg-surface-selected p-5">
-      {!hideHeading && <p className="label-micro mb-2">Why this week</p>}
+      {!hideHeading && <p className="label-micro mb-2">{m.title}</p>}
       {plannedHours != null && targetHours != null && (
         <p className="mb-2 text-caption text-ink-secondary">
-          {`${fmt(plannedHours)} planned against ${article(targetHours)} ${fmt(
-            targetHours
-          )} target.`}
+          {m.plannedAgainst(
+            fmt(plannedHours),
+            article(targetHours),
+            fmt(targetHours)
+          )}
         </p>
       )}
       {shortfall && (
         <p className="mb-2 text-caption text-ink-secondary">
-          {shortfall.offeredHours < NO_AVAILABILITY_EPSILON
-            ? `${shortfallLead(
-                source,
-                raceName,
-                shortfall.wantedHours
-              )} Your calendar offered no time at all this week.`
-            : source === "race"
-              ? `${shortfallLead(
-                  source,
-                  raceName,
-                  shortfall.wantedHours
-                )} Your calendar offers ${fmt(
-                  shortfall.offeredHours
-                )} — enough to ride it, not race it.`
-              : `${shortfallLead(
-                  source,
-                  raceName,
-                  shortfall.wantedHours
-                )} Your calendar offers ${fmt(shortfall.offeredHours)} instead.`}
+          {`${shortfallLead(source, raceName, shortfall.wantedHours, m.lead)} ${
+            shortfall.offeredHours < NO_AVAILABILITY_EPSILON
+              ? m.noTime
+              : source === "race"
+                ? m.offersRace(fmt(shortfall.offeredHours))
+                : m.offersInstead(fmt(shortfall.offeredHours))
+          }`}
         </p>
       )}
       <ul className="space-y-1">
