@@ -23,12 +23,6 @@ export function fmtPace(secPerKm: number): string {
   return `${m}:${String(sec).padStart(2, "0")}/km`;
 }
 
-export function daysAgo(n: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return d.toISOString().slice(0, 10);
-}
-
 export function monthLabelFor(ym: string, locale?: Locale): string {
   return formatMonthYear(`${ym}-01`, locale);
 }
