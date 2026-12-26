@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages, useSay } from "@/lib/i18n/client";
 import { useActionState } from "react";
 import {
   exportWorkoutAction,
@@ -31,10 +32,12 @@ export function ExportWorkout({
   stale: boolean;
   exportedAt?: string;
 }) {
+  const say = useSay();
   const [state, action, pending] = useActionState<
     ExportActionResult | null,
     FormData
   >(exportWorkoutAction, null);
+  const m = useMessages().train.actions;
 
   return (
     <form action={action} className="contents">
@@ -45,20 +48,14 @@ export function ExportWorkout({
         disabled={pending}
         className="text-label font-bold text-accent underline underline-offset-2 disabled:opacity-60"
       >
-        {pending
-          ? "Sending…"
-          : exportedAt && !stale
-            ? "Re-send to intervals.icu"
-            : stale
-              ? "Re-send to intervals.icu"
-              : "Send to intervals.icu"}
+        {pending ? m.sending : exportedAt || stale ? m.resend : m.send}
       </button>
       {state && (
         <p
           role="status"
           className={`w-full text-label ${state.ok ? "text-chart-2" : "text-chart-3"}`}
         >
-          {state.message}
+          {say(state.message)}
         </p>
       )}
     </form>

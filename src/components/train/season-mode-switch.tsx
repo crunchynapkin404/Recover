@@ -1,14 +1,10 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useActionState } from "react";
 import type { QuickState } from "@/app/plan/actions";
 import { QuickActionError } from "./quick-action-error";
 import type { ReentryStage, SeasonMode } from "@/lib/season-mode/types";
-
-const MODE_LABEL: Record<SeasonMode, string> = {
-  normal: "Normal",
-  off_season: "Off-season",
-};
 
 /**
  * A segmented control, not a row of independent pills like TrainTabs/
@@ -38,11 +34,12 @@ export function SeasonModeSwitch({
   action: (state: QuickState, formData: FormData) => Promise<QuickState>;
 }) {
   const [state, formAction] = useActionState(action, { error: null });
+  const m = useMessages().train.actions;
   return (
     <div className="flex flex-col items-start">
       <div className="flex items-center gap-1 rounded-full border border-hairline bg-surface-selected p-1">
         <span className="px-2 text-label font-semibold text-ink-secondary">
-          Season
+          {m.season}
         </span>
         {(["normal", "off_season"] as const).map((seasonMode) => {
           const active = seasonMode === effectiveSeasonMode;
@@ -59,7 +56,7 @@ export function SeasonModeSwitch({
                     : "text-ink-muted hover:text-ink-secondary"
                 }`}
               >
-                {MODE_LABEL[seasonMode]}
+                {m.seasonModes[seasonMode]}
               </button>
             </form>
           );
@@ -72,17 +69,17 @@ export function SeasonModeSwitch({
               aria-pressed={false}
               className="rounded-full px-2.5 py-1 text-label font-bold text-ink-muted transition-colors hover:text-ink-secondary"
             >
-              Start re-entry
+              {m.startReentry}
             </button>
           </form>
         )}
         {reentryStage !== "none" && (
           <span className="rounded-full bg-chart-2/10 px-2.5 py-1 text-label font-bold text-chart-2">
-            {reentryStage === "week_1" ? "Re-entry week 1" : "Re-entry week 2"}
+            {m.reentryWeek(reentryStage === "week_1" ? 1 : 2)}
           </span>
         )}
       </div>
-      <QuickActionError error={state.error} subject="season mode" />
+      <QuickActionError error={state.error} subject="seasonMode" />
     </div>
   );
 }

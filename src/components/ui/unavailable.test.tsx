@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { renderToString } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { Unavailable, unavailableMessage } from "./unavailable";
+import { readTrainSurface } from "@/app/train/surface-files";
 
 describe("unavailableMessage", () => {
   it("phrases calibrating as day N of M", () => {
@@ -105,24 +106,31 @@ describe("the first-run screens no longer hand-render the fix link", () => {
   const CTA =
     "rounded-2xl bg-accent px-6 py-3 font-bold text-accent-foreground";
 
+  // The Train route is several files since its page was split per tab; it is
+  // read as one source so these checks do not depend on which file a branch
+  // lives in. See src/app/train/surface-files.ts.
+  const TRAIN = "src/app/train";
+  const read = (f: string) =>
+    f === TRAIN ? readTrainSurface() : readFileSync(f, "utf8");
+
   it("defines the full-treatment CTA in exactly one place", () => {
     const files = [
       "src/components/ui/unavailable.tsx",
-      "src/app/train/page.tsx",
+      TRAIN,
       "src/app/body/page.tsx",
       "src/app/coach/page.tsx",
     ];
-    const owners = files.filter((f) => readFileSync(f, "utf8").includes(CTA));
+    const owners = files.filter((f) => read(f).includes(CTA));
     expect(owners).toEqual(["src/components/ui/unavailable.tsx"]);
   });
 
   it("still hands each first-run screen a fix to render", () => {
     for (const f of [
-      "src/app/train/page.tsx",
+      TRAIN,
       "src/app/body/page.tsx",
       "src/app/coach/page.tsx",
     ]) {
-      const src = readFileSync(f, "utf8");
+      const src = read(f);
       expect(src, f).toContain("Connect a device or log manually");
       expect(src, f).toContain("fix:");
     }

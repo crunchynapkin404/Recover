@@ -1,3 +1,5 @@
+import { messagesFor } from "@/lib/i18n/messages";
+
 /**
  * The badge on the collapsed "Your baselines" section.
  *
@@ -34,23 +36,26 @@ export function formatPace(secPerKm: number): string {
   return `${mins}:${String(secs).padStart(2, "0")}/km`;
 }
 
-export function baselinesSummary(row: BaselinesRow | null | undefined): string {
+export function baselinesSummary(
+  row: BaselinesRow | null | undefined,
+  m = messagesFor().settings.baselineSummary
+): string {
   const set = [
-    row?.wakeTime ? `wake ${row.wakeTime}` : null,
-    row?.maxHr ? `max HR ${row.maxHr}` : null,
-    row?.ftpWatts ? `FTP ${row.ftpWatts}` : null,
+    row?.wakeTime ? m.wake(row.wakeTime) : null,
+    row?.maxHr ? m.maxHr(row.maxHr) : null,
+    row?.ftpWatts ? m.ftp(row.ftpWatts) : null,
     row?.thresholdPaceSecPerKm
-      ? `pace ${formatPace(row.thresholdPaceSecPerKm)}`
+      ? m.pace(formatPace(row.thresholdPaceSecPerKm))
       : null,
   ].filter((p): p is string => p !== null);
 
   // Nothing at all set is "not set". Listing two absences on an empty
   // account states a gap the athlete has not yet had a chance to fill.
-  if (set.length === 0) return "not set";
+  if (set.length === 0) return m.notSet;
 
   const missing = [
-    row?.ftpWatts ? null : "no FTP",
-    row?.thresholdPaceSecPerKm ? null : "no run pace",
+    row?.ftpWatts ? null : m.noFtp,
+    row?.thresholdPaceSecPerKm ? null : m.noRunPace,
   ].filter((p): p is string => p !== null);
 
   return [...set, ...missing].join(" · ");

@@ -1,12 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { ARBITRARY_TYPE, ADHOC_INK } from "@/lib/design/type-scale-patterns";
+import { readTrainSurface, trainSurfaceFiles } from "./surface-files";
 
-const SOURCE = readFileSync(
-  join(process.cwd(), "src/app/train/page.tsx"),
-  "utf8"
-);
+// The whole Train route, not `page.tsx` alone: the page was split per tab
+// (week-tab, history-tab, fitness-tab, train-shared), and "the file" every
+// assertion below talks about is now those files read as one. See
+// surface-files.ts for why they are discovered rather than listed.
+const SOURCE = readTrainSurface();
+
+describe("Train surface files", () => {
+  it("still covers the page and its three tabs", () => {
+    expect(trainSurfaceFiles()).toEqual(
+      expect.arrayContaining([
+        "src/app/train/page.tsx",
+        "src/app/train/week-tab.tsx",
+        "src/app/train/history-tab.tsx",
+        "src/app/train/fitness-tab.tsx",
+      ])
+    );
+  });
+});
 
 describe("Remaining skeleton table", () => {
   it("scrolls horizontally rather than shrinking its columns below the floor", () => {

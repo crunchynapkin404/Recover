@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages, useSay } from "@/lib/i18n/client";
 import { useEffect, useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import { toast } from "sonner";
@@ -28,6 +29,8 @@ export function NotificationsCard({
   morningPushEnabled,
   subscriptionCount,
 }: Props) {
+  const say = useSay();
+  const m = useMessages().settings.notifications;
   const [supported, setSupported] = useState(true);
   const [secure, setSecure] = useState(true);
   const [iosNotInstalled, setIosNotInstalled] = useState(false);
@@ -64,7 +67,7 @@ export function NotificationsCard({
     try {
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
-        toast.error("Notifications were not allowed by the browser.");
+        toast.error(m.notAllowed);
         return;
       }
       const reg = await navigator.serviceWorker.ready;
@@ -86,12 +89,12 @@ export function NotificationsCard({
       });
       if (res.ok) {
         setSubscribedHere(true);
-        toast.success("Notifications enabled on this device.");
+        toast.success(m.enabled);
       } else {
-        toast.error("Could not save the subscription.");
+        toast.error(m.couldNotSave);
       }
     } catch {
-      toast.error("Enabling notifications failed on this device.");
+      toast.error(m.enableFailed);
     }
   }
 
@@ -108,28 +111,25 @@ export function NotificationsCard({
         await sub.unsubscribe();
       }
       setSubscribedHere(false);
-      toast.success("Notifications disabled on this device.");
+      toast.success(m.disabled);
     } catch {
-      toast.error("Disabling failed — try again.");
+      toast.error(m.disableFailed);
     }
   }
 
   return (
     <section className="glass rounded-[2rem] p-6">
-      <h3 className="label-micro">Notifications</h3>
-      <p className="mt-2 text-caption text-ink-muted">
-        Your readiness score, pushed to this device every morning.
-      </p>
+      <h3 className="label-micro">{m.title}</h3>
+      <p className="mt-2 text-caption text-ink-muted">{m.intro}</p>
 
       {!secure && (
         <p className="mt-3 text-caption text-warning-ink" role="alert">
-          Push needs HTTPS — open Recover through your tunnel or domain.
+          {m.needsHttps}
         </p>
       )}
       {iosNotInstalled && (
         <p className="mt-3 text-caption text-warning-ink" role="alert">
-          On iPhone, install the app first: Share → Add to Home Screen (iOS
-          16.4+), then enable notifications from inside the installed app.
+          {m.iosInstall}
         </p>
       )}
 
@@ -139,7 +139,7 @@ export function NotificationsCard({
             onClick={disable}
             className="rounded-2xl border border-hairline py-3 text-caption font-bold text-ink-secondary transition-colors hover:bg-surface-selected"
           >
-            Disable on this device
+            {m.disable}
           </button>
         ) : (
           <button
@@ -161,15 +161,15 @@ export function NotificationsCard({
             // the true claim, and it is the one that matters here.
             className="rounded-2xl bg-accent py-3 text-caption font-bold text-accent-foreground transition-colors hover:opacity-90 disabled:opacity-40"
           >
-            Enable notifications
+            {m.enable}
           </button>
         )}
 
         <label className="flex items-center justify-between border-t border-hairline py-3 text-caption font-medium">
           <span className="flex flex-col">
-            <span>Morning readiness push</span>
+            <span>{m.morning}</span>
             <span className="text-label font-bold uppercase text-ink-muted">
-              Sent when your score is computed
+              {m.morningDetail}
             </span>
           </span>
           <input
@@ -181,7 +181,7 @@ export function NotificationsCard({
               startTransition(() => setMorningPush(next));
             }}
             className="h-5 w-5 accent-emerald-500"
-            aria-label="Morning readiness push"
+            aria-label={m.morning}
           />
         </label>
 
@@ -189,16 +189,16 @@ export function NotificationsCard({
           onClick={() =>
             startTransition(async () => {
               const res = await sendTestNotification();
-              if (res.ok) toast.success(res.message);
-              else toast.error(res.message);
+              if (res.ok) toast.success(say(res.message));
+              else toast.error(say(res.message));
             })
           }
           pending={pending}
-          pendingLabel="Sending…"
+          pendingLabel={m.sending}
           disabled={subscriptionCount === 0 && !subscribedHere}
           className="rounded-2xl border border-hairline py-3 text-caption font-bold text-ink-secondary transition-colors hover:bg-surface-selected disabled:opacity-40"
         >
-          Send test notification
+          {m.test}
         </PendingButton>
       </div>
     </section>

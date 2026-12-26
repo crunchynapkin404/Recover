@@ -1,13 +1,11 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import { formatDay } from "@/lib/i18n/datetime";
+import type { Locale } from "@/lib/i18n/locale";
 import {
   type SeasonTimelinePoint,
   formatChartValue,
   localYmd,
 } from "@/lib/charts";
-
-function weekLabel(weekStart: string): string {
-  const d = new Date(`${weekStart}T00:00:00`);
-  return `${d.toLocaleDateString("en-US", { month: "short" })} ${d.getDate()}`;
-}
 
 function latestAdherencePct(points: SeasonTimelinePoint[]): number | null {
   // Pairwise, not zero-fill: a week with no known target contributes to
@@ -32,15 +30,19 @@ function mondayYmdNow(): string {
   return localYmd(out);
 }
 
-export function SeasonTimelineCard({ data }: { data: SeasonTimelinePoint[] }) {
+export function SeasonTimelineCard({
+  data,
+  locale,
+}: {
+  data: SeasonTimelinePoint[];
+  locale?: Locale;
+}) {
+  const m = messagesFor(locale).train.fitness.season;
   if (data.length === 0) {
     return (
       <section className="glass rounded-[18px] p-4">
-        <h3 className="text-caption font-bold">Season progress</h3>
-        <p className="mt-2 text-caption text-ink-secondary">
-          No week timeline yet. Materialize a plan week to start tracking target
-          vs actual.
-        </p>
+        <h3 className="text-caption font-bold">{m.title}</h3>
+        <p className="mt-2 text-caption text-ink-secondary">{m.empty}</p>
       </section>
     );
   }
@@ -58,15 +60,15 @@ export function SeasonTimelineCard({ data }: { data: SeasonTimelinePoint[] }) {
   return (
     <section className="glass rounded-[18px] p-4">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h3 className="text-caption font-bold">Season progress</h3>
+        <h3 className="text-caption font-bold">{m.title}</h3>
         <span className="text-label font-semibold uppercase tracking-[0.14em] text-ink-muted">
-          Weekly target vs actual
+          {m.subtitle}
         </span>
       </div>
 
       <div className="mb-4 grid grid-cols-3 gap-2 text-label">
         <div className="rounded-xl border border-hairline bg-surface-overlay px-2.5 py-2">
-          <p className="text-ink-muted">Latest target</p>
+          <p className="text-ink-muted">{m.latestTarget}</p>
           <p
             data-testid="latest-target-value"
             className="mt-1 font-numeric text-ink-primary"
@@ -77,7 +79,7 @@ export function SeasonTimelineCard({ data }: { data: SeasonTimelinePoint[] }) {
           </p>
         </div>
         <div className="rounded-xl border border-hairline bg-surface-overlay px-2.5 py-2">
-          <p className="text-ink-muted">Latest actual</p>
+          <p className="text-ink-muted">{m.latestActual}</p>
           <p
             data-testid="latest-actual-value"
             className="mt-1 font-numeric text-ink-primary"
@@ -86,7 +88,7 @@ export function SeasonTimelineCard({ data }: { data: SeasonTimelinePoint[] }) {
           </p>
         </div>
         <div className="rounded-xl border border-hairline bg-surface-overlay px-2.5 py-2">
-          <p className="text-ink-muted">Season adherence</p>
+          <p className="text-ink-muted">{m.adherence}</p>
           <p className="mt-1 font-numeric text-ink-primary">
             {adherence != null ? `${adherence}%` : "—"}
           </p>
@@ -96,7 +98,7 @@ export function SeasonTimelineCard({ data }: { data: SeasonTimelinePoint[] }) {
       <div
         className="hide-scrollbar -mx-1 overflow-x-auto px-1"
         role="img"
-        aria-label="Season timeline chart showing weekly target and actual load"
+        aria-label={m.chart}
       >
         <div className="flex min-w-max items-end gap-2">
           {data.map((point) => {
@@ -118,12 +120,20 @@ export function SeasonTimelineCard({ data }: { data: SeasonTimelinePoint[] }) {
                   <div
                     className="w-1.5 rounded-sm bg-ink-muted"
                     style={{ height: `${targetHeight}px` }}
-                    title={`Target ${point.weekStart}: ${point.targetLoad ?? "unknown"}`}
+                    title={m.targetTitle(
+                      formatDay(point.weekStart, locale),
+                      point.targetLoad != null
+                        ? formatChartValue(point.targetLoad)
+                        : null
+                    )}
                   />
                   <div
                     className="w-1.5 rounded-sm bg-chart-2"
                     style={{ height: `${actualHeight}px` }}
-                    title={`Actual ${point.weekStart}: ${formatChartValue(point.actualLoad)}`}
+                    title={m.actualTitle(
+                      formatDay(point.weekStart, locale),
+                      formatChartValue(point.actualLoad)
+                    )}
                   />
                 </div>
               </div>
@@ -140,7 +150,7 @@ export function SeasonTimelineCard({ data }: { data: SeasonTimelinePoint[] }) {
             <div key={point.weekStart} className="w-8 text-center">
               {(i % 3 === 0 || i === data.length - 1) && (
                 <span data-axis-tick className="text-label text-ink-muted">
-                  {weekLabel(point.weekStart)}
+                  {formatDay(point.weekStart, locale)}
                 </span>
               )}
             </div>
@@ -163,18 +173,14 @@ export function SeasonTimelineCard({ data }: { data: SeasonTimelinePoint[] }) {
         className="mt-3 text-caption text-ink-secondary"
       >
         <span className="font-bold text-ink-primary">
-          {weekLabel(latest.weekStart)}
+          {formatDay(latest.weekStart, locale)}
         </span>
-        {` · ${latest.sessions} session${latest.sessions === 1 ? "" : "s"}`}
+        {` · ${m.sessions(latest.sessions)}`}
       </p>
 
       <p className="mt-3 text-label text-ink-muted">
-        {isFutureWeek
-          ? "Latest week is upcoming."
-          : isCurrentWeek
-            ? "Latest week is in progress."
-            : "Latest week is complete."}{" "}
-        Target stays unknown when that week has no effective target.
+        {isFutureWeek ? m.upcoming : isCurrentWeek ? m.inProgress : m.complete}{" "}
+        {m.targetNote}
       </p>
     </section>
   );

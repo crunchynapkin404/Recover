@@ -1,4 +1,6 @@
 import { fuellingFromSession } from "./from-session";
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
 import type { ScheduledWorkout } from "@/lib/week-plan/types";
 
 /**
@@ -10,10 +12,12 @@ import type { ScheduledWorkout } from "@/lib/week-plan/types";
  */
 export function fuellingSummary(
   workouts: ScheduledWorkout[],
-  bodyMassKg: number | null
+  bodyMassKg: number | null,
+  locale?: Locale
 ): string | null {
+  const t = messagesFor(locale).train.fuelling;
   if (workouts.length === 0) return null;
-  if (workouts.length > 1) return `Fuelling: ${workouts.length} sessions`;
+  if (workouts.length > 1) return t.lineSessions(workouts.length);
   const { before } = fuellingFromSession(workouts[0], bodyMassKg);
-  return `Fuelling: ${before.carbsG.min}-${before.carbsG.max} g carbs before`;
+  return t.lineCarbs(before.carbsG.min, before.carbsG.max);
 }

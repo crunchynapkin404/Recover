@@ -1,3 +1,6 @@
+import { dayEntryOf } from "@/lib/daily-log";
+import { getLocale } from "@/lib/i18n/server";
+import { formatWeekdayDay } from "@/lib/i18n/datetime";
 import { and, eq, gte } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import {
@@ -63,6 +66,7 @@ export async function SheetHost({
   todayYmd: string;
 }) {
   if (sheet === "checkin") {
+    const locale = await getLocale();
     // Today's row if the overnight sync has landed; otherwise the most
     // recent one that carries vitals, labelled with its own date. Showing
     // yesterday's HRV under a bare "Synced" would misdate it.
@@ -82,22 +86,28 @@ export async function SheetHost({
       where: eq(schema.journalPrefs.userId, userId),
       columns: { usualBehaviorTags: true },
     });
+    const today = recent.find((w) => w.date === todayYmd);
+    const activeConnection = await db.query.connections.findFirst({
+      where: and(
+        eq(schema.connections.userId, userId),
+        eq(schema.connections.status, "active")
+      ),
+      columns: { id: true },
+    });
     return (
       <CheckinSheet
         date={todayYmd}
-        dateLabel={new Date(todayYmd + "T00:00:00").toLocaleDateString(
-          "en-US",
-          {
-            weekday: "short",
-            month: "short",
-            day: "numeric",
-          }
-        )}
+        entry={dayEntryOf(today)}
+        hasActiveConnection={!!activeConnection}
+        dateLabel={formatWeekdayDay(todayYmd, locale)}
         synced={{
           hrv: latest?.hrvMs ?? null,
           rhr: latest?.restingHr ?? null,
           sleepClock:
             latest?.sleepSecs != null ? clock(latest.sleepSecs) : null,
+          sleepHours:
+            latest?.sleepSecs != null ? latest.sleepSecs / 3600 : null,
+          weight: latest?.weightKg ?? null,
           from: latest == null || latest.date === todayYmd ? null : latest.date,
         }}
         usualTags={prefs?.usualBehaviorTags ?? []}

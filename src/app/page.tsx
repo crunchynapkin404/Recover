@@ -1,3 +1,6 @@
+import { messagesFor, type Messages } from "@/lib/i18n/messages";
+import { formatWeekday, formatWeekdayDay } from "@/lib/i18n/datetime";
+import { getLocale } from "@/lib/i18n/server";
 import Link from "next/link";
 import { and, desc, eq, gte, ne } from "drizzle-orm";
 import { Sparkles, User } from "lucide-react";
@@ -39,6 +42,7 @@ import {
 } from "@/lib/today/state";
 import {
   BLOCK_ORDER,
+  MORNING_LEAD_COUNT,
   MORNING_LEFT_COLUMN,
   type TodayBlockKey,
 } from "@/lib/today/block-order";
@@ -70,19 +74,11 @@ function daysAgo(n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-function greetingLine(): string {
+function greetingLine(m: Messages["today"]["greeting"]): string {
   const h = new Date().getHours();
-  if (h < 12) return "Good morning";
-  if (h < 17) return "Good afternoon";
-  return "Good evening";
-}
-
-/** "Tue Jul 22" — the date prefix in the header sync micro-label. */
-function todayShort(): string {
-  const d = new Date();
-  const wd = d.toLocaleDateString("en-US", { weekday: "short" });
-  const mo = d.toLocaleDateString("en-US", { month: "short" });
-  return `${wd} ${mo} ${d.getDate()}`;
+  if (h < 12) return m.morning;
+  if (h < 17) return m.afternoon;
+  return m.evening;
 }
 
 /** Decimal hours → "7:12" for the sleep vital. */
@@ -101,6 +97,8 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<{ sheet?: string; activity?: string; state?: string }>;
 }) {
+  const locale = await getLocale();
+  const m = messagesFor(locale).today;
   const user = await requireUser();
   await recordSurfaceView(user.id, "today");
   // Sheet state lives in the URL so the morning and post-ride pushes can
@@ -261,12 +259,14 @@ export default async function DashboardPage({
   const unreadTeaser = inboxItems.filter((i) => i.unread).slice(0, 2);
   const inboxTeaser =
     unreadTeaser.length > 0
-      ? `Inbox: ${unreadTeaser
-          .map(
-            (i) =>
-              `${i.title.toLowerCase()} (${i.createdAt.toLocaleDateString("en-US", { weekday: "short" })})`
-          )
-          .join(" · ")}`
+      ? m.coach.inbox(
+          unreadTeaser
+            .map(
+              (i) =>
+                `${i.title.toLowerCase()} (${formatWeekday(i.createdAt, locale)})`
+            )
+            .join(" · ")
+        )
       : null;
 
   // Avatar initial, per the 2a mockup; falls back to the generic glyph when
@@ -316,11 +316,32 @@ export default async function DashboardPage({
         >
           <div className="glass glass-no-hover mx-auto max-w-md rounded-[2.5rem] p-8">
             <h2 className="text-title font-bold tracking-tight text-ink-primary">
-              Welcome to Recover
+              {m.firstRun.welcome}
             </h2>
             <p className="mt-2 text-caption text-ink-secondary">
-              Pick how your data gets in. You can add more sources anytime.
+              {m.firstRun.intro}
             </p>
+
+            {/* A plan does not need wellness data to exist — an athlete can
+                build one before connecting anything — and Train renders it
+                regardless. Without this row, such an athlete opened Today
+                and saw only setup choices, with no sign that a training
+                week was waiting one tab over. A link, not the session card:
+                everything that card reads is loaded below this return. */}
+            {activePlan && (
+              <Link
+                href="/train"
+                data-testid="first-run-plan"
+                className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-hairline px-5 py-3 text-left transition-colors hover:bg-surface-overlay"
+              >
+                <span className="text-caption font-bold text-ink-primary">
+                  {m.firstRun.planReady}
+                </span>
+                <span className="shrink-0 text-label font-bold text-accent">
+                  {m.firstRun.thisWeek}
+                </span>
+              </Link>
+            )}
 
             <div className="mt-8 space-y-3 text-left">
               <Link
@@ -329,11 +350,10 @@ export default async function DashboardPage({
               >
                 <span className="flex items-center gap-2 font-bold">
                   <Sparkles className="h-4 w-4" />
-                  Connect a device
+                  {m.firstRun.connect}
                 </span>
                 <span className="text-label font-medium text-primary-foreground">
-                  intervals.icu, Whoop, Oura, Apple Health, or Withings — fully
-                  automatic
+                  {m.firstRun.connectDetail}
                 </span>
               </Link>
               <Link
@@ -341,19 +361,21 @@ export default async function DashboardPage({
                 className="flex w-full flex-col rounded-2xl border border-hairline px-5 py-3 transition-colors hover:bg-surface-overlay"
               >
                 <span className="font-bold text-ink-secondary">
-                  Log manually
+                  {m.firstRun.logManually}
                 </span>
                 <span className="text-label font-medium text-ink-muted">
-                  Two morning taps: HRV and resting heart rate
+                  {m.firstRun.logManuallyDetail}
                 </span>
               </Link>
               <Link
                 href="/import"
                 className="flex w-full flex-col rounded-2xl border border-hairline px-5 py-3 transition-colors hover:bg-surface-overlay"
               >
-                <span className="font-bold text-ink-secondary">Import CSV</span>
+                <span className="font-bold text-ink-secondary">
+                  {m.firstRun.importCsv}
+                </span>
                 <span className="text-label font-medium text-ink-muted">
-                  Bring wellness or activity history from anywhere
+                  {m.firstRun.importCsvDetail}
                 </span>
               </Link>
             </div>
@@ -370,7 +392,7 @@ export default async function DashboardPage({
                   sidesteps the text/expression boundary entirely. Caught by
                   Task 6's first capture of this dataless-account branch —
                   see this file's isFirstRun comment above. */}
-              {`Recover needs ${CALIBRATION_TARGET_DAYS} days of HRV & resting HR to calibrate your readiness score — it'll show a day-by-day countdown while it learns your baseline.`}
+              {m.firstRun.calibration(CALIBRATION_TARGET_DAYS)}
             </p>
           </div>
         </div>
@@ -432,7 +454,7 @@ export default async function DashboardPage({
   const vitals: VitalTile[] = [
     buildHrvTile({ latest, metric: latestHrvMetric, window7 }),
     {
-      label: "RHR",
+      label: m.vitals.rhr,
       value:
         latest?.restingHr != null
           ? Figure.available(String(Math.round(latest.restingHr)), "high")
@@ -450,7 +472,7 @@ export default async function DashboardPage({
       href: "/body?tab=trends",
     },
     {
-      label: "Sleep",
+      label: m.vitals.sleep,
       value:
         sleepHours != null
           ? Figure.available(hoursToClock(sleepHours), "high")
@@ -458,7 +480,10 @@ export default async function DashboardPage({
       delta:
         sleepDebt.debtSecs != null && sleepDebt.debtSecs > 0
           ? {
-              text: formatSleepDebt(sleepDebt.debtSecs),
+              text: formatSleepDebt(
+                sleepDebt.debtSecs,
+                messagesFor(locale).today.sleepDebtWord
+              ),
               tone: "warn",
               confidence: sleepDebt.confidence === "low" ? "low" : undefined,
             }
@@ -468,7 +493,7 @@ export default async function DashboardPage({
       href: "/body?tab=sleep",
     },
     {
-      label: "Form · TSB",
+      label: m.vitals.form,
       value:
         tsb != null
           ? Figure.available(fmtTsb(tsb), "high")
@@ -512,7 +537,7 @@ export default async function DashboardPage({
     const a = detail?.activity ?? recentActivity;
 
     // One owner, shared with /activity/[id] — see src/lib/activity-stats.ts.
-    const stats = activityStats(a);
+    const stats = activityStats(a, locale);
 
     // The plan's own ask for today, when there was one. Never a judgement
     // on the gap — that claim would have no owner.
@@ -543,10 +568,26 @@ export default async function DashboardPage({
         : null;
 
     const streamSpecs: { label: string; key: string; className: string }[] = [
-      { label: "HR", key: "heartrate", className: "stroke-chart-5" },
-      { label: "Power", key: "watts", className: "stroke-chart-4" },
-      { label: "Pace", key: "velocity_smooth", className: "stroke-chart-1" },
-      { label: "Elev.", key: "altitude", className: "stroke-chart-2" },
+      {
+        label: m.justLanded.streams.hr,
+        key: "heartrate",
+        className: "stroke-chart-5",
+      },
+      {
+        label: m.justLanded.streams.power,
+        key: "watts",
+        className: "stroke-chart-4",
+      },
+      {
+        label: m.justLanded.streams.pace,
+        key: "velocity_smooth",
+        className: "stroke-chart-1",
+      },
+      {
+        label: m.justLanded.streams.elevation,
+        key: "altitude",
+        className: "stroke-chart-2",
+      },
     ];
     const streams: JustLandedStream[] = streamSpecs
       .map((s) => ({
@@ -559,7 +600,7 @@ export default async function DashboardPage({
     justLanded = {
       activityId: a.id,
       name: a.name ?? a.sport,
-      meta: activityMeta(a),
+      meta: activityMeta(a, locale),
       asked,
       delivered,
       stats,
@@ -586,10 +627,11 @@ export default async function DashboardPage({
   // Not `as const`: a tuple literal array infers each row as its own
   // "Energy"/"Soreness"/"Stress" literal union, which then rejects a
   // `string`-typed predicate as a widening rather than a narrowing.
+  const sliderNames = messagesFor(locale).log.checkin.sliders;
   const dayLogRows: [string, number | null | undefined][] = [
-    ["Energy", todayWellness?.energy1_10],
-    ["Soreness", todayWellness?.soreness1_10],
-    ["Stress", todayWellness?.stress1_10],
+    [sliderNames.energy, todayWellness?.energy1_10],
+    [sliderNames.soreness, todayWellness?.soreness1_10],
+    [sliderNames.stress, todayWellness?.stress1_10],
   ];
   const dayLogScores = dayLogRows
     .filter((s): s is [string, number] => s[1] != null)
@@ -637,11 +679,11 @@ export default async function DashboardPage({
             <div className="flex min-w-0 flex-col gap-1">
               <SyncChip
                 variant="microLabel"
-                datePrefix={todayShort()}
+                datePrefix={formatWeekdayDay(new Date(), locale)}
                 lastSyncAt={lastSyncAt}
               />
               <h1 className="text-title font-bold tracking-[-0.02em] text-ink-primary">
-                {greetingLine()}
+                {greetingLine(m.greeting)}
               </h1>
             </div>
             <div className="flex shrink-0 items-center gap-2">
@@ -649,7 +691,7 @@ export default async function DashboardPage({
                 href="/?sheet=checkin"
                 className="tap-target rounded-full bg-accent px-3.5 py-1.5 text-label font-bold text-primary-foreground transition-opacity hover:opacity-90"
               >
-                Check in
+                {m.checkIn}
                 <span className="hidden lg:inline"> · 60s</span>
               </Link>
               <Link
@@ -658,7 +700,7 @@ export default async function DashboardPage({
                 // the avatar button, so a screen-reader user hears only this
                 // string before following it. It said "Menu" while the nav
                 // tab did; both now say Settings, which is where it goes.
-                aria-label="Settings"
+                aria-label={m.settings}
                 className="glass flex size-9 shrink-0 items-center justify-center rounded-full"
               >
                 {initial ? (
@@ -682,6 +724,7 @@ export default async function DashboardPage({
             const blocks: Record<TodayBlockKey, React.ReactNode> = {
               hero: (
                 <TodayHero
+                  locale={locale}
                   readiness={readinessOrNull}
                   band={band}
                   recoveryScore={recoveryScore}
@@ -694,14 +737,16 @@ export default async function DashboardPage({
               calibration:
                 band === "calibrating" && calibration.remaining > 0 ? (
                   <CalibrationProgress
+                    locale={locale}
                     daysWithSignal={calibration.daysWithSignal}
                     target={calibration.target}
                     prompt={calibration.prompt}
                   />
                 ) : null,
-              vitals: <VitalsGrid tiles={vitals} />,
+              vitals: <VitalsGrid tiles={vitals} locale={locale} />,
               week: (
                 <WeekRow
+                  locale={locale}
                   days={weekPlan?.days ?? null}
                   hoursDone={weekHours}
                   hoursTarget={hoursTarget}
@@ -709,6 +754,7 @@ export default async function DashboardPage({
               ),
               session: (
                 <SessionCard
+                  locale={locale}
                   slot={todaySlot}
                   adjustmentReason={todayAdjustment}
                   otherDays={otherDays}
@@ -728,6 +774,7 @@ export default async function DashboardPage({
               sessionDone:
                 todaySlot?.status === "completed" ? (
                   <SessionCard
+                    locale={locale}
                     slot={todaySlot}
                     adjustmentReason={todayAdjustment}
                     otherDays={otherDays}
@@ -736,6 +783,7 @@ export default async function DashboardPage({
                   />
                 ) : (
                   <SessionCard
+                    locale={locale}
                     slot={todaySlot}
                     adjustmentReason={todayAdjustment}
                     otherDays={otherDays}
@@ -743,18 +791,20 @@ export default async function DashboardPage({
                 ),
               sessionTomorrow: (
                 <SessionCard
+                  locale={locale}
                   slot={tomorrowSlot}
                   adjustmentReason={null}
                   otherDays={otherDays}
-                  heading="Tomorrow's session"
+                  heading={m.session.tomorrow}
                   allowMarkDone={false}
                 />
               ),
               justLanded: justLanded ? (
-                <JustLandedCard {...justLanded} />
+                <JustLandedCard {...justLanded} locale={locale} />
               ) : null,
               dayLog: (
                 <DayLogCard
+                  locale={locale}
                   scores={dayLogScores}
                   tags={todayWellness?.tags ?? []}
                   notes={todayWellness?.notes ?? null}
@@ -763,6 +813,7 @@ export default async function DashboardPage({
               ),
               bedtime: (
                 <BedtimeCard
+                  locale={locale}
                   bedtime={sleepDebt.bedtime}
                   confidence={sleepDebt.confidence}
                 />
@@ -770,10 +821,11 @@ export default async function DashboardPage({
               debriefChip: <DebriefChip userId={user.id} />,
               raceChip:
                 card.race && card.daysOut != null && card.daysOut <= 21 ? (
-                  <RaceChip {...card} />
+                  <RaceChip {...card} locale={locale} />
                 ) : null,
               coach: insight ? (
                 <CoachBrief
+                  locale={locale}
                   text={insight.text}
                   threadId={insight.threadId}
                   inboxTeaser={inboxTeaser}
@@ -805,23 +857,29 @@ export default async function DashboardPage({
             if (todayState !== "morning")
               return <div className="min-w-0">{ordered}</div>;
 
+            // FOUR CELLS, NOT TWO COLUMNS. Two column wrappers put every
+            // left-column block ahead of every right-column one in the DOM,
+            // so on a phone — where the grid is off and the DOM is the
+            // layout — the session came after the anchor prompt, the vitals
+            // and the week no matter what BLOCK_ORDER said. The lead pair
+            // (hero, then session) now gets a row of its own: document order
+            // is BLOCK_ORDER.morning exactly, a phone reads hero → session →
+            // the rest, and at lg+ auto-placement fills hero | session on the
+            // first row and the two remainders beneath them. Nothing is
+            // reordered with CSS, so reading and tab order match what is
+            // seen at every width.
+            const isLeft = (n: React.ReactNode) =>
+              MORNING_LEFT_COLUMN.has(
+                String((n as React.ReactElement).key) as TodayBlockKey
+              );
+            const lead = ordered.slice(0, MORNING_LEAD_COUNT);
+            const rest = ordered.slice(MORNING_LEAD_COUNT);
             return (
-              <div className="lg:grid lg:grid-cols-[7fr_5fr] lg:items-start lg:gap-5">
-                <div className="min-w-0">
-                  {ordered.filter((n) =>
-                    MORNING_LEFT_COLUMN.has(
-                      String((n as React.ReactElement).key) as TodayBlockKey
-                    )
-                  )}
-                </div>
-                <div className="min-w-0">
-                  {ordered.filter(
-                    (n) =>
-                      !MORNING_LEFT_COLUMN.has(
-                        String((n as React.ReactElement).key) as TodayBlockKey
-                      )
-                  )}
-                </div>
+              <div className="lg:grid lg:grid-cols-[7fr_5fr] lg:items-start lg:gap-x-5">
+                <div className="min-w-0">{lead.filter(isLeft)}</div>
+                <div className="min-w-0">{lead.filter((n) => !isLeft(n))}</div>
+                <div className="min-w-0">{rest.filter(isLeft)}</div>
+                <div className="min-w-0">{rest.filter((n) => !isLeft(n))}</div>
               </div>
             );
           })()}

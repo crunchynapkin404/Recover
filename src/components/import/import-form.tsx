@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages, useSay } from "@/lib/i18n/client";
 import { useActionState, useRef, useState } from "react";
 import { Upload, CheckCircle, AlertTriangle, FileUp } from "lucide-react";
 import {
@@ -19,9 +20,11 @@ const EXAMPLE_HEADERS: Record<Tab, string> = {
 };
 
 export function ImportForm() {
+  const say = useSay();
   const [tab, setTab] = useState<Tab>("wellness");
   const [rowCount, setRowCount] = useState<number | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
+  const m = useMessages().importData;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -70,9 +73,9 @@ export function ImportForm() {
   return (
     <div className="space-y-6">
       <header className="mb-8 pt-8">
-        <h1 className="text-heading font-bold tracking-tighter">Import Data</h1>
+        <h1 className="text-heading font-bold tracking-tighter">{m.title}</h1>
         <p className="mt-1 text-label font-medium uppercase tracking-widest text-ink-secondary">
-          Wellness or activity data from a CSV file
+          {m.intro}
         </p>
       </header>
 
@@ -87,7 +90,7 @@ export function ImportForm() {
               : "text-ink-secondary hover:text-ink-primary"
           }`}
         >
-          Wellness
+          {m.wellness}
         </button>
         <button
           type="button"
@@ -98,7 +101,7 @@ export function ImportForm() {
               : "text-ink-secondary hover:text-ink-primary"
           }`}
         >
-          Activities
+          {m.activities}
         </button>
       </div>
 
@@ -112,14 +115,14 @@ export function ImportForm() {
           >
             <Upload className="mx-auto mb-3 h-8 w-8 text-ink-secondary" />
             <p className="text-caption text-ink-secondary">
-              {fileName ? fileName : "Drop a CSV file here or click to browse"}
+              {fileName ? fileName : m.drop}
             </p>
             {rowCount != null && (
               <p className="mt-1 text-label text-success-ink">
-                {rowCount} data row{rowCount !== 1 ? "s" : ""} found
+                {m.rowsFound(rowCount)}
               </p>
             )}
-            <p className="mt-2 text-label text-ink-secondary">Max 5 MB</p>
+            <p className="mt-2 text-label text-ink-secondary">{m.maxSize}</p>
           </button>
 
           <input
@@ -134,7 +137,7 @@ export function ImportForm() {
           {/* Example format hint */}
           <div>
             <p className="mb-1.5 text-label font-medium uppercase tracking-wider text-ink-secondary">
-              Expected columns
+              {m.expected}
             </p>
             <code className="block rounded-xl bg-surface-selected p-3 text-label font-mono text-ink-secondary">
               {EXAMPLE_HEADERS[tab]}
@@ -148,10 +151,10 @@ export function ImportForm() {
             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-accent px-6 py-3 font-bold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
           >
             {pending
-              ? "Importing…"
+              ? m.importing
               : rowCount != null
-                ? `Import ${rowCount} row${rowCount !== 1 ? "s" : ""}`
-                : "Choose a file above to import"}
+                ? m.importRows(rowCount)
+                : m.choose}
           </button>
         </div>
       </form>
@@ -171,7 +174,7 @@ export function ImportForm() {
               <p
                 className={`text-caption font-medium ${state.ok ? "text-success-ink" : "text-destructive-ink"}`}
               >
-                {state.message}
+                {say(state.message)}
               </p>
               {state.errors.length > 0 && (
                 <ul className="mt-2 space-y-1">
@@ -186,10 +189,7 @@ export function ImportForm() {
           </div>
         </div>
       ) : (
-        <EmptyState
-          icon={FileUp}
-          message="Nothing imported yet. Choose a CSV to map columns."
-        />
+        <EmptyState icon={FileUp} message={m.empty} />
       )}
     </div>
   );

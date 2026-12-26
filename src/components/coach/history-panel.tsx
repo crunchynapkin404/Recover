@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocale, useMessages } from "@/lib/i18n/client";
+import { formatDay, formatTime, formatWeekday } from "@/lib/i18n/datetime";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
 import Link from "next/link";
 import { Ghost, Search } from "lucide-react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
@@ -47,18 +50,16 @@ export const KIND_STYLE: Record<
 };
 
 /** "07:02" today, "Mon" this week, "Jul 14" beyond it. */
-export function stamp(d: Date, now: Date): string {
+export function stamp(
+  d: Date,
+  now: Date,
+  locale: Locale = DEFAULT_LOCALE
+): string {
   const sameDay = d.toDateString() === now.toDateString();
-  if (sameDay) {
-    return d.toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    });
-  }
+  if (sameDay) return formatTime(d, locale);
   const days = (now.getTime() - d.getTime()) / 86_400_000;
-  if (days < 7) return d.toLocaleDateString("en-US", { weekday: "short" });
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (days < 7) return formatWeekday(d, locale);
+  return formatDay(d, locale);
 }
 
 export interface HistoryThread {
@@ -90,6 +91,8 @@ export function HistoryPanel({
   unread,
   now = new Date(),
 }: HistoryPanelProps) {
+  const locale = useLocale();
+  const t = useMessages().coach;
   const chats = threads.filter((t) => !t.ephemeral);
   const ghosts = threads.filter((t) => t.ephemeral);
 
@@ -111,7 +114,7 @@ export function HistoryPanel({
    * "keeps the truncating title able to shrink" test).
    */
   const hydrated = useIsHydrated();
-  const at = (d: Date) => (hydrated ? stamp(d, now) : "");
+  const at = (d: Date) => (hydrated ? stamp(d, now, locale) : "");
 
   return (
     <div className="flex flex-col gap-3">
@@ -120,7 +123,7 @@ export function HistoryPanel({
         {/* Static for v1 — wires to recall search later. */}
         <input
           type="search"
-          placeholder="Search chats & reviews"
+          placeholder={t.search}
           disabled
           className="w-full bg-transparent text-label text-ink-secondary outline-none placeholder:text-ink-muted"
         />
@@ -128,13 +131,11 @@ export function HistoryPanel({
 
       <div>
         <p className="px-1 pb-2 text-label font-bold uppercase tracking-[0.2em] text-ink-muted">
-          From your coach
+          {t.fromCoach}
           {unread > 0 && <span className="text-accent"> · {unread}</span>}
         </p>
         {inboxItems.length === 0 ? (
-          <p className="px-1 pb-3 text-label text-ink-muted">
-            Nothing from the coach yet.
-          </p>
+          <p className="px-1 pb-3 text-label text-ink-muted">{t.nothingYet}</p>
         ) : (
           <div className="flex flex-col gap-0.5 pb-3">
             {inboxItems.map((item) => {
@@ -167,7 +168,7 @@ export function HistoryPanel({
                       {item.unread && (
                         <span
                           className="size-1.5 shrink-0 rounded-full bg-accent"
-                          aria-label="Unread"
+                          aria-label={t.unread}
                         />
                       )}
                     </span>
@@ -187,12 +188,10 @@ export function HistoryPanel({
 
       <div>
         <p className="px-1 pb-2 text-label font-bold uppercase tracking-[0.2em] text-ink-muted">
-          Chats
+          {t.chats}
         </p>
         {chats.length === 0 && ghosts.length === 0 ? (
-          <p className="px-1 text-label text-ink-muted">
-            No conversations yet.
-          </p>
+          <p className="px-1 text-label text-ink-muted">{t.noConversations}</p>
         ) : (
           <div className="flex flex-col gap-0.5">
             {chats.map((t) => (
@@ -265,8 +264,9 @@ export function HistorySheet({
   unread,
   closeHref,
 }: HistoryPanelProps & { closeHref: string }) {
+  const t = useMessages().coach;
   return (
-    <BottomSheet title="History" closeHref={closeHref}>
+    <BottomSheet title={t.history} closeHref={closeHref}>
       <HistoryPanel
         inboxItems={inboxItems}
         threads={threads}
