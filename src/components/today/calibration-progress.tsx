@@ -1,7 +1,11 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
+
 interface Props {
   daysWithSignal: number;
   target: number;
   prompt: string;
+  locale?: Locale;
 }
 
 /**
@@ -13,17 +17,23 @@ interface Props {
  * reserved for chrome that genuinely floats (nav pill, bottom sheets); a
  * block sitting in the page flow uses a real surface token.
  */
-export function CalibrationProgress({ daysWithSignal, target, prompt }: Props) {
+export function CalibrationProgress({
+  daysWithSignal,
+  target,
+  prompt,
+  locale,
+}: Props) {
+  const m = messagesFor(locale).today.calibration;
   const pct = target > 0 ? Math.round((daysWithSignal / target) * 100) : 0;
   return (
     <div className="rounded-[20px] glass glass-no-hover p-4">
       <div className="mb-2 flex items-center justify-between">
         <span className="text-label font-bold uppercase tracking-[0.14em] text-ink-muted">
-          Calibrating readiness
+          {m.title}
         </span>
         <span className="text-label font-bold text-ink-primary">
-          Day {daysWithSignal}{" "}
-          <span className="font-normal text-ink-muted">of {target}</span>
+          {m.day(daysWithSignal)}{" "}
+          <span className="font-normal text-ink-muted">{m.of(target)}</span>
         </span>
       </div>
       <div
@@ -32,7 +42,7 @@ export function CalibrationProgress({ daysWithSignal, target, prompt }: Props) {
         aria-valuenow={daysWithSignal}
         aria-valuemin={0}
         aria-valuemax={target}
-        aria-label="Readiness calibration progress"
+        aria-label={m.progress}
       >
         <div
           className="h-full rounded-full bg-accent transition-[width]"

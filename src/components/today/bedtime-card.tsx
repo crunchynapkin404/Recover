@@ -1,3 +1,5 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
 import type { SleepDebtResult } from "@/lib/sleep-debt";
 import { ConfidenceChip } from "@/components/ui/confidence-chip";
 
@@ -6,6 +8,7 @@ interface Props {
   bedtime: string | null;
   /** Wider than Confidence: sleepDebtFrom can also say "none". */
   confidence: SleepDebtResult["confidence"];
+  locale?: Locale;
 }
 
 /**
@@ -22,7 +25,7 @@ interface Props {
  * value, twice, one screen. This card's subject is the TIME to go to bed;
  * the debt belongs to the vital every state already shows.
  */
-export function BedtimeCard({ bedtime, confidence }: Props) {
+export function BedtimeCard({ bedtime, confidence, locale }: Props) {
   if (!bedtime) return null;
 
   return (
@@ -31,7 +34,7 @@ export function BedtimeCard({ bedtime, confidence }: Props) {
         {bedtime}
       </span>
       <span className="max-w-[60%] text-right text-caption text-ink-secondary">
-        Bed by, to hold tonight&apos;s payback inside what one night can repay
+        {messagesFor(locale).today.bedtime.text}
         {confidence === "low" && (
           <span className="ml-1.5 inline-block align-middle">
             <ConfidenceChip level="low" />

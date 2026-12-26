@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { NAV_ITEMS } from "@/lib/nav-items";
+import { messagesFor } from "@/lib/i18n/messages";
 
 const PAGE = readFileSync("src/app/settings/page.tsx", "utf8");
 const CAPTURE = readFileSync("scripts/verify-surfaces.ts", "utf8");
@@ -138,7 +139,11 @@ describe("the settings nav item", () => {
   // user hears only its accessible name before following it.
   it("agrees with Today's avatar button", () => {
     const today = readFileSync("src/app/page.tsx", "utf8");
-    expect(today).toContain('aria-label="Settings"');
+    // The name comes from the interface text now, so it follows the
+    // athlete's language; what is checked is the English it resolves to.
+    expect(today).toContain("aria-label={m.settings}");
+    expect(messagesFor("en").today.settings).toBe("Settings");
+    expect(messagesFor("en").nav.settings).toBe("Settings");
     expect(today).not.toContain('aria-label="Menu"');
   });
 });

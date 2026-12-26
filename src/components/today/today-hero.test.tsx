@@ -115,9 +115,9 @@ describe("TodayHero", () => {
   // fired at 07:00 on a reading three weeks old.
   it("says when a stale reading is from, and drops the advice clause", () => {
     const html = renderToString(<TodayHero {...base} readingAge="Monday" />);
-    // React renders the date inside a <span>, so there is no hydration
-    // comment between "From " and the word — assert the real output.
-    expect(html).toContain("From ");
+    // "From" is an expression (it is translated), so React puts a hydration
+    // comment between it and the space — assert the real output.
+    expect(html).toContain("From<!-- --> <span");
     expect(html).toContain(">Monday</span>");
     // The one-word verdict survives; the recommendation does not. "ready for
     // intensity" is a claim about a body that was measured days ago.

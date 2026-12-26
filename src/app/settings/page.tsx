@@ -6,6 +6,7 @@ import { getMySessions } from "@/lib/sessions";
 import { AppShell, shellUser, avatarInitial } from "@/components/app-shell";
 import { IntervalsCard } from "@/components/settings/intervals-card";
 import { NotificationsCard } from "@/components/settings/notifications-card";
+import { LanguageCard } from "@/components/settings/language-card";
 import { BodyPrefsCard } from "@/components/settings/body-prefs-card";
 import { getVapidKeys } from "@/lib/push";
 import { LlmSettingsCard } from "@/components/settings/llm-settings-card";
@@ -567,6 +568,8 @@ export default async function SettingsPage({
           </CollapsibleTrigger>
           <CollapsiblePanel>
             <div className="hairline-list px-5 pb-3">
+              <LanguageCard />
+
               <NotificationsCard
                 vapidPublicKey={vapid.publicKey}
                 morningPushEnabled={

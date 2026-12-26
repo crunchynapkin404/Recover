@@ -84,14 +84,10 @@ export default async function RootLayout({
   // That is the point: one resolved locale reaches `<html lang>`, the server
   // components and (through the provider) the client components, so a date
   // is never formatted one way on the server and another after hydration.
-  //
-  // `lang` stays "en" on purpose: the locale decides notation only so far,
-  // and the text on the page is still English. It follows the locale in the
-  // change that translates the text.
   const locale = await getLocale();
   return (
     <html
-      lang="en"
+      lang={locale}
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >

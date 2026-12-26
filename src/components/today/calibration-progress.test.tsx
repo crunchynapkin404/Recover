@@ -14,8 +14,8 @@ describe("CalibrationProgress", () => {
     // renderToString inserts a hydration-safe <!-- --> between adjacent
     // text/expression siblings (React 19); same convention as the
     // "30<!-- -->%" assertion in body-battery.test.tsx.
-    expect(html).toContain("Day <!-- -->4");
-    expect(html).toContain("of <!-- -->14");
+    expect(html).toContain("Day 4");
+    expect(html).toContain("of 14");
     expect(html).toContain("Log an HRV reading tomorrow morning.");
   });
 

@@ -1,3 +1,4 @@
+import { messagesFor, type Messages } from "@/lib/i18n/messages";
 import { formatWeekday, formatWeekdayDay } from "@/lib/i18n/datetime";
 import { getLocale } from "@/lib/i18n/server";
 import Link from "next/link";
@@ -73,11 +74,11 @@ function daysAgo(n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-function greetingLine(): string {
+function greetingLine(m: Messages["today"]["greeting"]): string {
   const h = new Date().getHours();
-  if (h < 12) return "Good morning";
-  if (h < 17) return "Good afternoon";
-  return "Good evening";
+  if (h < 12) return m.morning;
+  if (h < 17) return m.afternoon;
+  return m.evening;
 }
 
 /** Decimal hours → "7:12" for the sleep vital. */
@@ -97,6 +98,7 @@ export default async function DashboardPage({
   searchParams: Promise<{ sheet?: string; activity?: string; state?: string }>;
 }) {
   const locale = await getLocale();
+  const m = messagesFor(locale).today;
   const user = await requireUser();
   await recordSurfaceView(user.id, "today");
   // Sheet state lives in the URL so the morning and post-ride pushes can
@@ -257,12 +259,14 @@ export default async function DashboardPage({
   const unreadTeaser = inboxItems.filter((i) => i.unread).slice(0, 2);
   const inboxTeaser =
     unreadTeaser.length > 0
-      ? `Inbox: ${unreadTeaser
-          .map(
-            (i) =>
-              `${i.title.toLowerCase()} (${formatWeekday(i.createdAt, locale)})`
-          )
-          .join(" · ")}`
+      ? m.coach.inbox(
+          unreadTeaser
+            .map(
+              (i) =>
+                `${i.title.toLowerCase()} (${formatWeekday(i.createdAt, locale)})`
+            )
+            .join(" · ")
+        )
       : null;
 
   // Avatar initial, per the 2a mockup; falls back to the generic glyph when
@@ -312,10 +316,10 @@ export default async function DashboardPage({
         >
           <div className="glass glass-no-hover mx-auto max-w-md rounded-[2.5rem] p-8">
             <h2 className="text-title font-bold tracking-tight text-ink-primary">
-              Welcome to Recover
+              {m.firstRun.welcome}
             </h2>
             <p className="mt-2 text-caption text-ink-secondary">
-              Pick how your data gets in. You can add more sources anytime.
+              {m.firstRun.intro}
             </p>
 
             {/* A plan does not need wellness data to exist — an athlete can
@@ -331,10 +335,10 @@ export default async function DashboardPage({
                 className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-hairline px-5 py-3 text-left transition-colors hover:bg-surface-overlay"
               >
                 <span className="text-caption font-bold text-ink-primary">
-                  Your training plan is ready
+                  {m.firstRun.planReady}
                 </span>
                 <span className="shrink-0 text-label font-bold text-accent">
-                  This week →
+                  {m.firstRun.thisWeek}
                 </span>
               </Link>
             )}
@@ -346,11 +350,10 @@ export default async function DashboardPage({
               >
                 <span className="flex items-center gap-2 font-bold">
                   <Sparkles className="h-4 w-4" />
-                  Connect a device
+                  {m.firstRun.connect}
                 </span>
                 <span className="text-label font-medium text-primary-foreground">
-                  intervals.icu, Whoop, Oura, Apple Health, or Withings — fully
-                  automatic
+                  {m.firstRun.connectDetail}
                 </span>
               </Link>
               <Link
@@ -358,19 +361,21 @@ export default async function DashboardPage({
                 className="flex w-full flex-col rounded-2xl border border-hairline px-5 py-3 transition-colors hover:bg-surface-overlay"
               >
                 <span className="font-bold text-ink-secondary">
-                  Log manually
+                  {m.firstRun.logManually}
                 </span>
                 <span className="text-label font-medium text-ink-muted">
-                  Two morning taps: HRV and resting heart rate
+                  {m.firstRun.logManuallyDetail}
                 </span>
               </Link>
               <Link
                 href="/import"
                 className="flex w-full flex-col rounded-2xl border border-hairline px-5 py-3 transition-colors hover:bg-surface-overlay"
               >
-                <span className="font-bold text-ink-secondary">Import CSV</span>
+                <span className="font-bold text-ink-secondary">
+                  {m.firstRun.importCsv}
+                </span>
                 <span className="text-label font-medium text-ink-muted">
-                  Bring wellness or activity history from anywhere
+                  {m.firstRun.importCsvDetail}
                 </span>
               </Link>
             </div>
@@ -387,7 +392,7 @@ export default async function DashboardPage({
                   sidesteps the text/expression boundary entirely. Caught by
                   Task 6's first capture of this dataless-account branch —
                   see this file's isFirstRun comment above. */}
-              {`Recover needs ${CALIBRATION_TARGET_DAYS} days of HRV & resting HR to calibrate your readiness score — it'll show a day-by-day countdown while it learns your baseline.`}
+              {m.firstRun.calibration(CALIBRATION_TARGET_DAYS)}
             </p>
           </div>
         </div>
@@ -449,7 +454,7 @@ export default async function DashboardPage({
   const vitals: VitalTile[] = [
     buildHrvTile({ latest, metric: latestHrvMetric, window7 }),
     {
-      label: "RHR",
+      label: m.vitals.rhr,
       value:
         latest?.restingHr != null
           ? Figure.available(String(Math.round(latest.restingHr)), "high")
@@ -467,7 +472,7 @@ export default async function DashboardPage({
       href: "/body?tab=trends",
     },
     {
-      label: "Sleep",
+      label: m.vitals.sleep,
       value:
         sleepHours != null
           ? Figure.available(hoursToClock(sleepHours), "high")
@@ -485,7 +490,7 @@ export default async function DashboardPage({
       href: "/body?tab=sleep",
     },
     {
-      label: "Form · TSB",
+      label: m.vitals.form,
       value:
         tsb != null
           ? Figure.available(fmtTsb(tsb), "high")
@@ -560,10 +565,26 @@ export default async function DashboardPage({
         : null;
 
     const streamSpecs: { label: string; key: string; className: string }[] = [
-      { label: "HR", key: "heartrate", className: "stroke-chart-5" },
-      { label: "Power", key: "watts", className: "stroke-chart-4" },
-      { label: "Pace", key: "velocity_smooth", className: "stroke-chart-1" },
-      { label: "Elev.", key: "altitude", className: "stroke-chart-2" },
+      {
+        label: m.justLanded.streams.hr,
+        key: "heartrate",
+        className: "stroke-chart-5",
+      },
+      {
+        label: m.justLanded.streams.power,
+        key: "watts",
+        className: "stroke-chart-4",
+      },
+      {
+        label: m.justLanded.streams.pace,
+        key: "velocity_smooth",
+        className: "stroke-chart-1",
+      },
+      {
+        label: m.justLanded.streams.elevation,
+        key: "altitude",
+        className: "stroke-chart-2",
+      },
     ];
     const streams: JustLandedStream[] = streamSpecs
       .map((s) => ({
@@ -658,7 +679,7 @@ export default async function DashboardPage({
                 lastSyncAt={lastSyncAt}
               />
               <h1 className="text-title font-bold tracking-[-0.02em] text-ink-primary">
-                {greetingLine()}
+                {greetingLine(m.greeting)}
               </h1>
             </div>
             <div className="flex shrink-0 items-center gap-2">
@@ -666,7 +687,7 @@ export default async function DashboardPage({
                 href="/?sheet=checkin"
                 className="tap-target rounded-full bg-accent px-3.5 py-1.5 text-label font-bold text-primary-foreground transition-opacity hover:opacity-90"
               >
-                Check in
+                {m.checkIn}
                 <span className="hidden lg:inline"> · 60s</span>
               </Link>
               <Link
@@ -675,7 +696,7 @@ export default async function DashboardPage({
                 // the avatar button, so a screen-reader user hears only this
                 // string before following it. It said "Menu" while the nav
                 // tab did; both now say Settings, which is where it goes.
-                aria-label="Settings"
+                aria-label={m.settings}
                 className="glass flex size-9 shrink-0 items-center justify-center rounded-full"
               >
                 {initial ? (
@@ -699,6 +720,7 @@ export default async function DashboardPage({
             const blocks: Record<TodayBlockKey, React.ReactNode> = {
               hero: (
                 <TodayHero
+                  locale={locale}
                   readiness={readinessOrNull}
                   band={band}
                   recoveryScore={recoveryScore}
@@ -711,6 +733,7 @@ export default async function DashboardPage({
               calibration:
                 band === "calibrating" && calibration.remaining > 0 ? (
                   <CalibrationProgress
+                    locale={locale}
                     daysWithSignal={calibration.daysWithSignal}
                     target={calibration.target}
                     prompt={calibration.prompt}
@@ -719,6 +742,7 @@ export default async function DashboardPage({
               vitals: <VitalsGrid tiles={vitals} />,
               week: (
                 <WeekRow
+                  locale={locale}
                   days={weekPlan?.days ?? null}
                   hoursDone={weekHours}
                   hoursTarget={hoursTarget}
@@ -726,6 +750,7 @@ export default async function DashboardPage({
               ),
               session: (
                 <SessionCard
+                  locale={locale}
                   slot={todaySlot}
                   adjustmentReason={todayAdjustment}
                   otherDays={otherDays}
@@ -745,6 +770,7 @@ export default async function DashboardPage({
               sessionDone:
                 todaySlot?.status === "completed" ? (
                   <SessionCard
+                    locale={locale}
                     slot={todaySlot}
                     adjustmentReason={todayAdjustment}
                     otherDays={otherDays}
@@ -753,6 +779,7 @@ export default async function DashboardPage({
                   />
                 ) : (
                   <SessionCard
+                    locale={locale}
                     slot={todaySlot}
                     adjustmentReason={todayAdjustment}
                     otherDays={otherDays}
@@ -760,18 +787,20 @@ export default async function DashboardPage({
                 ),
               sessionTomorrow: (
                 <SessionCard
+                  locale={locale}
                   slot={tomorrowSlot}
                   adjustmentReason={null}
                   otherDays={otherDays}
-                  heading="Tomorrow's session"
+                  heading={m.session.tomorrow}
                   allowMarkDone={false}
                 />
               ),
               justLanded: justLanded ? (
-                <JustLandedCard {...justLanded} />
+                <JustLandedCard {...justLanded} locale={locale} />
               ) : null,
               dayLog: (
                 <DayLogCard
+                  locale={locale}
                   scores={dayLogScores}
                   tags={todayWellness?.tags ?? []}
                   notes={todayWellness?.notes ?? null}
@@ -780,6 +809,7 @@ export default async function DashboardPage({
               ),
               bedtime: (
                 <BedtimeCard
+                  locale={locale}
                   bedtime={sleepDebt.bedtime}
                   confidence={sleepDebt.confidence}
                 />
@@ -787,10 +817,11 @@ export default async function DashboardPage({
               debriefChip: <DebriefChip userId={user.id} />,
               raceChip:
                 card.race && card.daysOut != null && card.daysOut <= 21 ? (
-                  <RaceChip {...card} />
+                  <RaceChip {...card} locale={locale} />
                 ) : null,
               coach: insight ? (
                 <CoachBrief
+                  locale={locale}
                   text={insight.text}
                   threadId={insight.threadId}
                   inboxTeaser={inboxTeaser}

@@ -1,3 +1,6 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
+
 export interface DayLogScore {
   label: string;
   value: number;
@@ -10,6 +13,7 @@ export interface DayLogProps {
   notes: string | null;
   /** "Endurance Spin — RPE 6 · felt normal", or null when nothing was debriefed. */
   debriefLine: string | null;
+  locale?: Locale;
 }
 
 /**
@@ -22,7 +26,13 @@ export interface DayLogProps {
  * Renders nothing when there is nothing logged, so the caller can place it
  * unconditionally and an unlogged evening simply leads with the next block.
  */
-export function DayLogCard({ scores, tags, notes, debriefLine }: DayLogProps) {
+export function DayLogCard({
+  scores,
+  tags,
+  notes,
+  debriefLine,
+  locale,
+}: DayLogProps) {
   const hasDebrief = debriefLine != null && debriefLine.trim() !== "";
   const empty =
     scores.length === 0 &&
@@ -34,7 +44,7 @@ export function DayLogCard({ scores, tags, notes, debriefLine }: DayLogProps) {
   return (
     <section className="rounded-[20px] glass glass-no-hover p-4">
       <p className="text-label font-bold uppercase tracking-[0.14em] text-ink-muted">
-        Today&apos;s log
+        {messagesFor(locale).today.dayLog.title}
       </p>
 
       {/* One line, not three tiles. These shipped as bordered boxes with

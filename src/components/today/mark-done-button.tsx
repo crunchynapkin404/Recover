@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import { markSessionDone } from "@/app/plan/actions";
@@ -12,6 +13,7 @@ import { friendlyPlanError } from "@/components/week/day-actions";
  * lands later, the real numbers attach to the day that's already complete.
  */
 export function MarkDoneButton({ date }: { date: string }) {
+  const m = useMessages().today.session;
   const [pending, startTransition] = useTransition();
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +21,7 @@ export function MarkDoneButton({ date }: { date: string }) {
   if (done) {
     return (
       <span className="rounded-full border border-hairline bg-surface-overlay px-3.5 py-1.5 text-label font-bold text-chart-2">
-        ✓ Done
+        {m.done}
       </span>
     );
   }
@@ -39,7 +41,7 @@ export function MarkDoneButton({ date }: { date: string }) {
         }}
         className="tap-target rounded-full bg-accent px-3.5 py-1.5 text-label font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
       >
-        Mark done
+        {m.markDone}
       </PendingButton>
       {error && <span className="text-label text-chart-5">{error}</span>}
     </>
