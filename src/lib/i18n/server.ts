@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { LOCALE_COOKIE, toLocale, type Locale } from "./locale";
+import { messagesFor, type Messages } from "./messages";
 
 /**
  * The locale for this request, for server components and server actions.
@@ -13,4 +14,9 @@ import { LOCALE_COOKIE, toLocale, type Locale } from "./locale";
 export async function getLocale(): Promise<Locale> {
   const store = await cookies();
   return toLocale(store.get(LOCALE_COOKIE)?.value);
+}
+
+/** The interface text for this request. */
+export async function getMessages(): Promise<Messages> {
+  return messagesFor(await getLocale());
 }

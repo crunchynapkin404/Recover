@@ -1,3 +1,5 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
 import Link from "next/link";
 import { WeekStrip } from "@/components/week/week-strip";
 import { fmt } from "@/components/week/week-rationale";
@@ -32,11 +34,14 @@ export function WeekRow({
   days,
   hoursDone,
   hoursTarget,
+  locale,
 }: {
   days: DaySlot[] | null;
   hoursDone: number;
   hoursTarget: number | null;
+  locale?: Locale;
 }) {
+  const m = messagesFor(locale).today.week;
   if (!days || days.length === 0) return null;
 
   const hasTarget = hoursTarget != null && hoursTarget > 0;
@@ -46,26 +51,26 @@ export function WeekRow({
     <section className="hidden flex-col gap-3 rounded-[20px] glass glass-no-hover px-5 py-4 lg:flex">
       <div className="flex items-baseline justify-between gap-4">
         <span className="shrink-0 text-label font-bold uppercase tracking-[0.14em] text-ink-muted">
-          This week
+          {m.title}
         </span>
 
         <span className="text-right text-caption text-ink-secondary">
           <strong className="font-numeric font-bold text-ink-primary">
             {hoursDone.toFixed(1)}h
           </strong>
-          {hasTarget && ` of ${fmt(hoursTarget)} target`}
+          {hasTarget && m.ofTarget(fmt(hoursTarget))}
           {onTrack != null && (
             <span
               className={`ml-1.5 font-bold ${onTrack ? "text-chart-2" : "text-chart-3"}`}
             >
-              · {onTrack ? "on track" : "behind"}
+              · {onTrack ? m.onTrack : m.behind}
             </span>
           )}
           <Link
             href="/train?tab=week"
             className="ml-2 font-bold text-accent hover:text-ink-primary"
           >
-            Train →
+            {m.train}
           </Link>
         </span>
       </div>

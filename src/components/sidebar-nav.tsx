@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV_ITEMS, isNavActive } from "@/lib/nav-items";
+import { useMessages } from "@/lib/i18n/client";
 import { avatarInitial } from "@/components/app-shell";
 
 /**
@@ -17,6 +18,7 @@ export function SidebarNav({
   user?: { name: string | null; email: string; role: string } | null;
 }) {
   const pathname = usePathname();
+  const m = useMessages();
   const initial = avatarInitial(user ?? null);
 
   return (
@@ -25,7 +27,8 @@ export function SidebarNav({
         Recover
       </span>
       <div className="flex flex-col gap-1">
-        {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+        {NAV_ITEMS.map(({ href, key, icon: Icon }) => {
+          const label = m.nav[key];
           const active = isNavActive(href, pathname);
           return (
             <Link

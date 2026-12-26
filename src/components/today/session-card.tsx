@@ -1,3 +1,5 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
 import type { Figure } from "@/lib/uncertainty";
 import type { DayAdherence } from "@/lib/week-plan/day-adherence";
 import type { DaySlot } from "@/lib/week-plan/types";
@@ -45,6 +47,7 @@ interface Props {
   adherence?: Figure<DayAdherence> | null;
   /** Off for tomorrow: a session that has not happened cannot be done. */
   allowMarkDone?: boolean;
+  locale?: Locale;
 }
 
 const pill =
@@ -63,11 +66,13 @@ export function SessionCard({
   slot,
   adjustmentReason,
   otherDays,
-  heading = "Today's session",
+  heading,
   variant = "full",
   adherence = null,
   allowMarkDone = true,
+  locale,
 }: Props) {
+  const m = messagesFor(locale).today.session;
   if (!slot) return null;
   const workouts = slot.workouts;
 
@@ -97,7 +102,7 @@ export function SessionCard({
           )}
         </div>
         <span className="shrink-0 text-right text-label font-bold text-chart-2">
-          ✓ Done
+          {m.done}
           {/* Only when there is a real figure. A refusal is deliberately NOT
               rendered here: the done line is one row on a phone, and "✓ Done ·
               waiting for the activity to sync" is noise at the moment the
@@ -109,7 +114,7 @@ export function SessionCard({
               title={adherence.why}
               className="ml-1.5 block font-normal text-ink-muted"
             >
-              {adherence.value.pct}% of plan
+              {m.pctOfPlan(adherence.value.pct)}
             </span>
           )}
         </span>
@@ -121,7 +126,7 @@ export function SessionCard({
     <section className="rounded-[20px] glass glass-no-hover p-4">
       <div className="mb-3 flex items-center justify-between">
         <span className="text-label font-bold uppercase tracking-[0.14em] text-ink-muted">
-          {heading}
+          {heading ?? m.today}
         </span>
         {workouts.length === 1 && (
           <span className={pill}>{workouts[0].intensity}</span>
@@ -147,7 +152,7 @@ export function SessionCard({
           </div>
         ))
       ) : (
-        <p className="text-title font-bold text-ink-muted">Rest</p>
+        <p className="text-title font-bold text-ink-muted">{m.rest}</p>
       )}
 
       {adjustmentReason != null && (
@@ -161,7 +166,7 @@ export function SessionCard({
       {workouts.length > 0 &&
         (slot.status === "completed" ? (
           <p className="mt-3 border-t border-hairline pt-3 text-label font-bold text-chart-2">
-            ✓ Done
+            {m.done}
           </p>
         ) : (
           <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-hairline pt-3">

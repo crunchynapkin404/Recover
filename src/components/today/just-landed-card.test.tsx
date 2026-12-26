@@ -96,12 +96,10 @@ describe("JustLandedCard", () => {
   });
 
   it("counts laps only when there are some", () => {
-    // React 19 inserts a <!-- --> comment marker between the adjacent
-    // {lapCount} expression and the " laps recorded" text child, so the
-    // rendered HTML reads "6<!-- --> laps recorded" rather than "6 laps
-    // recorded" verbatim.
+    // One finished string from the interface text, so there is no hydration
+    // comment between the number and the words.
     expect(renderToString(<JustLandedCard {...base} lapCount={6} />)).toContain(
-      "6<!-- --> laps recorded"
+      "6 laps recorded"
     );
     expect(
       renderToString(<JustLandedCard {...base} lapCount={0} />)

@@ -1,6 +1,7 @@
 import { BottomNav } from "@/components/bottom-nav";
 import { GradientDepth } from "@/components/gradient-depth";
 import { SidebarNav } from "@/components/sidebar-nav";
+import { SkipLink } from "@/components/skip-link";
 
 export interface ShellUser {
   name: string | null;
@@ -61,15 +62,7 @@ export function AppShell({ children, noChrome = false, user, overlay }: Props) {
         it must never itself go inert along with the background it sits
         above. */}
       <div data-app-background>
-        {/* First in the tab order, visible only on focus. Every page's main
-            region carries id="main-content" — AppShell's own below, and the
-            two `noChrome` pages (Today, Coach) on the one they render. */}
-        <a
-          href="#main-content"
-          className="sr-only rounded-full bg-accent px-4 py-2 text-caption font-bold text-accent-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70]"
-        >
-          Skip to content
-        </a>
+        <SkipLink />
         {/* Desktop sidebar (lg+); small screens use the bottom tab bar below. */}
         <SidebarNav user={user ?? null} />
 

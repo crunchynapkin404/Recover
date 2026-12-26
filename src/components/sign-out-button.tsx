@@ -3,9 +3,11 @@
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
+import { useMessages } from "@/lib/i18n/client";
 
 export function SignOutButton() {
   const router = useRouter();
+  const m = useMessages();
   return (
     <Button
       variant="ghost"
@@ -16,7 +18,7 @@ export function SignOutButton() {
         router.refresh();
       }}
     >
-      Sign out
+      {m.nav.signOut}
     </Button>
   );
 }

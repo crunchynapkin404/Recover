@@ -13,6 +13,10 @@ import { vi } from "vitest";
  * parsing itself is plain code in `src/lib/i18n/locale.ts` and is tested
  * there, unmocked.
  */
-vi.mock("@/lib/i18n/server", () => ({
-  getLocale: async () => "en" as const,
-}));
+vi.mock("@/lib/i18n/server", async () => {
+  const { messagesFor } = await import("@/lib/i18n/messages");
+  return {
+    getLocale: async () => "en" as const,
+    getMessages: async () => messagesFor("en"),
+  };
+});

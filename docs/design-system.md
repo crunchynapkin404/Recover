@@ -198,6 +198,27 @@ function takes the locale last (`"en"` or `"nl"`, English by default).
   `toLocaleDateString("en-CA")` stays where it builds a `YYYY-MM-DD` form
   value rather than text.
 
+## Interface text in two languages
+
+English and Dutch. The text lives in `src/lib/i18n/messages/en.ts` and
+`nl.ts`; `en.ts` defines the shape, so a key missing from `nl.ts` is a type
+error.
+
+- **How a component gets its text.** Server component:
+  `const m = await getMessages()`. Client component: `const m = useMessages()`.
+  Plain presentational component: a `locale` prop and `messagesFor(locale)`.
+  All three default to English.
+- **A message with a number or a name in it is a function**, so each language
+  owns its word order and plural. Do not glue fragments together in JSX.
+- **Dutch is informal ("je") and short.** A label has to fit where the English
+  one did; the bottom tab bar at 360pt is the tightest place.
+- **What is not in the dictionaries:** text the coach writes, and names that
+  come from data (a workout's name, a race).
+- **The athlete's choice** is the `recover_locale` cookie, set from Settings →
+  App → Language. Without it the app is English.
+- **Translated so far:** navigation, Today. Other screens stay English until
+  their own change; the Language card says so.
+
 ## The guards, and what each is for
 
 Fifteen. The design-system ones:

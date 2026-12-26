@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from "react";
 import { DEFAULT_LOCALE, type Locale } from "./locale";
+import { messagesFor, type Messages } from "./messages";
 
 const LocaleContext = createContext<Locale>(DEFAULT_LOCALE);
 
@@ -25,4 +26,9 @@ export function LocaleProvider({
 
 export function useLocale(): Locale {
   return useContext(LocaleContext);
+}
+
+/** The interface text in the request's locale, for client components. */
+export function useMessages(): Messages {
+  return messagesFor(useContext(LocaleContext));
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import Link from "next/link";
 import { useTransition } from "react";
 import { dismissAnchorPrompt } from "@/app/settings/body-actions";
@@ -25,20 +26,19 @@ import type { MissingAnchors } from "@/lib/anchors-needed";
  */
 const GAPS = {
   pace: {
-    noun: "threshold pace",
+    key: "pace",
     href: "/settings?open=baselines#threshold-pace",
-    why: "Your run figures are estimated from recent sessions rather than measured against a number you set.",
   },
   ftp: {
-    noun: "FTP",
+    key: "ftp",
     href: "/settings?open=baselines#ftp-outdoor",
-    why: "Your ride targets fall back to a synced estimate rather than your own figure.",
   },
 } as const;
 
 type Gap = (typeof GAPS)[keyof typeof GAPS];
 
 export function AnchorPrompt({ missing }: { missing: MissingAnchors }) {
+  const m = useMessages().today.anchors;
   const [pending, startTransition] = useTransition();
 
   const gaps: Gap[] = [
@@ -51,30 +51,30 @@ export function AnchorPrompt({ missing }: { missing: MissingAnchors }) {
   return (
     <div className="rounded-[20px] glass glass-no-hover p-4">
       <span className="text-label font-bold uppercase tracking-[0.14em] text-ink-muted">
-        {gaps.length === 1 ? "Set your anchor" : "Set your anchors"}
+        {m.title(gaps.length)}
       </span>
       <p className="mt-2 text-caption leading-relaxed text-ink-secondary">
-        Recover has no {gaps.map((g) => g.noun).join(" and no ")} for you.{" "}
-        {gaps.map((g) => g.why).join(" ")}
+        {m.missing(gaps.map((g) => m[g.key]))}{" "}
+        {gaps.map((g) => m[`${g.key}Why`]).join(" ")}
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {gaps.map((g) => (
           <Link
-            key={g.noun}
+            key={g.key}
             href={g.href}
             className="tap-target rounded-2xl bg-accent px-4 py-2 text-label font-bold text-accent-foreground transition-colors hover:bg-accent/90"
           >
-            Set your {g.noun}
+            {m.set(m[g.key])}
           </Link>
         ))}
         <PendingButton
           type="button"
           pending={pending}
-          pendingLabel="Saving…"
+          pendingLabel={m.saving}
           onClick={() => startTransition(() => void dismissAnchorPrompt())}
           className="tap-target rounded-2xl px-4 py-2 text-label font-bold text-ink-muted transition-colors hover:text-ink-secondary disabled:opacity-60"
         >
-          Not now
+          {m.notNow}
         </PendingButton>
       </div>
     </div>

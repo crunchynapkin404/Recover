@@ -1,3 +1,5 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
 import Link from "next/link";
 import { sparkPath } from "@/lib/sparkline";
 import { InlineMarkdown } from "@/components/ui/inline-markdown";
@@ -34,6 +36,7 @@ export interface JustLandedProps {
   /** Empty when the stream cache is cold — the strip is then omitted. */
   streams: JustLandedStream[];
   lapCount: number | null;
+  locale?: Locale;
 }
 
 /**
@@ -90,11 +93,13 @@ export function JustLandedCard({
   debrief,
   streams,
   lapCount,
+  locale,
 }: JustLandedProps) {
+  const m = messagesFor(locale).today.justLanded;
   return (
     <section className="rounded-[20px] glass glass-no-hover p-4">
       <p className="text-label font-bold uppercase tracking-[0.14em] text-ink-muted">
-        Just landed
+        {m.title}
       </p>
       <p className="mt-1 text-title font-bold text-ink-primary">{name}</p>
       <p className="mt-1 text-caption text-ink-secondary">{meta}</p>
@@ -102,11 +107,11 @@ export function JustLandedCard({
       <p className="mt-3 rounded-[14px] border border-hairline bg-surface-overlay px-3.5 py-3 text-caption text-ink-secondary">
         {asked && (
           <>
-            <strong className="font-bold text-ink-primary">Asked:</strong>{" "}
+            <strong className="font-bold text-ink-primary">{m.asked}</strong>{" "}
             {asked}.{" "}
           </>
         )}
-        <strong className="font-bold text-ink-primary">Delivered:</strong>{" "}
+        <strong className="font-bold text-ink-primary">{m.delivered}</strong>{" "}
         {delivered}
       </p>
 
@@ -137,7 +142,7 @@ export function JustLandedCard({
         <div className="mt-3 border-t border-hairline pt-3">
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="text-label font-bold uppercase tracking-[0.14em] text-ink-muted">
-              Debrief
+              {m.debrief}
             </h3>
             {debrief.answer && (
               <span className="text-label font-bold text-chart-2">
@@ -152,7 +157,7 @@ export function JustLandedCard({
           )}
           {debrief.review && (
             <p className="mt-2 whitespace-pre-wrap text-caption leading-[1.55] text-ink-secondary">
-              <strong className="font-bold text-coach-ink">Coach: </strong>
+              <strong className="font-bold text-coach-ink">{m.coach}</strong>
               <InlineMarkdown text={debrief.review} />
             </p>
           )}
@@ -192,7 +197,7 @@ export function JustLandedCard({
       <div className="mt-3 flex items-center justify-between gap-3 border-t border-hairline pt-3">
         {lapCount != null && lapCount > 0 ? (
           <span className="rounded-full border border-hairline px-3 py-1 text-label font-bold text-ink-secondary">
-            {lapCount} laps recorded
+            {m.laps(lapCount)}
           </span>
         ) : (
           <span />
@@ -201,7 +206,7 @@ export function JustLandedCard({
           href={`/activity/${activityId}`}
           className="text-caption font-bold text-accent"
         >
-          View full activity, laps &amp; streams →
+          {m.view}
         </Link>
       </div>
     </section>
