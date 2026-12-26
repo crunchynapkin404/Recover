@@ -1,5 +1,6 @@
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { messagesFor } from "@/lib/i18n/messages";
+import { daysAgoYmd, getUserTimezone } from "@/lib/timezone";
 import { getLocale } from "@/lib/i18n/server";
 import Link from "next/link";
 
@@ -19,12 +20,7 @@ import { HistoryStatStrip } from "@/components/train/history-stat-strip";
 import { localYmd } from "@/lib/charts";
 import { type TrainHref } from "@/lib/log-href";
 
-import {
-  TrainHeader,
-  daysAgo,
-  monthLabelFor,
-  feedbackLine,
-} from "./train-shared";
+import { TrainHeader, monthLabelFor, feedbackLine } from "./train-shared";
 
 // ── History (1d) ──────────────────────────────────────────────────────────
 
@@ -43,6 +39,8 @@ export async function HistoryTab({
 }) {
   const locale = await getLocale();
   const m = messagesFor(locale).train.history;
+  const timeZone = await getUserTimezone(userId);
+  const daysAgo = (n: number) => daysAgoYmd(n, timeZone);
   const sportNames = messagesFor(locale).activity.sports;
   const allActivities = await db.query.activities.findMany({
     where: and(

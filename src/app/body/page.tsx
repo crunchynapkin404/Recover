@@ -66,12 +66,13 @@ import { calibrationProgress } from "@/lib/calibration";
 import { Figure } from "@/lib/uncertainty";
 import { HeartPulse, Moon, Gauge } from "lucide-react";
 
+import { daysAgoYmd, getUserTimezone, shiftYmd } from "@/lib/timezone";
 export const dynamic = "force-dynamic";
 
-function daysAgo(n: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return d.toISOString().slice(0, 10);
+/** Today in the athlete's zone, and the days counted back from it. */
+async function athleteDays(userId: string) {
+  const today = daysAgoYmd(0, await getUserTimezone(userId));
+  return { today, daysAgo: (n: number) => shiftYmd(today, -n) };
 }
 
 /** "07:15" → 435; null for anything malformed, never NaN. */
@@ -98,12 +99,13 @@ function minsToHhMm(mins: number): string {
 function fillDailyGaps<Row extends { date: string }, T>(
   rows: Row[],
   days: number,
+  today: string,
   pick: (row: Row) => T | null
 ): (T | null)[] {
   const byDate = new Map(rows.map((r) => [r.date, pick(r)]));
   const out: (T | null)[] = [];
   for (let i = days; i >= 0; i--) {
-    out.push(byDate.get(daysAgo(i)) ?? null);
+    out.push(byDate.get(shiftYmd(today, -i)) ?? null);
   }
   return out;
 }
@@ -120,12 +122,13 @@ function ownBaselineBand<
   Row extends { date: string; dayFlags: DayFlag[] | null },
 >(
   rows: Row[],
+  today: string,
   pick: (row: Row) => number | null
 ): { low: number; high: number } | null {
   const history = rows
     .filter(
       (r) =>
-        r.date >= daysAgo(BASELINE_WINDOW_DAYS) &&
+        r.date >= shiftYmd(today, -BASELINE_WINDOW_DAYS) &&
         !isBaselineExcluded(r.dayFlags)
     )
     .map(pick)
@@ -216,6 +219,7 @@ async function TrendsTab({
 }) {
   const locale = await getLocale();
   const m = messagesFor(locale).body;
+  const { today, daysAgo } = await athleteDays(userId);
   // A first-run athlete has never synced or logged anything, in any range —
   // today's rendering said so four times over: once per HRV/RHR/Weight card
   // ("Not enough readings in this range yet.") plus a page-level echo
@@ -293,40 +297,40 @@ async function TrendsTab({
         against the others without scrolling. */}
       <div className="xl:grid xl:grid-cols-2 xl:gap-x-4">
         <BaselineTrendCard
-          endDate={daysAgo(0)}
+          endDate={today}
           locale={locale}
           title={m.trends.hrv}
-          values={fillDailyGaps(wellness, range, (w) => w.hrvMs)}
+          values={fillDailyGaps(wellness, range, today, (w) => w.hrvMs)}
           band={hrvBand}
           tone="recovery"
           unit="ms"
         />
         <BaselineTrendCard
-          endDate={daysAgo(0)}
+          endDate={today}
           locale={locale}
           title={m.trends.restingHr}
-          values={fillDailyGaps(wellness, range, (w) => w.restingHr)}
+          values={fillDailyGaps(wellness, range, today, (w) => w.restingHr)}
           band={rhrBand}
           tone="cardiac"
           unit="bpm"
         />
         <BaselineTrendCard
-          endDate={daysAgo(0)}
+          endDate={today}
           locale={locale}
           title={m.trends.weight}
-          values={fillDailyGaps(wellness, range, (w) => w.weightKg)}
-          band={ownBaselineBand(wellness, (w) => w.weightKg)}
+          values={fillDailyGaps(wellness, range, today, (w) => w.weightKg)}
+          band={ownBaselineBand(wellness, today, (w) => w.weightKg)}
           tone="body"
           unit="kg"
           decimals={1}
         />
         {inRange.some((w) => w.vo2max != null) && (
           <BaselineTrendCard
-            endDate={daysAgo(0)}
+            endDate={today}
             locale={locale}
             title={m.trends.vo2max}
-            values={fillDailyGaps(wellness, range, (w) => w.vo2max)}
-            band={ownBaselineBand(wellness, (w) => w.vo2max)}
+            values={fillDailyGaps(wellness, range, today, (w) => w.vo2max)}
+            band={ownBaselineBand(wellness, today, (w) => w.vo2max)}
             tone="output"
             unit="ml/kg/min"
             decimals={1}
@@ -334,22 +338,27 @@ async function TrendsTab({
         )}
         {inRange.some((w) => w.bloodOxygenPct != null) && (
           <BaselineTrendCard
-            endDate={daysAgo(0)}
+            endDate={today}
             locale={locale}
             title={m.trends.bloodOxygen}
-            values={fillDailyGaps(wellness, range, (w) => w.bloodOxygenPct)}
-            band={ownBaselineBand(wellness, (w) => w.bloodOxygenPct)}
+            values={fillDailyGaps(
+              wellness,
+              range,
+              today,
+              (w) => w.bloodOxygenPct
+            )}
+            band={ownBaselineBand(wellness, today, (w) => w.bloodOxygenPct)}
             tone="cardiac"
             unit="%"
           />
         )}
         {inRange.some((w) => w.wristTempC != null) && (
           <BaselineTrendCard
-            endDate={daysAgo(0)}
+            endDate={today}
             locale={locale}
             title={m.trends.wristTemp}
-            values={fillDailyGaps(wellness, range, (w) => w.wristTempC)}
-            band={ownBaselineBand(wellness, (w) => w.wristTempC)}
+            values={fillDailyGaps(wellness, range, today, (w) => w.wristTempC)}
+            band={ownBaselineBand(wellness, today, (w) => w.wristTempC)}
             tone="body"
             unit="°C"
             decimals={1}
@@ -357,11 +366,11 @@ async function TrendsTab({
         )}
         {inRange.some((w) => w.bmi != null) && (
           <BaselineTrendCard
-            endDate={daysAgo(0)}
+            endDate={today}
             locale={locale}
             title={m.trends.bmi}
-            values={fillDailyGaps(wellness, range, (w) => w.bmi)}
-            band={ownBaselineBand(wellness, (w) => w.bmi)}
+            values={fillDailyGaps(wellness, range, today, (w) => w.bmi)}
+            band={ownBaselineBand(wellness, today, (w) => w.bmi)}
             tone="body"
             unit=""
             decimals={1}
@@ -369,11 +378,11 @@ async function TrendsTab({
         )}
         {inRange.some((w) => w.leanMassKg != null) && (
           <BaselineTrendCard
-            endDate={daysAgo(0)}
+            endDate={today}
             locale={locale}
             title={m.trends.leanMass}
-            values={fillDailyGaps(wellness, range, (w) => w.leanMassKg)}
-            band={ownBaselineBand(wellness, (w) => w.leanMassKg)}
+            values={fillDailyGaps(wellness, range, today, (w) => w.leanMassKg)}
+            band={ownBaselineBand(wellness, today, (w) => w.leanMassKg)}
             tone="body"
             unit="kg"
             decimals={1}
@@ -381,11 +390,11 @@ async function TrendsTab({
         )}
         {inRange.some((w) => w.waistCm != null) && (
           <BaselineTrendCard
-            endDate={daysAgo(0)}
+            endDate={today}
             locale={locale}
             title={m.trends.waist}
-            values={fillDailyGaps(wellness, range, (w) => w.waistCm)}
-            band={ownBaselineBand(wellness, (w) => w.waistCm)}
+            values={fillDailyGaps(wellness, range, today, (w) => w.waistCm)}
+            band={ownBaselineBand(wellness, today, (w) => w.waistCm)}
             tone="body"
             unit="cm"
             decimals={1}
@@ -393,11 +402,16 @@ async function TrendsTab({
         )}
         {inRange.some((w) => w.respiratoryRate != null) && (
           <BaselineTrendCard
-            endDate={daysAgo(0)}
+            endDate={today}
             locale={locale}
             title={m.trends.respiratoryRate}
-            values={fillDailyGaps(wellness, range, (w) => w.respiratoryRate)}
-            band={ownBaselineBand(wellness, (w) => w.respiratoryRate)}
+            values={fillDailyGaps(
+              wellness,
+              range,
+              today,
+              (w) => w.respiratoryRate
+            )}
+            band={ownBaselineBand(wellness, today, (w) => w.respiratoryRate)}
             tone="cardiac"
             unit="br/min"
             decimals={1}
@@ -405,22 +419,22 @@ async function TrendsTab({
         )}
         {inRange.some((w) => w.sleepingHr != null) && (
           <BaselineTrendCard
-            endDate={daysAgo(0)}
+            endDate={today}
             locale={locale}
             title={m.trends.sleepingHr}
-            values={fillDailyGaps(wellness, range, (w) => w.sleepingHr)}
-            band={ownBaselineBand(wellness, (w) => w.sleepingHr)}
+            values={fillDailyGaps(wellness, range, today, (w) => w.sleepingHr)}
+            band={ownBaselineBand(wellness, today, (w) => w.sleepingHr)}
             tone="cardiac"
             unit="bpm"
           />
         )}
         {inRange.some((w) => w.hrvSdnnMs != null) && (
           <BaselineTrendCard
-            endDate={daysAgo(0)}
+            endDate={today}
             locale={locale}
             title={m.trends.hrvSdnn}
-            values={fillDailyGaps(wellness, range, (w) => w.hrvSdnnMs)}
-            band={ownBaselineBand(wellness, (w) => w.hrvSdnnMs)}
+            values={fillDailyGaps(wellness, range, today, (w) => w.hrvSdnnMs)}
+            band={ownBaselineBand(wellness, today, (w) => w.hrvSdnnMs)}
             tone="recovery"
             unit="ms"
           />
@@ -429,33 +443,33 @@ async function TrendsTab({
           EventReadiness for a race's demand, a different concept. */}
         {inRange.some((w) => w.readiness != null) && (
           <BaselineTrendCard
-            endDate={daysAgo(0)}
+            endDate={today}
             locale={locale}
             title={m.trends.readiness}
-            values={fillDailyGaps(wellness, range, (w) => w.readiness)}
-            band={ownBaselineBand(wellness, (w) => w.readiness)}
+            values={fillDailyGaps(wellness, range, today, (w) => w.readiness)}
+            band={ownBaselineBand(wellness, today, (w) => w.readiness)}
             tone="recovery"
             unit=""
           />
         )}
         {inRange.some((w) => w.steps != null) && (
           <BaselineTrendCard
-            endDate={daysAgo(0)}
+            endDate={today}
             locale={locale}
             title={m.trends.steps}
-            values={fillDailyGaps(wellness, range, (w) => w.steps)}
-            band={ownBaselineBand(wellness, (w) => w.steps)}
+            values={fillDailyGaps(wellness, range, today, (w) => w.steps)}
+            band={ownBaselineBand(wellness, today, (w) => w.steps)}
             tone="output"
             unit=""
           />
         )}
         {inRange.some((w) => w.hydrationL != null) && (
           <BaselineTrendCard
-            endDate={daysAgo(0)}
+            endDate={today}
             locale={locale}
             title={m.trends.hydration}
-            values={fillDailyGaps(wellness, range, (w) => w.hydrationL)}
-            band={ownBaselineBand(wellness, (w) => w.hydrationL)}
+            values={fillDailyGaps(wellness, range, today, (w) => w.hydrationL)}
+            band={ownBaselineBand(wellness, today, (w) => w.hydrationL)}
             tone="body"
             unit="L"
             decimals={1}
@@ -483,6 +497,7 @@ async function SleepTab({
 }) {
   const locale = await getLocale();
   const m = messagesFor(locale).body;
+  const { today, daysAgo } = await athleteDays(userId);
   const wellness = await db.query.wellnessDaily.findMany({
     where: and(
       eq(schema.wellnessDaily.userId, userId),
@@ -695,13 +710,13 @@ async function SleepTab({
         </div>
         <div>
           <BaselineTrendCard
-            endDate={daysAgo(0)}
+            endDate={today}
             locale={locale}
             title={m.trends.sleepDuration}
-            values={fillDailyGaps(wellness, 90, (w) =>
+            values={fillDailyGaps(wellness, 90, today, (w) =>
               w.sleepSecs != null ? w.sleepSecs / 3600 : null
             )}
-            band={ownBaselineBand(wellness, (w) =>
+            band={ownBaselineBand(wellness, today, (w) =>
               w.sleepSecs != null ? w.sleepSecs / 3600 : null
             )}
             tone="recovery"
@@ -711,11 +726,11 @@ async function SleepTab({
 
           {wellness.some((w) => w.sleepScore != null) && (
             <BaselineTrendCard
-              endDate={daysAgo(0)}
+              endDate={today}
               locale={locale}
               title={m.trends.sleepScore}
-              values={fillDailyGaps(wellness, 90, (w) => w.sleepScore)}
-              band={ownBaselineBand(wellness, (w) => w.sleepScore)}
+              values={fillDailyGaps(wellness, 90, today, (w) => w.sleepScore)}
+              band={ownBaselineBand(wellness, today, (w) => w.sleepScore)}
               tone="recovery"
               unit=""
             />
@@ -746,6 +761,7 @@ async function JournalTab({
   userId: string;
   milestones: Awaited<ReturnType<typeof getMilestones>>;
 }) {
+  const { daysAgo } = await athleteDays(userId);
   const locale = await getLocale();
   const latest = await db.query.wellnessDaily.findFirst({
     where: eq(schema.wellnessDaily.userId, userId),
@@ -815,6 +831,7 @@ async function JournalTab({
 // ── Labs ──────────────────────────────────────────────────────────────────
 
 async function LabsTab({ userId }: { userId: string }) {
+  const { daysAgo } = await athleteDays(userId);
   const locale = await getLocale();
   const [biomarkerRows, wellness, prefs] = await Promise.all([
     db.query.biomarkers.findMany({
