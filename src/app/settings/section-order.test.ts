@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { NAV_ITEMS } from "@/lib/nav-items";
+import { messagesFor } from "@/lib/i18n/messages";
 
 const PAGE = readFileSync("src/app/settings/page.tsx", "utf8");
 const CAPTURE = readFileSync("scripts/verify-surfaces.ts", "utf8");
@@ -14,8 +15,12 @@ const CAPTURE = readFileSync("scripts/verify-surfaces.ts", "utf8");
  * fact about JSX. The label list IS the fact.
  */
 function renderedSections(): string[] {
-  return [...PAGE.matchAll(/triggerLabelClass}>([^<]+)</g)].map((m) =>
-    m[1].replace(/&amp;/g, "&").trim()
+  // The page names its sections by dictionary key; the English text is what
+  // the capture script clicks, so resolve the keys through the English
+  // dictionary before comparing.
+  const sections = messagesFor("en").settings.sections;
+  return [...PAGE.matchAll(/triggerLabelClass}>\{m\.sections\.(\w+)\}</g)].map(
+    (m) => sections[m[1] as keyof typeof sections]
   );
 }
 
@@ -45,10 +50,10 @@ describe("settings sections", () => {
   // athlete reaches for when they lose a phone.
   it("keeps sessions out of Advanced, where a security control was buried", () => {
     const at = (needle: string) => PAGE.indexOf(needle);
-    const advanced = at("triggerLabelClass}>Advanced / API<");
-    const security = at("triggerLabelClass}>Security<");
+    const advanced = at("triggerLabelClass}>{m.sections.advanced}<");
+    const security = at("triggerLabelClass}>{m.sections.security}<");
     const sessions = at("<SessionsCard");
-    const app = at("triggerLabelClass}>App<");
+    const app = at("triggerLabelClass}>{m.sections.app}<");
 
     expect(security).toBeGreaterThan(-1);
     expect(advanced).toBeLessThan(security);
@@ -84,8 +89,8 @@ describe("settings sections", () => {
   it("keeps the athlete's baselines under Your baselines, not App", () => {
     const at = (needle: string) => PAGE.indexOf(needle);
     const card = at("<BodyPrefsCard");
-    const baselines = at("triggerLabelClass}>Your baselines<");
-    const app = at("triggerLabelClass}>App<");
+    const baselines = at("triggerLabelClass}>{m.sections.baselines}<");
+    const app = at("triggerLabelClass}>{m.sections.app}<");
 
     expect(card).toBeGreaterThan(-1);
     expect(baselines).toBeGreaterThan(-1);
@@ -130,7 +135,10 @@ describe("the settings nav item", () => {
   });
 
   it("agrees with the page's own heading", () => {
-    expect(PAGE).toContain(">Settings</h1>");
+    // The heading comes from the interface text; what is checked is that the
+    // page uses it and that its English is the tab's label.
+    expect(PAGE).toContain(">{m.title}</h1>");
+    expect(messagesFor("en").settings.title).toBe("Settings");
     expect(PAGE).not.toContain(">Menu</h1>");
   });
 
@@ -138,7 +146,11 @@ describe("the settings nav item", () => {
   // user hears only its accessible name before following it.
   it("agrees with Today's avatar button", () => {
     const today = readFileSync("src/app/page.tsx", "utf8");
-    expect(today).toContain('aria-label="Settings"');
+    // The name comes from the interface text now, so it follows the
+    // athlete's language; what is checked is the English it resolves to.
+    expect(today).toContain("aria-label={m.settings}");
+    expect(messagesFor("en").today.settings).toBe("Settings");
+    expect(messagesFor("en").nav.settings).toBe("Settings");
     expect(today).not.toContain('aria-label="Menu"');
   });
 });

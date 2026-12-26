@@ -1,27 +1,7 @@
+import { messagesFor, type Messages } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
 import type { Band } from "@/lib/readiness";
 import { BAND_GLOW, BAND_STROKE, BAND_TEXT } from "@/lib/band-color";
-
-const BAND_VERDICT: Record<Band, string> = {
-  green: "✓ Strong · ready for intensity",
-  amber: "⚡ Moderate · easy work",
-  red: "⚠ Low · prioritize rest",
-  calibrating: "Calibrating · learning baseline",
-};
-
-/**
- * The verdict in one word, without the advice clause.
- *
- * Used when the reading is not today's: "ready for intensity" is a
- * recommendation about a body measured days ago, and a date alone is a weak
- * contradiction of it. The band still describes what was measured, so the
- * word stays and the advice goes.
- */
-const BAND_WORD: Record<Band, string> = {
-  green: "Strong",
-  amber: "Moderate",
-  red: "Low",
-  calibrating: "Calibrating",
-};
 
 export interface TodayHeroWhy {
   hrv: number | null;
@@ -49,10 +29,13 @@ interface Props {
    * 07:00. The card no longer varies by hour at all.
    */
   readingAge?: string | null;
+  locale?: Locale;
 }
 
 // One geometry, scaled by CSS at lg+ (3a wants a 150px ring) so the ring's
 // own draw-in animation and stroke maths stay in one place.
+type HeroMessages = Messages["today"]["hero"];
+
 const SIZE = 104;
 const STROKE = 8;
 const R = (SIZE - STROKE) / 2; // 48
@@ -72,16 +55,16 @@ export function fmtTsb(tsb: number): string {
 
 // One line of numbers, never prose — built from the same inputs buildNarrative
 // used. Any missing signal is simply dropped (honest, never invented).
-function buildWhy(why: TodayHeroWhy): string {
+function buildWhy(why: TodayHeroWhy, m: HeroMessages): string {
   const parts: string[] = [];
   if (why.hrv != null)
     parts.push(
       why.hrvBaseline != null
-        ? `HRV ${Math.round(why.hrv)} vs ${Math.round(why.hrvBaseline)} baseline`
+        ? m.hrvVsBaseline(Math.round(why.hrv), Math.round(why.hrvBaseline))
         : `HRV ${Math.round(why.hrv)}`
     );
   if (why.rhr != null) parts.push(`RHR ${Math.round(why.rhr)}`);
-  if (why.sleepHours != null) parts.push(`slept ${fmtClock(why.sleepHours)}`);
+  if (why.sleepHours != null) parts.push(m.slept(fmtClock(why.sleepHours)));
   if (why.tsb != null) parts.push(`TSB ${fmtTsb(why.tsb)}`);
   return parts.join(" · ");
 }
@@ -101,19 +84,21 @@ export function TodayHero({
   sleepScore,
   why,
   readingAge = null,
+  locale,
 }: Props) {
+  const m = messagesFor(locale).today.hero;
   const calibrating = band === "calibrating" || readiness == null;
   const filled = calibrating ? 0 : Math.max(0, Math.min(100, readiness ?? 0));
   const targetOffset = CIRC - (CIRC * filled) / 100;
-  const whyLine = buildWhy(why);
+  const whyLine = buildWhy(why, m);
   const shown = calibrating ? "—" : String(Math.round(readiness ?? 0));
   const srScore = calibrating
-    ? "Readiness calibrating"
-    : `Readiness ${Math.round(readiness ?? 0)}`;
+    ? m.readinessCalibrating
+    : m.readinessScore(Math.round(readiness ?? 0));
 
   const legend = [
-    { label: "Recovery", tone: "bg-chart-2", value: recoveryScore },
-    { label: "Sleep", tone: "bg-chart-1", value: sleepScore },
+    { label: m.recovery, tone: "bg-chart-2", value: recoveryScore },
+    { label: m.sleep, tone: "bg-chart-1", value: sleepScore },
   ];
 
   return (
@@ -163,7 +148,7 @@ export function TodayHero({
             {shown}
           </span>
           <span className="mt-1 text-label font-bold uppercase tracking-[0.14em] text-ink-muted">
-            Readiness
+            {m.readiness}
           </span>
           <span className="sr-only">{srScore}</span>
         </div>
@@ -175,11 +160,11 @@ export function TodayHero({
         <p className={`text-body font-bold ${BAND_TEXT[band]}`}>
           {readingAge ? (
             <>
-              From <span className="font-bold">{readingAge}</span> ·{" "}
-              {BAND_WORD[band]}
+              {m.from} <span className="font-bold">{readingAge}</span> ·{" "}
+              {m.word[band]}
             </>
           ) : (
-            BAND_VERDICT[band]
+            m.verdict[band]
           )}
         </p>
         {whyLine && (
@@ -188,13 +173,16 @@ export function TodayHero({
           </p>
         )}
         <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
-          {legend.map((m) => (
+          {legend.map((item) => (
             <span
-              key={m.label}
+              key={item.label}
               className="flex items-center gap-1.5 text-caption text-ink-secondary"
             >
-              <span aria-hidden className={`h-2 w-2 rounded-full ${m.tone}`} />
-              {m.label} {m.value != null ? Math.round(m.value) : "—"}
+              <span
+                aria-hidden
+                className={`h-2 w-2 rounded-full ${item.tone}`}
+              />
+              {item.label} {item.value != null ? Math.round(item.value) : "—"}
             </span>
           ))}
         </div>

@@ -1,3 +1,5 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
 import Link from "next/link";
 
 export interface SleepStages {
@@ -32,13 +34,14 @@ interface Props {
    * would be nonsense.
    */
   bedtimeTonight: string | null;
+  locale?: Locale;
 }
 
 const STAGES = [
-  { key: "deepSecs", label: "Deep", color: "var(--chart-1)" },
-  { key: "remSecs", label: "REM", color: "var(--chart-4)" },
-  { key: "lightSecs", label: "Light", color: "var(--chart-1)", dim: true },
-  { key: "awakeSecs", label: "Awake", color: "var(--hairline)" },
+  { key: "deepSecs", color: "var(--chart-1)" },
+  { key: "remSecs", color: "var(--chart-4)" },
+  { key: "lightSecs", color: "var(--chart-1)", dim: true },
+  { key: "awakeSecs", color: "var(--hairline)" },
 ] as const;
 
 /**
@@ -76,7 +79,9 @@ export function SleepNightCard({
   nextHref,
   stagesUnsupported,
   bedtimeTonight,
+  locale,
 }: Props) {
+  const m = messagesFor(locale).body.night;
   const stageTotal = stages
     ? stages.deepSecs + stages.remSecs + stages.lightSecs + stages.awakeSecs
     : 0;
@@ -88,7 +93,7 @@ export function SleepNightCard({
           {prevHref ? (
             <Link
               href={prevHref}
-              aria-label="Previous night"
+              aria-label={m.previous}
               className="text-caption leading-none text-ink-muted hover:text-ink-secondary"
             >
               ‹
@@ -105,7 +110,7 @@ export function SleepNightCard({
           {nextHref ? (
             <Link
               href={nextHref}
-              aria-label="Next night"
+              aria-label={m.next}
               className="text-caption leading-none text-ink-muted hover:text-ink-secondary"
             >
               ›
@@ -158,7 +163,7 @@ export function SleepNightCard({
                     className={`size-2 rounded-full ${dim ? "opacity-35" : ""}`}
                     style={{ background: s.color }}
                   />
-                  {s.label} {clock(secs)}
+                  {m.stages[s.key]} {clock(secs)}
                 </li>
               );
             })}
@@ -167,17 +172,17 @@ export function SleepNightCard({
       ) : (
         <p className="text-caption text-ink-muted">
           {totalSecs == null
-            ? "No sleep recorded for this night."
+            ? m.none
             : stagesUnsupported
-              ? "Your provider doesn't send sleep stages — total time only."
-              : "No stages recorded for this night yet."}
+              ? m.stagesUnsupported
+              : m.noStages}
         </p>
       )}
 
       {bedtimeTonight && (
         <div className="mt-3 flex flex-wrap items-baseline gap-x-5 gap-y-1 border-t border-hairline pt-3">
           <span className="text-caption font-medium text-chart-3">
-            Tonight: bed by {bedtimeTonight}
+            {m.bedBy(bedtimeTonight)}
           </span>
         </div>
       )}

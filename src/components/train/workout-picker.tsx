@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale, useMessages, useSay } from "@/lib/i18n/client";
+import { workoutName, workoutWhy } from "@/lib/i18n/workouts";
 import { useActionState, useMemo, useState } from "react";
 import {
   pickWorkoutAction,
@@ -10,14 +12,6 @@ import { WorkoutProfile } from "./workout-profile";
 
 /** How many rows carry the "Recommended today" marker. */
 const RECOMMENDED_COUNT = 5;
-
-const PURPOSE_LABEL: Record<string, string> = {
-  recovery: "Recovery",
-  aerobic_base: "Endurance",
-  long: "Long",
-  threshold: "Threshold",
-  vo2max: "VO₂max",
-};
 
 /**
  * The library picker: every workout, ordered for this day.
@@ -49,6 +43,10 @@ export function WorkoutPicker({
   /** Recover's disagreement with adding anything here at all, if it has one. */
   warning: string | null;
 }) {
+  const say = useSay();
+  const m = useMessages().train.picker;
+  const locale = useLocale();
+  const purposes: Record<string, string> = m.purposes;
   const [purpose, setPurpose] = useState<string>("all");
   const [family, setFamily] = useState<string>("all");
   const [maxMins, setMaxMins] = useState<number>(0);
@@ -89,15 +87,12 @@ export function WorkoutPicker({
       )}
 
       {ftpWatts == null && (
-        <p className="text-label text-ink-muted">
-          Targets are shown as % of FTP. Set your FTP in Settings to see them in
-          watts.
-        </p>
+        <p className="text-label text-ink-muted">{m.ftpNote}</p>
       )}
 
       <div className="flex flex-wrap gap-2">
         <label className="sr-only" htmlFor="pick-purpose">
-          Filter by purpose
+          {m.filterPurpose}
         </label>
         <select
           id="pick-purpose"
@@ -105,8 +100,8 @@ export function WorkoutPicker({
           onChange={(e) => setPurpose(e.target.value)}
           className="rounded-md border border-ink-muted bg-surface-raised px-2 py-1 text-caption"
         >
-          <option value="all">All purposes</option>
-          {Object.entries(PURPOSE_LABEL).map(([k, label]) => (
+          <option value="all">{m.allPurposes}</option>
+          {Object.entries(purposes).map(([k, label]) => (
             <option key={k} value={k}>
               {label}
             </option>
@@ -114,7 +109,7 @@ export function WorkoutPicker({
         </select>
 
         <label className="sr-only" htmlFor="pick-family">
-          Filter by family
+          {m.filterFamily}
         </label>
         <select
           id="pick-family"
@@ -122,7 +117,7 @@ export function WorkoutPicker({
           onChange={(e) => setFamily(e.target.value)}
           className="rounded-md border border-ink-muted bg-surface-raised px-2 py-1 text-caption"
         >
-          <option value="all">All shapes</option>
+          <option value="all">{m.allShapes}</option>
           {families.map((f) => (
             <option key={f} value={f}>
               {f}
@@ -131,7 +126,7 @@ export function WorkoutPicker({
         </select>
 
         <label className="sr-only" htmlFor="pick-maxmins">
-          Longest session
+          {m.longest}
         </label>
         <select
           id="pick-maxmins"
@@ -139,17 +134,17 @@ export function WorkoutPicker({
           onChange={(e) => setMaxMins(Number(e.target.value))}
           className="rounded-md border border-ink-muted bg-surface-raised px-2 py-1 text-caption"
         >
-          <option value="0">Any length</option>
-          {[45, 60, 90, 120, 180].map((m) => (
-            <option key={m} value={m}>
-              Up to {m} min
+          <option value="0">{m.anyLength}</option>
+          {[45, 60, 90, 120, 180].map((mins) => (
+            <option key={mins} value={mins}>
+              {m.upTo(mins)}
             </option>
           ))}
         </select>
       </div>
 
       <p className="text-label text-ink-muted" aria-live="polite">
-        {shown.length} of {workouts.length} workouts
+        {m.count(shown.length, workouts.length)}
       </p>
 
       {state && (
@@ -157,7 +152,7 @@ export function WorkoutPicker({
           className={`text-caption ${state.ok ? "text-chart-2" : "text-ink-race"}`}
           role="status"
         >
-          {state.message}
+          {say(state.message)}
         </p>
       )}
 
@@ -177,14 +172,16 @@ export function WorkoutPicker({
                 className="flex w-full flex-col gap-1 text-left"
               >
                 <span className="flex items-baseline justify-between gap-2">
-                  <span className="text-body font-bold">{w.name}</span>
+                  <span className="text-body font-bold">
+                    {workoutName(w.name, locale)}
+                  </span>
                   <span className="shrink-0 text-label text-ink-muted">
-                    {PURPOSE_LABEL[w.purpose] ?? w.purpose}
+                    {purposes[w.purpose] ?? w.purpose}
                   </span>
                 </span>
                 {recommended && (
                   <span className="text-label font-bold text-chart-2">
-                    Recommended today
+                    {m.recommended}
                   </span>
                 )}
                 <WorkoutProfile bars={w.profile} label={w.description} />
@@ -201,12 +198,14 @@ export function WorkoutPicker({
                   <input type="hidden" name="date" value={date} />
                   <input type="hidden" name="today" value={today} />
                   <input type="hidden" name="workoutId" value={w.id} />
-                  <p className="text-caption text-ink-muted">{w.why}</p>
+                  <p className="text-caption text-ink-muted">
+                    {workoutWhy(w.why, locale)}
+                  </p>
                   <label
                     className="text-label text-ink-muted"
                     htmlFor={`mins-${w.id}`}
                   >
-                    Length ({w.minMins}–{w.maxMins} min)
+                    {m.length(w.minMins, w.maxMins)}
                   </label>
                   <input
                     id={`mins-${w.id}`}
@@ -223,7 +222,7 @@ export function WorkoutPicker({
                     disabled={pending}
                     className="rounded-md bg-ink-primary px-3 py-2 text-caption font-bold text-surface-base disabled:opacity-50"
                   >
-                    {pending ? "Adding…" : "Add to this day"}
+                    {pending ? m.adding : m.add}
                   </button>
                 </form>
               )}
@@ -233,9 +232,7 @@ export function WorkoutPicker({
       </ul>
 
       {shown.length === 0 && (
-        <p className="text-caption text-ink-muted">
-          No workouts match those filters.
-        </p>
+        <p className="text-caption text-ink-muted">{m.none}</p>
       )}
     </div>
   );

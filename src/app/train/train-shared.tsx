@@ -1,3 +1,6 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import { formatMonthYear } from "@/lib/i18n/datetime";
+import type { Locale } from "@/lib/i18n/locale";
 import { and, eq, inArray } from "drizzle-orm";
 
 import { db, schema } from "@/lib/db";
@@ -25,12 +28,8 @@ export function daysAgo(n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-export function monthLabelFor(ym: string): string {
-  const [y, m] = ym.split("-").map(Number);
-  return new Date(y, m - 1, 1).toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-  });
+export function monthLabelFor(ym: string, locale?: Locale): string {
+  return formatMonthYear(`${ym}-01`, locale);
 }
 
 /** The activity's own sub-line: what the athlete said about it, or nothing. */
@@ -125,6 +124,7 @@ export function TrainHeader({
   action,
   tab,
   href,
+  locale,
 }: {
   subtitle?: string;
   /**
@@ -148,12 +148,15 @@ export function TrainHeader({
   action?: React.ReactNode;
   tab: TrainTab;
   href: TrainHref;
+  locale?: Locale;
 }) {
   return (
     <header className="mb-5 pt-8">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-title font-bold tracking-[-0.03em]">Train</h1>
+          <h1 className="text-title font-bold tracking-[-0.03em]">
+            {messagesFor(locale).train.title}
+          </h1>
           {weekDates && (
             <p
               data-week-dates={weekDates}
@@ -170,7 +173,7 @@ export function TrainHeader({
         </div>
         {action && <div className="shrink-0">{action}</div>}
       </div>
-      <TrainTabs active={tab} href={href} />
+      <TrainTabs active={tab} href={href} locale={locale} />
     </header>
   );
 }

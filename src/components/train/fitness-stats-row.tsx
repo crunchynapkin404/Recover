@@ -1,3 +1,5 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
 export interface FitnessStat {
   label: string;
   value: string;
@@ -18,11 +20,15 @@ const GRID_COLS: Record<number, string> = {
  * Coarse CTL ramp-rate trend label. A small dead zone around zero absorbs
  * day-to-day noise instead of flapping between Ramping/Tapering.
  */
-export function rampTrendLabel(rampRate: number | null): string | null {
+export function rampTrendLabel(
+  rampRate: number | null,
+  locale?: Locale
+): string | null {
   if (rampRate == null) return null;
-  if (rampRate > 1) return "Ramping ↑";
-  if (rampRate < -1) return "Tapering ↓";
-  return "Steady";
+  const m = messagesFor(locale).train.fitness;
+  if (rampRate > 1) return m.ramping;
+  if (rampRate < -1) return m.tapering;
+  return m.steady;
 }
 
 /**

@@ -1,6 +1,7 @@
 import { BottomNav } from "@/components/bottom-nav";
 import { GradientDepth } from "@/components/gradient-depth";
 import { SidebarNav } from "@/components/sidebar-nav";
+import { SkipLink } from "@/components/skip-link";
 
 export interface ShellUser {
   name: string | null;
@@ -12,6 +13,11 @@ interface Props {
   children: React.ReactNode;
   /** When true, page manages its own header — shell adds nothing. */
   noChrome?: boolean;
+  /**
+   * A page that lays its content out in columns from `xl` up (Train, Body).
+   * The default stays one reading column.
+   */
+  wide?: boolean;
   /**
    * Fills the sidebar's pinned user row (3a). Passed by the pages that have
    * already resolved a session, rather than read from headers() here —
@@ -40,7 +46,13 @@ interface Props {
   overlay?: React.ReactNode;
 }
 
-export function AppShell({ children, noChrome = false, user, overlay }: Props) {
+export function AppShell({
+  children,
+  noChrome = false,
+  wide = false,
+  user,
+  overlay,
+}: Props) {
   // The background subtree must leave the tab order and the accessibility
   // tree while a sheet is open, or `aria-modal` is decorative: Tab otherwise
   // walks every page control and BottomNav before reaching the panel.
@@ -61,15 +73,7 @@ export function AppShell({ children, noChrome = false, user, overlay }: Props) {
         it must never itself go inert along with the background it sits
         above. */}
       <div data-app-background>
-        {/* First in the tab order, visible only on focus. Every page's main
-            region carries id="main-content" — AppShell's own below, and the
-            two `noChrome` pages (Today, Coach) on the one they render. */}
-        <a
-          href="#main-content"
-          className="sr-only rounded-full bg-accent px-4 py-2 text-caption font-bold text-accent-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70]"
-        >
-          Skip to content
-        </a>
+        <SkipLink />
         {/* Desktop sidebar (lg+); small screens use the bottom tab bar below. */}
         <SidebarNav user={user ?? null} />
 
@@ -79,7 +83,7 @@ export function AppShell({ children, noChrome = false, user, overlay }: Props) {
           ) : (
             <main
               id="main-content"
-              className="mx-auto w-full max-w-lg px-6 lg:max-w-3xl"
+              className={`mx-auto w-full max-w-lg px-6 lg:max-w-3xl ${wide ? "xl:max-w-6xl xl:px-10" : ""}`}
             >
               {children}
             </main>

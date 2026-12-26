@@ -160,7 +160,7 @@ export default async function TrainPage({
       : null;
 
   return (
-    <AppShell user={shellUser(user)} overlay={weekTab?.overlay ?? null}>
+    <AppShell wide user={shellUser(user)} overlay={weekTab?.overlay ?? null}>
       {tab === "week" && weekTab ? (
         weekTab.content
       ) : tab === "history" ? (

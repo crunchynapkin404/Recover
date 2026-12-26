@@ -1,3 +1,4 @@
+import { useMessages } from "@/lib/i18n/client";
 import { CalendarRange, Gauge, Server, Sparkles } from "lucide-react";
 
 const REPO_URL = "https://github.com/crunchynapkin404/Recover";
@@ -19,32 +20,25 @@ const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`;
 const FEATURES = [
   {
     icon: Gauge,
-    title: "Readiness from your own baselines",
-    body: "A daily score computed from your history — not population norms. HRV, resting heart rate and sleep, measured against what is normal for you.",
   },
   {
     icon: Sparkles,
-    title: "Your Claude, your training data",
-    body: "A built-in MCP server. Ask Claude how your week went, or whether to still do intervals tomorrow — over a scoped, revocable token you issue.",
   },
   {
     icon: CalendarRange,
-    title: "Training load and a living week",
-    body: "A plan that adapts to how you are actually recovering, instead of a fixed block written weeks ago.",
   },
   {
     icon: Server,
-    title: "Self-hosted, no subscription",
-    body: "Your hardware, your data, no wearable lock-in. Start with manual entry alone, import a CSV, or connect intervals.icu and Strava.",
   },
 ] as const;
 
 export function LandingInfo() {
+  const m = useMessages().auth;
   return (
     <div className="relative z-10 mt-14 w-full max-w-2xl">
       <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
-        {FEATURES.map(({ icon: Icon, title, body }) => (
-          <li key={title} className="flex gap-3">
+        {FEATURES.map(({ icon: Icon }, i) => (
+          <li key={i} className="flex gap-3">
             <Icon
               aria-hidden
               strokeWidth={1.5}
@@ -52,10 +46,10 @@ export function LandingInfo() {
             />
             <div>
               <h2 className="text-caption font-bold tracking-tight text-ink-primary">
-                {title}
+                {m.features[i].title}
               </h2>
               <p className="mt-1 text-caption leading-relaxed text-ink-secondary">
-                {body}
+                {m.features[i].body}
               </p>
             </div>
           </li>
@@ -69,7 +63,7 @@ export function LandingInfo() {
           rel="noreferrer noopener"
           className="rounded-sm font-bold underline underline-offset-4 transition-colors hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          Source on GitHub
+          {m.source}
         </a>
         <span aria-hidden>·</span>
         <a
@@ -81,9 +75,9 @@ export function LandingInfo() {
           AGPL-3.0
         </a>
         <span aria-hidden>·</span>
-        <span>Self-hosted</span>
+        <span>{m.selfHosted}</span>
         <span aria-hidden>·</span>
-        <span>Invite only</span>
+        <span>{m.inviteOnly}</span>
       </div>
     </div>
   );

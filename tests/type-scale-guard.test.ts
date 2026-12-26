@@ -1342,6 +1342,9 @@ const INLINE_COLOR_INVENTORY: readonly string[] = [
   'src/components/train/fitness-tiles.tsx — color: t.contextColor ?? "var(--ink-muted)"',
   "src/components/train/history-list.tsx — background: railColor(a.sport)",
   'src/components/ui/bottom-sheet.tsx — boxShadow: "0 -20px 60px rgba(0,0,0,0.6)"',
+  // The dot that names a series in a chart's readout: the line's own colour,
+  // a runtime value, painting a mark and never text.
+  "src/components/ui/chart-readout.tsx — background: s.color",
   'src/components/week/day-actions.tsx — background: "rgba(139,92,246,0.1)"',
   'src/components/week/day-actions.tsx — borderColor: "rgba(139,92,246,0.3)"',
   'src/components/week/day-actions.tsx — color: "var(--coach-ink)"',

@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SwRegister } from "@/components/pwa/sw-register";
 import { ThemeProvider } from "@/components/theme-provider";
+import { LocaleProvider } from "@/lib/i18n/client";
+import { getLocale } from "@/lib/i18n/server";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -73,21 +75,26 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Reading the locale cookie here makes every route render per request.
+  // That is the point: one resolved locale reaches `<html lang>`, the server
+  // components and (through the provider) the client components, so a date
+  // is never formatted one way on the server and another after hydration.
+  const locale = await getLocale();
   return (
     <html
-      lang="en"
+      lang={locale}
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
           <SwRegister />
-          {children}
+          <LocaleProvider locale={locale}>{children}</LocaleProvider>
         </ThemeProvider>
       </body>
     </html>

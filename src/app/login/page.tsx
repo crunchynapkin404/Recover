@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
@@ -9,6 +10,7 @@ import { ShieldCheck, ArrowRight } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
+  const m = useMessages().auth;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -21,17 +23,14 @@ export default function LoginPage() {
     try {
       const result = await authClient.signIn.email({ email, password });
       if (result.error) {
-        setError(
-          result.error.message ??
-            "Sign in failed. Check your email and password."
-        );
+        setError(result.error.message ?? m.signInFailed);
         setLoading(false);
         return;
       }
       router.push("/");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Connection error");
+      setError(err instanceof Error ? err.message : m.connectionError);
       setLoading(false);
     }
   }
@@ -49,7 +48,7 @@ export default function LoginPage() {
           RECOVER
         </h1>
         <p className="max-w-md text-balance text-center text-body leading-relaxed text-ink-secondary">
-          Your training and recovery, in one calm place — self-hosted and free.
+          {m.tagline}
         </p>
       </div>
 
@@ -58,9 +57,7 @@ export default function LoginPage() {
         <form onSubmit={onSubmit} className="space-y-6">
           <div className="space-y-4">
             <div>
-              <label className="label-micro mb-2 ml-4 block">
-                Email Address
-              </label>
+              <label className="label-micro mb-2 ml-4 block">{m.email}</label>
               <input
                 type="email"
                 autoComplete="email"
@@ -73,7 +70,9 @@ export default function LoginPage() {
               />
             </div>
             <div>
-              <label className="label-micro mb-2 ml-4 block">Password</label>
+              <label className="label-micro mb-2 ml-4 block">
+                {m.password}
+              </label>
               <input
                 type="password"
                 autoComplete="current-password"
@@ -101,7 +100,7 @@ export default function LoginPage() {
               disabled={loading}
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-accent py-4 font-bold text-accent-foreground transition-[opacity,translate] duration-panel hover:opacity-90 hover:-translate-y-px active:translate-y-0 disabled:opacity-50"
             >
-              <span>{loading ? "Signing in…" : "Sign In"}</span>
+              <span>{loading ? m.signingIn : m.signIn}</span>
               {!loading && <ArrowRight className="size-[18px]" />}
             </button>
           </div>

@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/i18n/locale";
+import { messagesFor } from "@/lib/i18n/messages";
 import { and, desc, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import {
@@ -45,10 +47,13 @@ export function ActivityDebriefSheet({
 export async function ActivityDebriefSection({
   activityId,
   userId,
+  locale,
 }: {
   activityId: string;
   userId: string;
+  locale?: Locale;
 }) {
+  const m = messagesFor(locale).activity.debrief;
   const a = await db.query.activities.findFirst({
     where: and(
       eq(schema.activities.id, activityId),
@@ -77,16 +82,16 @@ export async function ActivityDebriefSection({
     a.debriefState === "answered"
       ? [
           a.perceivedExertion != null
-            ? `RPE ${Math.round(a.perceivedExertion)}`
+            ? m.rpe(Math.round(a.perceivedExertion))
             : null,
-          a.feel != null ? `felt ${a.feel}` : null,
+          a.feel != null ? m.felt(m.feels[a.feel] ?? a.feel) : null,
         ]
           .filter(Boolean)
           .join(" · ")
       : a.debriefState === "skipped"
-        ? "skipped"
+        ? m.skipped
         : a.debriefState === "expired"
-          ? "no answer"
+          ? m.noAnswer
           : null;
 
   return (
@@ -101,7 +106,7 @@ export async function ActivityDebriefSection({
     <section className="rounded-[18px] border border-accent/25 bg-success-tint p-4">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="text-label font-bold uppercase tracking-[0.15em] text-ink-secondary">
-          Debrief
+          {m.title}
         </h3>
         {answer && (
           <span className="text-label font-bold text-success-ink">
@@ -123,9 +128,7 @@ export async function ActivityDebriefSection({
             <InlineMarkdown text={review.content} />
           </p>
         ) : (
-          <p className="text-label text-ink-secondary">
-            Review not generated yet — it&apos;ll appear shortly.
-          </p>
+          <p className="text-label text-ink-secondary">{m.pending}</p>
         )}
       </div>
     </section>

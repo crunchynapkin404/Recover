@@ -9,6 +9,9 @@ import {
 
 export interface NavItem {
   href: string;
+  /** Which entry of `messages.nav` names this tab in the athlete's language. */
+  key: "today" | "train" | "coach" | "body" | "settings";
+  /** The English name; what the tab is called in code, tests and docs. */
   label: string;
   icon: LucideIcon;
 }
@@ -25,17 +28,17 @@ export interface NavItem {
  * module owns the DATA and not a component.
  */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { href: "/", label: "Today", icon: Clock },
-  { href: "/train", label: "Train", icon: CalendarRange },
-  { href: "/coach", label: "Coach", icon: Sparkles },
-  { href: "/body", label: "Body", icon: Activity },
+  { href: "/", key: "today", label: "Today", icon: Clock },
+  { href: "/train", key: "train", label: "Train", icon: CalendarRange },
+  { href: "/coach", key: "coach", label: "Coach", icon: Sparkles },
+  { href: "/body", key: "body", label: "Body", icon: Activity },
   // "Settings", not "Menu". The label used to be "Menu" and /settings' own
   // <h1> read "Menu" to agree with it — the page renamed itself to match the
   // tab rather than the tab being named for its destination. "Menu" promises
   // a hub of destinations; what is behind it is a settings page, and every
   // other item here names the job it opens. Same slot, same icon, same route:
   // only the promise changed.
-  { href: "/settings", label: "Settings", icon: Settings2 },
+  { href: "/settings", key: "settings", label: "Settings", icon: Settings2 },
 ] as const;
 
 /**

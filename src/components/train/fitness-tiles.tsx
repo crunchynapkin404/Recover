@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/i18n/locale";
 import type { Figure } from "@/lib/uncertainty";
 import { unavailableMessage } from "@/components/ui/unavailable";
 
@@ -31,7 +32,13 @@ export interface FitnessTile {
  * printed anywhere: at the 12px floor "Fitness · CTL" is as wide as the
  * tile itself.
  */
-export function FitnessTiles({ tiles }: { tiles: FitnessTile[] }) {
+export function FitnessTiles({
+  tiles,
+  locale,
+}: {
+  tiles: FitnessTile[];
+  locale?: Locale;
+}) {
   return (
     <div className="mb-4 grid grid-cols-3 gap-2">
       {tiles.map((t) => (
@@ -46,11 +53,17 @@ export function FitnessTiles({ tiles }: { tiles: FitnessTile[] }) {
           <p
             className="mt-1 font-numeric text-title font-bold leading-none"
             style={{ color: t.color }}
-            title={!t.value.available ? unavailableMessage(t.value) : undefined}
+            title={
+              !t.value.available
+                ? unavailableMessage(t.value, locale)
+                : undefined
+            }
           >
             {t.value.available ? t.value.value : "—"}
             {!t.value.available && (
-              <span className="sr-only">{unavailableMessage(t.value)}</span>
+              <span className="sr-only">
+                {unavailableMessage(t.value, locale)}
+              </span>
             )}
           </p>
           {t.context && (

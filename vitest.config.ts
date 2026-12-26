@@ -45,7 +45,12 @@ export default defineConfig({
     environment: "node",
     // Fails any test that reaches the real network. See the file's header.
     // shift-clock is inert unless CLOCK_SHIFT_DAYS is set; see its header.
-    setupFiles: ["./tests/setup/no-network.ts", "./tests/setup/shift-clock.ts"],
+    // locale: server components read the locale cookie; see its header.
+    setupFiles: [
+      "./tests/setup/no-network.ts",
+      "./tests/setup/shift-clock.ts",
+      "./tests/setup/locale.ts",
+    ],
     include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"],
     exclude: [
       ...configDefaults.exclude,

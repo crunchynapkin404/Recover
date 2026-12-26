@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages, useSay } from "@/lib/i18n/client";
 import { useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import { saveBloodPressure, setBirthYear } from "@/app/health/actions";
@@ -20,6 +21,8 @@ interface Props {
 
 /** Birth year (unlocks bio-age) + manual blood-pressure entry. */
 export function HealthManualEntry({ birthYear }: Props) {
+  const say = useSay();
+  const m = useMessages().body.manual;
   const [year, setYear] = useState(birthYear?.toString() ?? "");
   const [date, setDate] = useState(todayYmd());
   const [sys, setSys] = useState("");
@@ -33,17 +36,17 @@ export function HealthManualEntry({ birthYear }: Props) {
   return (
     <Collapsible>
       <CollapsibleTrigger>
-        <span className="label-micro">Your details &amp; blood pressure</span>
+        <span className="label-micro">{m.title}</span>
       </CollapsibleTrigger>
       <CollapsiblePanel>
         <div className="space-y-5 p-5 pt-4">
           <div>
             <h3 className="text-caption font-bold text-ink-primary">
-              Your details
+              {m.details}
             </h3>
             <div className="mt-3 flex items-end gap-3">
               <label className="flex flex-col text-label text-ink-muted">
-                Birth year
+                {m.birthYear}
                 <input
                   type="number"
                   value={year}
@@ -56,31 +59,31 @@ export function HealthManualEntry({ birthYear }: Props) {
                 type="button"
                 disabled={pending}
                 pending={pending && busy === "birth-year"}
-                pendingLabel="Saving…"
+                pendingLabel={m.saving}
                 onClick={() => {
                   setBusy("birth-year");
                   start(async () => {
                     const res = await setBirthYear(
                       year.trim() ? Number(year) : null
                     );
-                    setMsg(res.message);
+                    setMsg(say(res.message));
                     setBusy(null);
                   });
                 }}
                 className="rounded-full border border-hairline bg-surface-overlay px-4 py-2 text-label font-bold uppercase tracking-wider disabled:opacity-50"
               >
-                Save
+                {m.save}
               </PendingButton>
             </div>
           </div>
 
           <div className="border-t border-hairline pt-4">
             <h3 className="text-caption font-bold text-ink-primary">
-              Log blood pressure
+              {m.logBp}
             </h3>
             <div className="mt-3 flex flex-wrap items-end gap-3">
               <label className="flex flex-col text-label text-ink-muted">
-                Date
+                {m.date}
                 <input
                   type="date"
                   value={date}
@@ -89,7 +92,7 @@ export function HealthManualEntry({ birthYear }: Props) {
                 />
               </label>
               <label className="flex flex-col text-label text-ink-muted">
-                Systolic
+                {m.systolic}
                 <input
                   type="number"
                   value={sys}
@@ -99,7 +102,7 @@ export function HealthManualEntry({ birthYear }: Props) {
                 />
               </label>
               <label className="flex flex-col text-label text-ink-muted">
-                Diastolic
+                {m.diastolic}
                 <input
                   type="number"
                   value={dia}
@@ -112,7 +115,7 @@ export function HealthManualEntry({ birthYear }: Props) {
                 type="button"
                 disabled={pending}
                 pending={pending && busy === "blood-pressure"}
-                pendingLabel="Saving…"
+                pendingLabel={m.saving}
                 onClick={() => {
                   setBusy("blood-pressure");
                   start(async () => {
@@ -121,7 +124,7 @@ export function HealthManualEntry({ birthYear }: Props) {
                       Number(sys),
                       Number(dia)
                     );
-                    setMsg(res.message);
+                    setMsg(say(res.message));
                     if (res.ok) {
                       setSys("");
                       setDia("");
@@ -131,7 +134,7 @@ export function HealthManualEntry({ birthYear }: Props) {
                 }}
                 className="rounded-full bg-accent px-4 py-2 text-label font-bold uppercase tracking-wider text-primary-foreground disabled:opacity-50"
               >
-                Save
+                {m.save}
               </PendingButton>
             </div>
           </div>

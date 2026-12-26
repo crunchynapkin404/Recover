@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages, useSay } from "@/lib/i18n/client";
 import { useActionState, useState } from "react";
 import {
   saveLlmSettings,
@@ -32,6 +33,8 @@ interface Props {
 }
 
 export function LlmSettingsCard({ settings }: Props) {
+  const say = useSay();
+  const t = useMessages().settings.llm;
   const [saveState, saveAction, saving] = useActionState<
     LlmActionResult | null,
     FormData
@@ -44,7 +47,7 @@ export function LlmSettingsCard({ settings }: Props) {
     "anthropic" | "openai_compatible"
   >(settings?.providerType ?? "anthropic");
 
-  const message = deleteResult?.message ?? saveState?.message;
+  const message = say(deleteResult?.message ?? saveState?.message);
   const messageOk = deleteResult?.ok ?? saveState?.ok;
 
   async function handleDelete() {
@@ -58,25 +61,23 @@ export function LlmSettingsCard({ settings }: Props) {
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between gap-2">
-          <CardTitle>AI Coach</CardTitle>
+          <CardTitle>{t.title}</CardTitle>
           {settings && (
             <Badge variant="secondary">
               {settings.providerType === "anthropic"
                 ? "Anthropic"
-                : "OpenAI-compatible"}
+                : t.openAiCompatible}
             </Badge>
           )}
         </div>
         <CardDescription>
-          {settings
-            ? `Model: ${settings.model}. The coach uses your own key — it never leaves your server.`
-            : "Add your own LLM key to enable the AI recovery coach. Supports Anthropic Claude or any OpenAI-compatible endpoint (Ollama, Together, etc)."}
+          {settings ? t.configured(settings.model) : t.intro}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form action={saveAction} className="grid gap-4">
           <div className="grid gap-2">
-            <Label htmlFor="providerType">Provider</Label>
+            <Label htmlFor="providerType">{t.provider}</Label>
             <select
               id="providerType"
               name="providerType"
@@ -89,14 +90,12 @@ export function LlmSettingsCard({ settings }: Props) {
               className="border-input bg-background flex h-9 w-full rounded-md border px-3 py-1 text-caption"
             >
               <option value="anthropic">Anthropic (Claude)</option>
-              <option value="openai_compatible">
-                OpenAI-compatible (Ollama, etc)
-              </option>
+              <option value="openai_compatible">{t.openAiOption}</option>
             </select>
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="modelQuick">Quick model (fast answers)</Label>
+            <Label htmlFor="modelQuick">{t.quickModel}</Label>
             <Input
               id="modelQuick"
               name="modelQuick"
@@ -112,7 +111,7 @@ export function LlmSettingsCard({ settings }: Props) {
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="modelDeep">Deep model (hard questions)</Label>
+            <Label htmlFor="modelDeep">{t.deepModel}</Label>
             <Input
               id="modelDeep"
               name="modelDeep"
@@ -128,15 +127,15 @@ export function LlmSettingsCard({ settings }: Props) {
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="defaultMode">Default thinking mode</Label>
+            <Label htmlFor="defaultMode">{t.defaultMode}</Label>
             <select
               id="defaultMode"
               name="defaultMode"
               defaultValue={settings?.defaultMode ?? "deep"}
               className="border-input bg-background flex h-9 w-full rounded-md border px-3 py-1 text-caption"
             >
-              <option value="deep">Deep</option>
-              <option value="quick">Quick</option>
+              <option value="deep">{t.deep}</option>
+              <option value="quick">{t.quick}</option>
             </select>
           </div>
 
@@ -159,10 +158,10 @@ export function LlmSettingsCard({ settings }: Props) {
            */}
           <div className="grid gap-2">
             <Label htmlFor="llm-api-key">
-              API Key{" "}
+              {t.apiKey}{" "}
               {providerType === "openai_compatible" && (
                 <span className="text-muted-foreground text-label">
-                  (optional for Ollama)
+                  {t.optionalForOllama}
                 </span>
               )}
             </Label>
@@ -170,9 +169,7 @@ export function LlmSettingsCard({ settings }: Props) {
               id="llm-api-key"
               name="apiKey"
               type="password"
-              placeholder={
-                settings?.hasKey ? "••••••• (unchanged if blank)" : "sk-ant-…"
-              }
+              placeholder={settings?.hasKey ? t.unchanged : "sk-ant-…"}
               autoComplete="off"
               required={providerType === "anthropic" && !settings?.hasKey}
             />
@@ -180,7 +177,7 @@ export function LlmSettingsCard({ settings }: Props) {
 
           {providerType === "openai_compatible" && (
             <div className="grid gap-2">
-              <Label htmlFor="baseUrl">Base URL</Label>
+              <Label htmlFor="baseUrl">{t.baseUrl}</Label>
               <Input
                 id="baseUrl"
                 name="baseUrl"
@@ -192,7 +189,7 @@ export function LlmSettingsCard({ settings }: Props) {
           )}
 
           <Button type="submit" disabled={saving}>
-            {saving ? "Saving…" : "Save settings"}
+            {saving ? t.saving : t.save}
           </Button>
         </form>
       </CardContent>
@@ -214,7 +211,7 @@ export function LlmSettingsCard({ settings }: Props) {
               disabled={deleting}
               className="text-destructive"
             >
-              {deleting ? "Removing…" : "Remove AI settings"}
+              {deleting ? t.removing : t.remove}
             </Button>
           )}
         </CardFooter>
