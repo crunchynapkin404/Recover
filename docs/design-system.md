@@ -214,14 +214,21 @@ error.
   one did; the bottom tab bar at 360pt is the tightest place.
 - **What is not in the dictionaries:** text the coach writes, and names that
   come from data (a workout's name, a race).
-- **The athlete's choice** is the `recover_locale` cookie, set from Settings →
-  App → Language. Without it the app is English.
-- **Translated so far:** navigation, Today, Train (header, tabs,
-  History, Fitness, the week screen and its sheets) and Body, Coach, Settings, the activity, import and sign-in pages, and the morning
-  check-in. Stored values (mood, behaviour tags, day flags) keep their
-  English text in the database; `log.tags`, `log.moods` and `log.dayFlags`
-  map them for display. Other screens stay English until
-  their own change; the Language card says so.
+- **Which language a request gets.** The athlete's choice is the
+  `recover_locale` cookie, set from Settings → App → Language, and it always
+  wins. Without it, `getLocale()` follows the browser's `Accept-Language`
+  (`localeFromAcceptLanguage` in `src/lib/i18n/locale.ts`): the first
+  supported language by q-value, English when none is named. The capture
+  scripts and the server-component tests run in English.
+- **What is translated:** every athlete-facing screen. Stored values (mood,
+  behaviour tags, day flags, sport names, debrief feel) keep their English
+  text in the database; `log.tags`, `log.moods`, `log.dayFlags`,
+  `activity.sports` and `activity.debrief.feels` map them for display, and an
+  unknown value shows as stored.
+- **Still English:** the admin screens, and text written by the engine, the
+  coach or a server action (reasons, verdicts, "Needs …" sentences, save
+  results). Those need codes instead of stored sentences and are a change of
+  their own.
 
 ## The guards, and what each is for
 

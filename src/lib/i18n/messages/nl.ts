@@ -40,7 +40,7 @@ export const nl: Messages = {
   language: {
     title: "Taal",
     description:
-      "De taal van de app en van datums en getallen. De vertaling is nog bezig: schermen die nog niet klaar zijn blijven Engels.",
+      "De taal van de app en van datums en getallen. Zolang je niets kiest, volgt Recover de taal van je browser. Tekst die de planner en de coach schrijven is nog Engels.",
     choose: "Taal van de app",
     en: "English",
     nl: "Nederlands",
