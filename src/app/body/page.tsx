@@ -1,3 +1,5 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import { formatDate } from "@/lib/i18n/datetime";
 import { getLocale } from "@/lib/i18n/server";
 import Link from "next/link";
 import { and, desc, eq, gte, sql } from "drizzle-orm";
@@ -139,6 +141,8 @@ export default async function BodyPage({
   searchParams: Promise<{ tab?: string; range?: string; night?: string }>;
 }) {
   const user = await requireUser();
+  const locale = await getLocale();
+  const m = messagesFor(locale).body;
   const sp = await searchParams;
   const tab: BodyTab = BODY_TABS.find((t) => t === sp.tab) ?? "trends";
   // After the tab resolves — see the same note in train/page.tsx. Body's four
@@ -159,11 +163,11 @@ export default async function BodyPage({
     <AppShell user={shellUser(user)}>
       <header className="mb-5 pt-8">
         <div className="mb-4 flex items-start justify-between gap-3">
-          <h1 className="text-title font-bold tracking-[-0.03em]">Body</h1>
+          <h1 className="text-title font-bold tracking-[-0.03em]">{m.title}</h1>
           <div className="flex shrink-0 items-center gap-2">
             {milestones.currentStreak > 0 && (
               <span className="rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-label font-bold text-chart-2">
-                Streak {milestones.currentStreak}d ✓
+                {m.streak(milestones.currentStreak)}
               </span>
             )}
             {/* The one link out of Body, and it goes to the numbers BEHIND
@@ -178,11 +182,11 @@ export default async function BodyPage({
               className="flex items-center gap-1.5 rounded-full border border-hairline px-3 py-1 text-label font-bold text-ink-muted transition-colors hover:text-ink-primary"
             >
               <Gauge aria-hidden className="size-3.5" />
-              Baselines
+              {m.baselines}
             </Link>
           </div>
         </div>
-        <BodyTabs active={tab} href={href} />
+        <BodyTabs locale={locale} active={tab} href={href} />
       </header>
 
       {tab === "trends" ? (
@@ -209,6 +213,8 @@ async function TrendsTab({
   range: number;
   href: (over: { tab?: BodyTab; range?: number }) => string;
 }) {
+  const locale = await getLocale();
+  const m = messagesFor(locale).body;
   // A first-run athlete has never synced or logged anything, in any range —
   // today's rendering said so four times over: once per HRV/RHR/Weight card
   // ("Not enough readings in this range yet.") plus a page-level echo
@@ -282,21 +288,24 @@ async function TrendsTab({
       <RangeTabs active={range} ranges={RANGES} href={href} />
 
       <BaselineTrendCard
-        title="HRV"
+        locale={locale}
+        title={m.trends.hrv}
         values={fillDailyGaps(wellness, range, (w) => w.hrvMs)}
         band={hrvBand}
         tone="recovery"
         unit="ms"
       />
       <BaselineTrendCard
-        title="Resting HR"
+        locale={locale}
+        title={m.trends.restingHr}
         values={fillDailyGaps(wellness, range, (w) => w.restingHr)}
         band={rhrBand}
         tone="cardiac"
         unit="bpm"
       />
       <BaselineTrendCard
-        title="Weight"
+        locale={locale}
+        title={m.trends.weight}
         values={fillDailyGaps(wellness, range, (w) => w.weightKg)}
         band={ownBaselineBand(wellness, (w) => w.weightKg)}
         tone="body"
@@ -305,7 +314,8 @@ async function TrendsTab({
       />
       {inRange.some((w) => w.vo2max != null) && (
         <BaselineTrendCard
-          title="VO2max"
+          locale={locale}
+          title={m.trends.vo2max}
           values={fillDailyGaps(wellness, range, (w) => w.vo2max)}
           band={ownBaselineBand(wellness, (w) => w.vo2max)}
           tone="output"
@@ -315,7 +325,8 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.bloodOxygenPct != null) && (
         <BaselineTrendCard
-          title="Blood oxygen"
+          locale={locale}
+          title={m.trends.bloodOxygen}
           values={fillDailyGaps(wellness, range, (w) => w.bloodOxygenPct)}
           band={ownBaselineBand(wellness, (w) => w.bloodOxygenPct)}
           tone="cardiac"
@@ -324,7 +335,8 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.wristTempC != null) && (
         <BaselineTrendCard
-          title="Wrist temperature"
+          locale={locale}
+          title={m.trends.wristTemp}
           values={fillDailyGaps(wellness, range, (w) => w.wristTempC)}
           band={ownBaselineBand(wellness, (w) => w.wristTempC)}
           tone="body"
@@ -334,7 +346,8 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.bmi != null) && (
         <BaselineTrendCard
-          title="BMI"
+          locale={locale}
+          title={m.trends.bmi}
           values={fillDailyGaps(wellness, range, (w) => w.bmi)}
           band={ownBaselineBand(wellness, (w) => w.bmi)}
           tone="body"
@@ -344,7 +357,8 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.leanMassKg != null) && (
         <BaselineTrendCard
-          title="Lean body mass"
+          locale={locale}
+          title={m.trends.leanMass}
           values={fillDailyGaps(wellness, range, (w) => w.leanMassKg)}
           band={ownBaselineBand(wellness, (w) => w.leanMassKg)}
           tone="body"
@@ -354,7 +368,8 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.waistCm != null) && (
         <BaselineTrendCard
-          title="Waist circumference"
+          locale={locale}
+          title={m.trends.waist}
           values={fillDailyGaps(wellness, range, (w) => w.waistCm)}
           band={ownBaselineBand(wellness, (w) => w.waistCm)}
           tone="body"
@@ -364,7 +379,8 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.respiratoryRate != null) && (
         <BaselineTrendCard
-          title="Respiratory rate"
+          locale={locale}
+          title={m.trends.respiratoryRate}
           values={fillDailyGaps(wellness, range, (w) => w.respiratoryRate)}
           band={ownBaselineBand(wellness, (w) => w.respiratoryRate)}
           tone="cardiac"
@@ -374,7 +390,8 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.sleepingHr != null) && (
         <BaselineTrendCard
-          title="Sleeping HR"
+          locale={locale}
+          title={m.trends.sleepingHr}
           values={fillDailyGaps(wellness, range, (w) => w.sleepingHr)}
           band={ownBaselineBand(wellness, (w) => w.sleepingHr)}
           tone="cardiac"
@@ -383,7 +400,8 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.hrvSdnnMs != null) && (
         <BaselineTrendCard
-          title="HRV (SDNN)"
+          locale={locale}
+          title={m.trends.hrvSdnn}
           values={fillDailyGaps(wellness, range, (w) => w.hrvSdnnMs)}
           band={ownBaselineBand(wellness, (w) => w.hrvSdnnMs)}
           tone="recovery"
@@ -394,7 +412,8 @@ async function TrendsTab({
           EventReadiness for a race's demand, a different concept. */}
       {inRange.some((w) => w.readiness != null) && (
         <BaselineTrendCard
-          title="Readiness score"
+          locale={locale}
+          title={m.trends.readiness}
           values={fillDailyGaps(wellness, range, (w) => w.readiness)}
           band={ownBaselineBand(wellness, (w) => w.readiness)}
           tone="recovery"
@@ -403,7 +422,8 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.steps != null) && (
         <BaselineTrendCard
-          title="Steps"
+          locale={locale}
+          title={m.trends.steps}
           values={fillDailyGaps(wellness, range, (w) => w.steps)}
           band={ownBaselineBand(wellness, (w) => w.steps)}
           tone="output"
@@ -412,7 +432,8 @@ async function TrendsTab({
       )}
       {inRange.some((w) => w.hydrationL != null) && (
         <BaselineTrendCard
-          title="Hydration"
+          locale={locale}
+          title={m.trends.hydration}
           values={fillDailyGaps(wellness, range, (w) => w.hydrationL)}
           band={ownBaselineBand(wellness, (w) => w.hydrationL)}
           tone="body"
@@ -422,10 +443,7 @@ async function TrendsTab({
       )}
 
       {inRange.length === 0 && (
-        <EmptyState
-          icon={HeartPulse}
-          message="No wellness readings in this range yet."
-        />
+        <EmptyState icon={HeartPulse} message={m.noReadings} />
       )}
     </div>
   );
@@ -443,6 +461,7 @@ async function SleepTab({
   href: (over: { tab?: BodyTab; range?: number; night?: string }) => string;
 }) {
   const locale = await getLocale();
+  const m = messagesFor(locale).body;
   const wellness = await db.query.wellnessDaily.findMany({
     where: and(
       eq(schema.wellnessDaily.userId, userId),
@@ -588,6 +607,7 @@ async function SleepTab({
       />
 
       <SleepNightCard
+        locale={locale}
         totalSecs={shownNight?.sleepSecs ?? null}
         stages={
           stages
@@ -601,7 +621,11 @@ async function SleepTab({
         }
         bedWindow={bedWindow}
         heading={
-          isLatest ? "Last night" : (shownNight?.date ?? "No sleep recorded")
+          isLatest
+            ? m.lastNight
+            : shownNight
+              ? formatDate(shownNight.date, locale)
+              : m.noSleepRecorded
         }
         prevHref={
           index > 0 ? href({ night: recent[index - 1].date }) : undefined
@@ -625,7 +649,7 @@ async function SleepTab({
               night selected above, so they live outside that card. */}
           {consistency != null && (
             <span className="text-label text-ink-muted">
-              Consistency{" "}
+              {m.consistency}{" "}
               <strong className="font-bold text-ink-secondary">
                 {Math.round(consistency.score)}
               </strong>
@@ -633,18 +657,19 @@ async function SleepTab({
           )}
           {chrono && (
             <span className="text-label text-ink-muted">
-              Chronotype{" "}
+              {m.chronotype}{" "}
               <strong className="font-bold text-ink-secondary">
-                midpoint {chrono.midpointHhMm}
+                {m.midpoint(chrono.midpointHhMm)}
               </strong>
             </span>
           )}
-          <span className="text-label text-ink-muted">last 30 nights</span>
+          <span className="text-label text-ink-muted">{m.last30Nights}</span>
         </div>
       )}
 
       <BaselineTrendCard
-        title="Sleep duration"
+        locale={locale}
+        title={m.trends.sleepDuration}
         values={fillDailyGaps(wellness, 90, (w) =>
           w.sleepSecs != null ? w.sleepSecs / 3600 : null
         )}
@@ -658,7 +683,8 @@ async function SleepTab({
 
       {wellness.some((w) => w.sleepScore != null) && (
         <BaselineTrendCard
-          title="Sleep score"
+          locale={locale}
+          title={m.trends.sleepScore}
           values={fillDailyGaps(wellness, 90, (w) => w.sleepScore)}
           band={ownBaselineBand(wellness, (w) => w.sleepScore)}
           tone="recovery"
@@ -674,7 +700,7 @@ async function SleepTab({
       />
 
       {wellness.every((w) => w.sleepSecs == null) && (
-        <EmptyState icon={Moon} message="No sleep data recorded yet." />
+        <EmptyState icon={Moon} message={m.noSleepData} />
       )}
     </div>
   );
@@ -689,6 +715,7 @@ async function JournalTab({
   userId: string;
   milestones: Awaited<ReturnType<typeof getMilestones>>;
 }) {
+  const locale = await getLocale();
   const latest = await db.query.wellnessDaily.findFirst({
     where: eq(schema.wellnessDaily.userId, userId),
     orderBy: desc(schema.wellnessDaily.date),
@@ -743,7 +770,7 @@ async function JournalTab({
 
   return (
     <div className="pb-10">
-      <CorrelationRows insights={insights} />
+      <CorrelationRows locale={locale} insights={insights} />
 
       {/* The check-in itself becomes bottom-sheet 1h in step 6. Until then
           it lives here, so the athlete can still log a day. */}
@@ -763,7 +790,7 @@ async function JournalTab({
         {/* The page header's chip already carries the streak (v0.102 task 6
             removed the journal form's own duplicate) — this card shows the
             rest of the milestones only. */}
-        <MilestonesCard {...milestones} hideStreak />
+        <MilestonesCard locale={locale} {...milestones} hideStreak />
       </div>
     </div>
   );
@@ -840,8 +867,8 @@ async function LabsTab({ userId }: { userId: string }) {
         biomarkerCount={latest.length}
         lastDraw={biomarkerRows[0]?.measuredAt ?? null}
       />
-      <BloodPressureCard trend={trend} />
-      <BiomarkerList rows={latest} />
+      <BloodPressureCard locale={locale} trend={trend} />
+      <BiomarkerList locale={locale} rows={latest} />
       {/* Entry, not reading — folded, and last. */}
       <HealthUpload />
       <HealthManualEntry birthYear={prefs?.birthYear ?? null} />
