@@ -1,0 +1,1 @@
+ALTER TABLE "llm_settings" ADD COLUMN "ui_locale" text;

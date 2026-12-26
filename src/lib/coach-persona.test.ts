@@ -99,6 +99,17 @@ describe("coach language setting", () => {
     );
   });
 
+  it("in a conversation on auto, mirrors the athlete and falls back on the interface language", () => {
+    const prompt = buildSystemPrompt({ ...base, language: "nl", mirror: true });
+    expect(prompt).toContain(
+      "You MUST reply in the SAME language the athlete writes in"
+    );
+    expect(prompt).toContain(
+      "reply in Dutch, the language they use the app in"
+    );
+    expect(prompt).not.toContain("regardless of what language");
+  });
+
   it("pins the reply language when a specific language is set", () => {
     const prompt = buildSystemPrompt({ ...base, language: "nl" });
     expect(prompt).toContain("You MUST reply in Dutch");

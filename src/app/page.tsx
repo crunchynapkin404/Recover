@@ -1,3 +1,4 @@
+import { rememberLocale } from "@/lib/i18n/remember";
 import { reasonText } from "@/lib/i18n/reasons";
 import { messagesFor, type Messages } from "@/lib/i18n/messages";
 import { formatWeekday, formatWeekdayDay } from "@/lib/i18n/datetime";
@@ -101,6 +102,9 @@ export default async function DashboardPage({
   const locale = await getLocale();
   const m = messagesFor(locale).today;
   const user = await requireUser();
+  // The coach writes the morning brief with no request to read a language
+  // from; Today is the page every athlete opens, so the copy is kept here.
+  await rememberLocale(user.id, locale);
   await recordSurfaceView(user.id, "today");
   // Sheet state lives in the URL so the morning and post-ride pushes can
   // deep-link straight into an open sheet, and Back closes it.

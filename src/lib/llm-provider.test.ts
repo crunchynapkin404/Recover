@@ -61,6 +61,7 @@ const baseSlots = {
   defaultMode: "deep" as const,
   coachPersonality: "encouraging" as const,
   coachLanguage: "auto",
+  uiLocale: null,
 };
 
 describe("resolveProvider", () => {
@@ -122,6 +123,42 @@ describe("resolveProvider", () => {
 
     const result = await resolveProvider("user_123");
     expect(result!.language).toBe("nl");
+    expect(result!.mirror).toBe(false);
+  });
+
+  it("on auto, writes in the interface language the athlete last used", async () => {
+    vi.mocked(db.query.llmSettings.findFirst).mockResolvedValue({
+      id: "s5",
+      userId: "user_123",
+      providerType: "anthropic",
+      model: "claude-sonnet-4-20250514",
+      encryptedApiKey: "enc_key_abc",
+      baseUrl: null,
+      updatedAt: new Date(),
+      ...baseSlots,
+      uiLocale: "nl",
+    });
+
+    const result = await resolveProvider("user_123");
+    expect(result!.language).toBe("nl");
+    expect(result!.mirror).toBe(true);
+  });
+
+  it("on auto with no interface language seen yet, stays auto", async () => {
+    vi.mocked(db.query.llmSettings.findFirst).mockResolvedValue({
+      id: "s6",
+      userId: "user_123",
+      providerType: "anthropic",
+      model: "claude-sonnet-4-20250514",
+      encryptedApiKey: "enc_key_abc",
+      baseUrl: null,
+      updatedAt: new Date(),
+      ...baseSlots,
+    });
+
+    const result = await resolveProvider("user_123");
+    expect(result!.language).toBe("auto");
+    expect(result!.mirror).toBe(true);
   });
 
   it("returns null for anthropic without key", async () => {
