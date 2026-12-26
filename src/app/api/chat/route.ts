@@ -12,6 +12,7 @@ import { fetchAthleteContext } from "@/lib/coach-context";
 import { memoryPromptBlock } from "@/lib/coach-memory";
 import { parseChatRequest } from "@/lib/chat-request";
 import { checkRateLimit } from "@/lib/mcp/rate-limit";
+import { getUserTimezone, todayYmd } from "@/lib/timezone";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -102,7 +103,9 @@ export async function POST(req: Request) {
   ]);
   const basePrompt = buildSystemPrompt({
     userName: session.user.name,
-    todayDate: new Date().toISOString().slice(0, 10),
+    // The athlete's calendar day, not the UTC one: between local midnight and
+    // the UTC offset the coach was told it was still yesterday.
+    todayDate: todayYmd(await getUserTimezone(userId)),
     personality: resolved.personality,
     language: resolved.language,
     memoryBlock,

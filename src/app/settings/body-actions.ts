@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { db, schema } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { computeDailyMetrics } from "@/lib/metrics";
+import { daysAgoYmd, getUserTimezone } from "@/lib/timezone";
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const MIN_NEED_SECS = 4 * 3600;
@@ -153,9 +154,10 @@ export async function setBodyPrefs(input: {
     (before?.maxHr ?? null) !== input.maxHr ||
     (before?.ftpWatts ?? null) !== input.ftpWatts
   ) {
-    const since = new Date();
-    since.setDate(since.getDate() - RECOMPUTE_WINDOW_DAYS);
-    await computeDailyMetrics(user.id, since.toISOString().slice(0, 10));
+    await computeDailyMetrics(
+      user.id,
+      daysAgoYmd(RECOMPUTE_WINDOW_DAYS, await getUserTimezone(user.id))
+    );
   }
 
   revalidatePath("/settings");

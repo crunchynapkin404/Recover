@@ -10,17 +10,14 @@ import * as schema from "@/lib/db/schema";
 import { calibrationProgress } from "@/lib/calibration";
 import { unavailableMessage } from "@/components/ui/unavailable";
 import { logger } from "@/lib/logger";
-
-function daysAgo(n: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return d.toISOString().slice(0, 10);
-}
+import { daysAgoYmd, getUserTimezone } from "@/lib/timezone";
 
 export async function fetchAthleteContext(
   userId: string,
   db: Database
 ): Promise<string> {
+  const tz = await getUserTimezone(userId);
+  const daysAgo = (n: number) => daysAgoYmd(n, tz);
   const [metrics, wellness7, activities] = await Promise.all([
     db.query.dailyMetrics.findMany({
       where: and(

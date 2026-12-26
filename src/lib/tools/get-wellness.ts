@@ -2,6 +2,7 @@ import { z } from "zod";
 import { and, eq, gte, desc } from "drizzle-orm";
 import * as schema from "@/lib/db/schema";
 import type { ToolDefinition, ToolContext } from "./registry";
+import { daysAgoYmd, getUserTimezone } from "@/lib/timezone";
 
 const parameters = z.object({
   days: z
@@ -14,9 +15,7 @@ const parameters = z.object({
 });
 
 async function execute(args: z.infer<typeof parameters>, ctx: ToolContext) {
-  const since = new Date();
-  since.setDate(since.getDate() - args.days);
-  const sinceStr = since.toISOString().slice(0, 10);
+  const sinceStr = daysAgoYmd(args.days, await getUserTimezone(ctx.userId));
 
   const rows = await ctx.db.query.wellnessDaily.findMany({
     where: and(

@@ -4,16 +4,13 @@ import * as schema from "@/lib/db/schema";
 import { bioAgeFrom } from "@/lib/biological-age";
 import { bpTrend } from "@/lib/blood-pressure";
 import type { ToolDefinition, ToolContext } from "./registry";
+import { daysAgoYmd, getUserTimezone } from "@/lib/timezone";
 
 const parameters = z.object({});
 
-function daysAgo(n: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return d.toISOString().slice(0, 10);
-}
-
 async function execute(_args: z.infer<typeof parameters>, ctx: ToolContext) {
+  const tz = await getUserTimezone(ctx.userId);
+  const since = daysAgoYmd(90, tz);
   const [rows, wellness, prefs] = await Promise.all([
     ctx.db.query.biomarkers.findMany({
       where: eq(schema.biomarkers.userId, ctx.userId),
@@ -22,7 +19,7 @@ async function execute(_args: z.infer<typeof parameters>, ctx: ToolContext) {
     ctx.db.query.wellnessDaily.findMany({
       where: and(
         eq(schema.wellnessDaily.userId, ctx.userId),
-        gte(schema.wellnessDaily.date, daysAgo(90))
+        gte(schema.wellnessDaily.date, since)
       ),
       orderBy: schema.wellnessDaily.date,
     }),
@@ -69,7 +66,7 @@ async function execute(_args: z.infer<typeof parameters>, ctx: ToolContext) {
     }))
   );
 
-  const bioAge = bioAgeFrom(wellness, prefs ?? null, daysAgo(0));
+  const bioAge = bioAgeFrom(wellness, prefs ?? null, daysAgoYmd(0, tz));
 
   return {
     biomarkers,

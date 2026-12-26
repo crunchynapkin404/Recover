@@ -2,13 +2,16 @@ import { z } from "zod";
 import { and, eq, gte } from "drizzle-orm";
 import * as schema from "@/lib/db/schema";
 import type { ToolDefinition, ToolContext } from "./registry";
+import { daysAgoYmd, getUserTimezone } from "@/lib/timezone";
 
 const parameters = z.object({});
 
 async function execute(_args: z.infer<typeof parameters>, ctx: ToolContext) {
+  // 6 weeks for a meaningful fitness summary. `since` bounds activities by
+  // instant; `sinceStr` bounds the day-keyed tables by the athlete's calendar.
   const since = new Date();
-  since.setDate(since.getDate() - 42); // 6 weeks for meaningful fitness summary
-  const sinceStr = since.toISOString().slice(0, 10);
+  since.setDate(since.getDate() - 42);
+  const sinceStr = daysAgoYmd(42, await getUserTimezone(ctx.userId));
 
   // dailyMetrics is the resolved ctl/atl/tsb (provider value, or the native
   // engine's honest computation when there's no intervals.icu sync) — the

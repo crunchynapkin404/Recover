@@ -1,0 +1,70 @@
+# Timezones
+
+**Recover has one timezone today: the server's.** The container's `TZ` (set in
+`docker-compose.yml`) is the athlete's wall clock. That is correct for one
+athlete, or for several in the same zone, and wrong for anyone else.
+
+This page says what is in place, what is not, and the order in which a
+per-user timezone can be introduced without showing an athlete two different
+"todays".
+
+## What is in place
+
+`src/lib/timezone.ts` is the one place that decides which calendar day an
+instant falls on. Every function there takes the zone as an argument; none
+reads the process's zone implicitly.
+
+| Function                    | Answers                                        |
+| --------------------------- | ---------------------------------------------- |
+| `getUserTimezone(userId)`   | The IANA zone for this athlete. The server's.  |
+| `todayYmd(zone, now?)`      | Today as `YYYY-MM-DD` in that zone.            |
+| `daysAgoYmd(n, zone, now?)` | The day `n` days before that.                  |
+| `ymdInZone(instant, zone)`  | The day an instant falls on in that zone.      |
+| `shiftYmd(ymd, days)`       | Calendar arithmetic on a day string. No clock. |
+
+`getUserTimezone` is the seam. It is async and keyed by user so that callers
+do not change when it starts reading a stored preference.
+
+Callers so far: the coach's system prompt and athlete snapshot, the MCP tools
+that compute "today" or a look-back window, and the load recompute after a
+threshold change. Those were the places using the **UTC** date
+(`toISOString().slice(0, 10)`), which is yesterday between local midnight and
+the UTC offset.
+
+## What is not
+
+The engine still reads the server's local clock directly — `getDay()`,
+`getHours()`, `setDate()` on a `new Date()` — in roughly eighty files: week
+boundaries, the scheduler's 05:00 and 09:00 slots, the Today state, sleep
+times, the weekly review window. Those agree with `timezone.ts` only because
+both resolve to the server's zone.
+
+**Do not add a per-user timezone setting until they go through this module.**
+A stored zone that only some code honours is worse than none: the dashboard
+would roll over at one midnight and the plan at another.
+
+Three `daysAgo` helpers in `src/app/page.tsx`, `src/app/body/page.tsx` and
+`src/app/train/page.tsx` still format with UTC. They bound a query's
+look-back window, so the effect is one day more or less history for two
+hours a night; they were left alone to avoid colliding with the page
+reordering in progress, and should move to `daysAgoYmd`.
+
+## The order
+
+1. **Pure functions first.** Most engine functions already take `now: Date`.
+   Give them the zone as well and replace local getters with helpers from
+   `timezone.ts` (weekday, hour and minute in a zone belong there too). Each
+   is a mechanical change with existing tests; run the clock sweep
+   (`CLOCK_SHIFT_DAYS`, see `CONTRIBUTING.md`) and, additionally, the suite
+   under a `TZ` far from UTC.
+2. **The scheduler.** Its slots are per-process hours. Per-user slots mean
+   asking "is it past 05:00 for this athlete" per job rather than once per
+   tick.
+3. **Storage.** A nullable `timezone` column on `users` — additive, so an
+   image rollback stays safe — read by `getUserTimezone`, falling back to the
+   server's zone.
+4. **The setting.** Only now a field in Settings, defaulting to the browser's
+   zone at sign-up.
+
+Display is separate from all of this: formatting a stored instant for a
+reader is the display layer's job and may use the reader's zone at any time.
