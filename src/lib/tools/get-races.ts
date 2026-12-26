@@ -5,6 +5,7 @@ import type { Projected } from "@/lib/db/projected";
 import { listRaces, stagesByRaceIds } from "@/lib/race/service";
 import type { RaceStageDetail } from "@/lib/race/service";
 import { assembleVolumeInputs } from "@/lib/week-plan/volume-inputs";
+import { getUserTimezone, todayYmd } from "@/lib/timezone";
 import {
   DEMAND_UNAVAILABLE_COPY,
   type DemandConfidence,
@@ -55,13 +56,11 @@ type ProjectedRace = Projected<typeof schema.races, WithheldRaceColumn> & {
   demandNote: string | null;
 };
 
-function daysFromToday(ymd: string): number {
-  const now = new Date();
-  const today = new Date(
-    `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}T00:00:00`
-  );
+/** Whole calendar days from `today` to `ymd`; both are day strings. */
+function daysBetween(today: string, ymd: string): number {
   return Math.round(
-    (new Date(ymd + "T00:00:00").getTime() - today.getTime()) / 86_400_000
+    (Date.parse(`${ymd}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) /
+      86_400_000
   );
 }
 
@@ -70,6 +69,7 @@ async function execute(args: z.infer<typeof parameters>, ctx: ToolContext) {
   const stages = await stagesByRaceIds(races.map((r) => r.id));
   const volume = await assembleVolumeInputs(ctx.userId, new Date());
   const targetId = volume.targetRace?.id ?? null;
+  const today = todayYmd(await getUserTimezone(ctx.userId));
   return {
     races: races.map((r): ProjectedRace => ({
       id: r.id,
@@ -86,7 +86,7 @@ async function execute(args: z.infer<typeof parameters>, ctx: ToolContext) {
       demandHoursOverride: r.demandHoursOverride,
       expectedFinishHours: r.expectedFinishHours,
       resultActivityId: r.resultActivityId,
-      daysToRace: daysFromToday(r.date),
+      daysToRace: daysBetween(today, r.date),
       stages: stages.get(r.id) ?? [],
       demandConfidence:
         r.id === targetId && volume.demand?.available

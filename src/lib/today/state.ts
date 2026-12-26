@@ -1,3 +1,5 @@
+import { hourInZone } from "@/lib/timezone";
+
 /**
  * Which moment Today leads with (v0.99 slice 1).
  *
@@ -19,8 +21,10 @@ export const EVENING_HOUR = 18;
 export const POST_SESSION_WINDOW_MS = 4 * 60 * 60 * 1000;
 
 export interface TodayStateInput {
-  /** Now, in the athlete's local timezone (the container's TZ). */
+  /** Now. */
   now: Date;
+  /** The athlete's zone; decides which hour `now` reads on their clock. */
+  timeZone: string;
   /**
    * When the most recent session ENDED, or null when none is recent. End,
    * not start: a three-hour ride starting at 15:00 has only just finished
@@ -34,13 +38,14 @@ export interface TodayStateInput {
 
 export function resolveTodayState({
   now,
+  timeZone,
   lastSessionEndedAt,
   hasDayLog,
 }: TodayStateInput): TodayState {
   // Both halves are load-bearing. The hour alone would make post-session
   // unreachable for anyone who trains after work; the log alone says
   // nothing about where in the day the athlete is.
-  if (now.getHours() >= EVENING_HOUR && hasDayLog) return "evening";
+  if (hourInZone(now, timeZone) >= EVENING_HOUR && hasDayLog) return "evening";
 
   if (lastSessionEndedAt != null) {
     const elapsed = now.getTime() - lastSessionEndedAt.getTime();

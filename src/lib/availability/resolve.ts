@@ -2,11 +2,12 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { resolveDay } from "./resolve-day";
+import { weekdayOfYmd } from "@/lib/timezone";
 import type { AvailabilityBlock } from "./types";
 
 /** Monday = 0, matching availability_defaults.weekday. */
 function weekdayOf(ymd: string): number {
-  return (new Date(ymd + "T00:00:00").getDay() + 6) % 7;
+  return (weekdayOfYmd(ymd) + 6) % 7;
 }
 
 /**
