@@ -9,6 +9,8 @@ import { SecurityEvents } from "@/components/admin/security-events";
 import { SyncJobsPanel } from "@/components/admin/sync-jobs-panel";
 import { SurfaceViewsCard } from "@/components/admin/surface-views-card";
 
+export const metadata = { title: "Admin" };
+
 export default async function AdminPage() {
   const user = await requireUser();
   if (user.role !== "owner") redirect("/");

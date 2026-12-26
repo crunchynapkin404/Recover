@@ -478,6 +478,7 @@ export function ChatInterface({
           scrollable-region-focusable) — its children are message text, not
           controls, so nothing inside it is focusable on its own. */}
       <main
+        id="main-content"
         ref={scrollRef}
         tabIndex={0}
         className="hide-scrollbar flex-1 overflow-y-auto"

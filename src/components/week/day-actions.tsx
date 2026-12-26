@@ -249,7 +249,7 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
             type="button"
             disabled={pending || (needsTarget && target === "")}
             onClick={runPreview}
-            className="rounded-full border px-3 py-1 text-label font-bold disabled:opacity-40"
+            className="tap-target rounded-full border px-3 py-1 text-label font-bold disabled:opacity-40"
             // color was the literal #a78bfa, which IS dark's --coach-ink — the
             // token hardcoded. Referencing it instead leaves dark unmoved and
             // fixes light, where the literal measured 2.52:1 on --surface-base.
@@ -275,7 +275,7 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
                 if (!r.ok) setError(friendlyPlanError(r.error));
               })
             }
-            className="rounded-full border border-hairline px-3 py-1 text-label font-bold text-ink-secondary disabled:opacity-40"
+            className="tap-target rounded-full border border-hairline px-3 py-1 text-label font-bold text-ink-secondary disabled:opacity-40"
           >
             No time today
           </button>

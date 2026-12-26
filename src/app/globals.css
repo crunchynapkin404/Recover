@@ -432,6 +432,15 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Keyboard focus, stated once. The rule above sets an outline COLOUR only,
+     so every control fell back to the browser's own 1px `auto` ring — thin,
+     and half the accent's alpha. A call site's own focus styling
+     (`focus:outline-none` plus a border or ring) still wins: utilities sit in
+     a later layer than base. */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
   body {
     @apply bg-background text-foreground;
     /* On the scale as of Phase 6.4 slice 4. This sat at the pre-redesign
@@ -924,5 +933,23 @@
 @media (display-mode: standalone) {
   body {
     overscroll-behavior-y: contain;
+  }
+}
+
+/* A 44px hit area without a 44px box. Most of the app's chips, tabs and icon
+   buttons are 26-34px tall by design; growing them would reflow every row
+   they sit in. The pseudo-element extends what a finger can land on to at
+   least 44x44, centred on the control, and paints nothing. Not for <select>
+   (no pseudo-elements) or for a control that is already positioned. */
+@utility tap-target {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
   }
 }

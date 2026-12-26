@@ -112,6 +112,18 @@ export function PinnedAction(props: PinnedActionProps) {
       data-pinned-action
       className={`sticky ${offset} z-30 bg-surface-base/95 pb-1 pt-3 backdrop-blur`}
     >
+      {/* The page variant floats 24px above BottomNav's top edge, and page
+          content showed through that slit: a strip of half-covered text
+          between the button and the nav. This fills it with the band's own
+          ground, so the two read as one docked bar. Phone only — at lg there
+          is no nav and the band sits near the viewport's edge. */}
+      {variant === "page" && (
+        <span
+          aria-hidden
+          data-pinned-skirt
+          className="pointer-events-none absolute inset-x-0 top-full h-6 bg-surface-base/95 backdrop-blur lg:hidden"
+        />
+      )}
       {props.href !== undefined ? (
         <Link
           href={props.href}

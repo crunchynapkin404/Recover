@@ -130,6 +130,8 @@ function ownBaselineBand<
   return baselineBandFromSeries(history.slice(0, -1));
 }
 
+export const metadata = { title: "Body" };
+
 export default async function BodyPage({
   searchParams,
 }: {

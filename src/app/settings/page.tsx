@@ -57,6 +57,8 @@ const dataButtonClass =
   "rounded-full border border-hairline bg-surface-overlay px-4 py-2 text-label font-bold uppercase tracking-wider text-ink-secondary transition-colors hover:bg-surface-selected";
 const dataDetailClass = "text-label font-bold uppercase text-ink-muted";
 
+export const metadata = { title: "Settings" };
+
 export default async function SettingsPage({
   searchParams,
 }: {
