@@ -1,3 +1,5 @@
+import { minuteOfDayInZone } from "@/lib/timezone";
+
 /**
  * Sleep debt — cumulative deficit against the athlete's own target.
  *
@@ -159,14 +161,15 @@ export function sleepDebtFrom(
     bedStart: Date | null;
   }>,
   prefs: { sleepNeedSecs: number | null; wakeTime: string | null } | null,
-  today: string
+  today: string,
+  timeZone: string
 ): SleepDebtResult {
   const cutoff = subtractDaysYmd(today, DEBT_WINDOW_DAYS);
   const inWindow = wellness.filter((w) => w.date >= cutoff);
 
   const bedtimes = inWindow
     .filter((w): w is typeof w & { bedStart: Date } => w.bedStart != null)
-    .map((w) => w.bedStart.getHours() * 60 + w.bedStart.getMinutes());
+    .map((w) => minuteOfDayInZone(w.bedStart, timeZone));
 
   return computeSleepDebt({
     nights: inWindow.map((w) => ({ sleepSecs: w.sleepSecs })),

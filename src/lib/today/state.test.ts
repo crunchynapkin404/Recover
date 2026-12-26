@@ -1,4 +1,5 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
+import { serverTimezone } from "@/lib/timezone";
 import {
   EVENING_HOUR,
   POST_SESSION_WINDOW_MS,
@@ -18,6 +19,7 @@ describe("resolveTodayState", () => {
   it("leads with readiness in the morning", () => {
     expect(
       resolveTodayState({
+        timeZone: serverTimezone(),
         now: at("2026-08-11T09:14:00"),
         lastSessionEndedAt: null,
         ...noLog,
@@ -28,6 +30,7 @@ describe("resolveTodayState", () => {
   it("leads with the activity just after a session lands", () => {
     expect(
       resolveTodayState({
+        timeZone: serverTimezone(),
         now: at("2026-08-11T18:47:00"),
         lastSessionEndedAt: at("2026-08-11T18:12:00"),
         ...noLog,
@@ -38,6 +41,7 @@ describe("resolveTodayState", () => {
   it("leads with the day's log in the evening once it exists", () => {
     expect(
       resolveTodayState({
+        timeZone: serverTimezone(),
         now: at("2026-08-11T21:52:00"),
         lastSessionEndedAt: at("2026-08-11T18:12:00"),
         hasDayLog: true,
@@ -49,6 +53,7 @@ describe("resolveTodayState", () => {
   it("does not go to evening after 18:00 when nothing has been logged", () => {
     expect(
       resolveTodayState({
+        timeZone: serverTimezone(),
         now: at("2026-08-11T21:52:00"),
         lastSessionEndedAt: null,
         ...noLog,
@@ -59,6 +64,7 @@ describe("resolveTodayState", () => {
   it("does not go to evening before 18:00 even with the day logged", () => {
     expect(
       resolveTodayState({
+        timeZone: serverTimezone(),
         now: at("2026-08-11T14:00:00"),
         lastSessionEndedAt: null,
         hasDayLog: true,
@@ -69,6 +75,7 @@ describe("resolveTodayState", () => {
   it("lets evening win over a still-fresh session", () => {
     expect(
       resolveTodayState({
+        timeZone: serverTimezone(),
         now: at("2026-08-11T21:00:00"),
         lastSessionEndedAt: at("2026-08-11T20:30:00"),
         hasDayLog: true,
@@ -79,6 +86,7 @@ describe("resolveTodayState", () => {
   it("still leads with a late ride that has not been logged", () => {
     expect(
       resolveTodayState({
+        timeZone: serverTimezone(),
         now: at("2026-08-11T22:30:00"),
         lastSessionEndedAt: at("2026-08-11T22:05:00"),
         ...noLog,
@@ -90,6 +98,7 @@ describe("resolveTodayState", () => {
   it("keeps leading with a ride that ended just before midnight", () => {
     expect(
       resolveTodayState({
+        timeZone: serverTimezone(),
         now: at("2026-08-12T00:15:00"),
         lastSessionEndedAt: at("2026-08-11T23:30:00"),
         ...noLog,
@@ -100,6 +109,7 @@ describe("resolveTodayState", () => {
   it("drops back to morning once the window has passed after midnight", () => {
     expect(
       resolveTodayState({
+        timeZone: serverTimezone(),
         now: at("2026-08-12T06:00:00"),
         lastSessionEndedAt: at("2026-08-11T23:30:00"),
         ...noLog,
@@ -111,6 +121,7 @@ describe("resolveTodayState", () => {
     const now = at("2026-08-11T14:00:00");
     expect(
       resolveTodayState({
+        timeZone: serverTimezone(),
         now,
         lastSessionEndedAt: new Date(now.getTime() - POST_SESSION_WINDOW_MS),
         ...noLog,
@@ -122,6 +133,7 @@ describe("resolveTodayState", () => {
     const now = at("2026-08-11T14:00:00");
     expect(
       resolveTodayState({
+        timeZone: serverTimezone(),
         now,
         lastSessionEndedAt: new Date(
           now.getTime() - POST_SESSION_WINDOW_MS - 1
@@ -136,6 +148,7 @@ describe("resolveTodayState", () => {
   it("ignores a session dated in the future", () => {
     expect(
       resolveTodayState({
+        timeZone: serverTimezone(),
         now: at("2026-08-11T14:00:00"),
         lastSessionEndedAt: at("2026-08-11T15:00:00"),
         ...noLog,
@@ -144,7 +157,11 @@ describe("resolveTodayState", () => {
   });
 
   it("turns evening on at exactly EVENING_HOUR, not before", () => {
-    const logged = { lastSessionEndedAt: null, hasDayLog: true };
+    const logged = {
+      lastSessionEndedAt: null,
+      hasDayLog: true,
+      timeZone: serverTimezone(),
+    };
     const justBefore = at("2026-08-11T00:00:00");
     justBefore.setHours(EVENING_HOUR - 1, 59, 0, 0);
     const onTheHour = at("2026-08-11T00:00:00");
@@ -217,5 +234,16 @@ describe("previewStateFrom", () => {
     vi.stubEnv("NODE_ENV", "development");
     expect(previewStateFrom("bedtime")).toBeNull();
     expect(previewStateFrom(undefined)).toBeNull();
+  });
+});
+
+describe("the hour is read in the athlete's zone", () => {
+  it("is evening in Amsterdam while it is still afternoon in UTC", () => {
+    const now = new Date("2026-08-11T16:30:00Z"); // 18:30 in Amsterdam
+    const input = { now, lastSessionEndedAt: null, hasDayLog: true };
+    expect(resolveTodayState({ ...input, timeZone: "Europe/Amsterdam" })).toBe(
+      "evening"
+    );
+    expect(resolveTodayState({ ...input, timeZone: "UTC" })).toBe("morning");
   });
 });
