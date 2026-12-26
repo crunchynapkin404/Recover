@@ -30,7 +30,6 @@ body:
         - docker compose (prebuilt image)
         - docker compose (built from source)
         - npm run dev / from source
-        - Vercel + Neon
         - Other
     validations:
       required: true
