@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import {
@@ -14,6 +15,7 @@ import {
   connectorCtaClass,
   connectorBadgeClass,
   mechanismNoteId,
+  connectErrorMessage,
 } from "./connector-card";
 
 interface Props {
@@ -26,15 +28,8 @@ interface Props {
   errorParam?: string;
 }
 
-const ERROR_MESSAGES: Record<string, string> = {
-  denied: "You declined the Withings authorization.",
-  state_mismatch: "Sign-in state didn't match — try connecting again.",
-  rejected:
-    "Withings rejected the app credentials. Check WITHINGS_CLIENT_ID/SECRET.",
-  failed: "Connecting to Withings failed. Try again.",
-};
-
 export function WithingsCard({ configured, connection, errorParam }: Props) {
+  const m = useMessages().settings.connectors;
   const [result, setResult] = useState<ActionResult | null>(null);
   const [pending, startTransition] = useTransition();
   // Sync and Disconnect share one transition flag; without a name, both would
@@ -60,8 +55,13 @@ export function WithingsCard({ configured, connection, errorParam }: Props) {
           ok: result?.ok ?? false,
           message:
             result?.message ??
-            (errorParam ? ERROR_MESSAGES[errorParam] : null) ??
-            `Last error: ${connection?.lastError}`,
+            connectErrorMessage(
+              m,
+              errorParam,
+              "Withings",
+              "WITHINGS_CLIENT_ID/SECRET"
+            ) ??
+            m.lastError(connection?.lastError),
         }
       : null;
 
@@ -70,9 +70,7 @@ export function WithingsCard({ configured, connection, errorParam }: Props) {
       name="Withings"
       tone="withings"
       glyph="⚖"
-      subtitle={
-        connection ? "Connected" : "Weight, body composition, blood pressure"
-      }
+      subtitle={connection ? m.connected : m.withings.brings}
       // Only while it is genuinely connectable: with the client id unset
       // the action is a "Set X_CLIENT_ID" badge, and describing a redirect
       // the athlete cannot start would be worse than saying nothing.
@@ -88,7 +86,7 @@ export function WithingsCard({ configured, connection, errorParam }: Props) {
               onClick={() => run("sync", withingsSyncNow)}
               className={connectorPillClass}
             >
-              Sync
+              {m.sync}
             </PendingButton>
             <PendingButton
               type="button"
@@ -97,7 +95,7 @@ export function WithingsCard({ configured, connection, errorParam }: Props) {
               onClick={() => run("disconnect", withingsDisconnect)}
               className={connectorGhostClass}
             >
-              Disconnect
+              {m.disconnect}
             </PendingButton>
           </div>
         ) : configured ? (
@@ -106,10 +104,12 @@ export function WithingsCard({ configured, connection, errorParam }: Props) {
             aria-describedby={mechanismNoteId("Withings")}
             className={connectorCtaClass}
           >
-            Connect
+            {m.connect}
           </a>
         ) : (
-          <span className={connectorBadgeClass}>Set WITHINGS_CLIENT_ID</span>
+          <span className={connectorBadgeClass}>
+            {m.setEnv("WITHINGS_CLIENT_ID")}
+          </span>
         )
       }
     />

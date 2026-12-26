@@ -1078,5 +1078,107 @@ export const nl: Messages = {
       creating: "Aanmaken…",
       add: "Webhook toevoegen",
     },
+    connectors: {
+      mechanism: {
+        redirect: (name) =>
+          `Je gaat naar ${name} om in te loggen en komt daarna hier terug.`,
+        token: (name) => `Je blijft hier en plakt een token van ${name}.`,
+        push: "Je blijft hier. Je krijgt een URL waar je iPhone naartoe stuurt, of je uploadt hieronder een export.",
+      },
+      connected: "Gekoppeld",
+      connectedAs: (name) => `Gekoppeld als ${name}`,
+      connectedAccount: (name) => `Gekoppeld${name ? ` · ${name}` : ""}`,
+      lastError: (error) => `Laatste fout: ${error}`,
+      sync: "Sync",
+      disconnect: "Ontkoppelen",
+      connect: "Koppelen",
+      setEnv: (name) => `Stel ${name} in`,
+      errors: {
+        denied: (name) => `Je hebt de toestemming voor ${name} geweigerd.`,
+        state_mismatch: () =>
+          "De inlogstatus kwam niet overeen. Probeer opnieuw te koppelen.",
+        rejected: (name, env) =>
+          `${name} heeft de app-gegevens geweigerd. Controleer ${env}.`,
+        failed: (name) =>
+          `Koppelen met ${name} is mislukt. Probeer het opnieuw.`,
+      },
+      strava: {
+        brings: "Activiteiten, vermogen, hartslag",
+        upgrade: "Werk de Strava-koppeling bij voor AI-beschrijvingen",
+        reconnect: "Opnieuw koppelen",
+        autoDescribe: "Nieuwe activiteiten op Strava automatisch beschrijven",
+        autoDescribeDetail:
+          "Gebruikt cijfers van intervals.icu en leest nooit je Strava-gegevens",
+        fieldsTitle: "Velden om op te nemen",
+        fields: {
+          header: "Titelregel",
+          load: "Trainingsbelasting (TL)",
+          intensity: "Intensiteit (IF)",
+          trimp: "TRIMP",
+          powerHrRatio: "Pw:Hr-efficiëntie",
+          decoupling: "Ontkoppeling",
+          pace: "Tempo (hardlopen)",
+          carbs: "Koolhydraten",
+          ctl: "CTL",
+        },
+        noneSelected:
+          "Geen velden gekozen. Er wordt niets op Strava gepubliceerd.",
+        preview: "Voorbeeld",
+        exampleData: "(voorbeeldgegevens)",
+        poweredBefore:
+          "Powered by Strava. Strava-gegevens worden hier getoond maar",
+        poweredStrong: "nooit naar de AI-coach of MCP-clients gestuurd",
+        poweredAfter: "(voorwaarden van de Strava API).",
+      },
+      whoop: { brings: "Herstel, HRV, slaapfasen" },
+      withings: { brings: "Gewicht, lichaamssamenstelling, bloeddruk" },
+      oura: {
+        brings: "Slaapfasen, HRV, temperatuur",
+        tokenPlaceholder: "Persoonlijk toegangstoken",
+        help: "Maak een token aan op cloud.ouraring.com → Personal Access Tokens. Wordt versleuteld opgeslagen (AES-256-GCM).",
+      },
+      apple: {
+        connected: "Push via Health Auto Export",
+        brings: "Slaap, HRV, bloeddruk, lichaamssamenstelling",
+        newUrl: "Nieuwe URL",
+        disable: "Uitzetten",
+        enable: "Aanzetten",
+        webhookUrl:
+          "Webhook-URL: plak deze in Health Auto Export (REST API-automatisering)",
+        shownOnce:
+          "Eenmalig getoond, kopieer hem nu. Een nieuwe URL maakt de oude ongeldig.",
+        lastReceived: (when) => `Laatst ontvangen: ${when}`,
+        stale: (days) =>
+          `Al ${days} dagen niets ontvangen. Controleer of de automatisering in Health Auto Export nog loopt.`,
+        file: "Bestand",
+        upload: "Uploaden",
+        uploadNote:
+          "Of upload eenmalig een JSON-bestand van Health Auto Export.",
+      },
+      intervals: {
+        connectedIntro: (name) =>
+          `Gekoppeld als ${name}. Wellness (HRV, rusthartslag, slaap) en activiteiten komen hiervandaan.`,
+        intro:
+          "Recover haalt je wellness en activiteiten op uit intervals.icu. Je API-sleutel vind je bij intervals.icu → Settings → Developer.",
+        apiKey: "API-sleutel",
+        apiKeyPlaceholder: "bijv. 1a2b3c4d5e6f…",
+        validating: "Controleren…",
+        connect: "intervals.icu koppelen",
+        syncing: "Synchroniseren…",
+        syncNow: "Nu synchroniseren",
+        startingBackfill: "Geschiedenis ophalen starten…",
+        backfilling: "Geschiedenis ophalen…",
+        backfill: "Hele geschiedenis ophalen",
+        wellnessSync: "Wellness-sync",
+        dailyOnly: "Alleen dagelijks",
+        every: (minutes) => `Elke ${minutes} min`,
+        wellnessChecked: (time) => `Wellness gecontroleerd: ${time}`,
+        lastSync: (when) => `Laatste sync: ${when}`,
+        keyNote:
+          "Je API-sleutel wordt versleuteld opgeslagen (AES-256-GCM) en alleen gebruikt om wellness- en activiteitgegevens te lezen.",
+        backfillNote:
+          "Hiermee wordt je hele wellnessgeschiedenis uit intervals.icu opgehaald, niet alleen het laatste jaar. Jaren waarin intervals.icu geen echte gegevens van jou heeft, alleen eigen berekende fitnesscijfers, worden overgeslagen. Het loopt op de achtergrond en duurt een paar minuten. Herstelscores kunnen daarna verschuiven, omdat oudere geschiedenis de basislijnen verandert waartegen ze worden gemeten.",
+      },
+    },
   },
 };

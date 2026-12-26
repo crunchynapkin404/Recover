@@ -1,3 +1,5 @@
+import { useMessages } from "@/lib/i18n/client";
+import type { Messages } from "@/lib/i18n/messages";
 import type { ReactNode } from "react";
 
 /**
@@ -78,15 +80,42 @@ export const TONE_CHIP: Record<ConnectorTone, string> = {
  */
 export type ConnectorMechanism = "redirect" | "token" | "push";
 
-export const MECHANISM_NOTE: Record<
-  ConnectorMechanism,
-  (name: string) => string
-> = {
-  redirect: (name) => `Sends you to ${name} to sign in, then back here.`,
-  token: (name) => `Stays here — you paste a token from ${name}.`,
-  push: () =>
-    `Stays here — you'll get a URL your iPhone pushes to, or upload an export below.`,
-};
+type ConnectorMessages = Messages["settings"]["connectors"];
+
+/** The mechanism note for one connector, in the athlete's language. */
+export function mechanismNote(
+  m: ConnectorMessages,
+  mechanism: ConnectorMechanism,
+  name: string
+): string {
+  if (mechanism === "push") return m.mechanism.push;
+  return m.mechanism[mechanism](name);
+}
+
+/**
+ * What a failed OAuth round trip says, by the `?<provider>_error=` code the
+ * callback redirects with. Null for a code this does not know, so the caller
+ * falls through to the connection's own last error.
+ */
+export function connectErrorMessage(
+  m: ConnectorMessages,
+  code: string | undefined,
+  name: string,
+  env: string
+): string | null {
+  switch (code) {
+    case "denied":
+      return m.errors.denied(name);
+    case "state_mismatch":
+      return m.errors.state_mismatch();
+    case "rejected":
+      return m.errors.rejected(name, env);
+    case "failed":
+      return m.errors.failed(name);
+    default:
+      return null;
+  }
+}
 
 /**
  * The note's id, so a connect control can point at it with
@@ -134,6 +163,7 @@ export function ConnectorCard({
   status,
   children,
 }: ConnectorCardProps) {
+  const m = useMessages().settings.connectors;
   return (
     <div className="glass rounded-[2rem] p-5">
       {/*
@@ -178,7 +208,7 @@ export function ConnectorCard({
           id={mechanismNoteId(name)}
           className="mt-3 text-label text-ink-muted"
         >
-          {MECHANISM_NOTE[mechanism](name)}
+          {mechanismNote(m, mechanism, name)}
         </p>
       )}
 
