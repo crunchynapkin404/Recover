@@ -23,6 +23,8 @@ const SECURITY_HEADERS = [
 const nextConfig: NextConfig = {
   // Standalone output for the Docker image; harmless on Vercel.
   output: "standalone",
+  // No reason to tell every client which framework answers.
+  poweredByHeader: false,
   // Turbopack infers the workspace root as the outermost directory holding a
   // lockfile. On 2026-08-18 a stray `npm install` left a package-lock.json in
   // $HOME, so it inferred the whole home directory — .vscode-server, every
