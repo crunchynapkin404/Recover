@@ -941,6 +941,18 @@
    they sit in. The pseudo-element extends what a finger can land on to at
    least 44x44, centred on the control, and paints nothing. Not for <select>
    (no pseudo-elements) or for a control that is already positioned. */
+/* The label of a form field: sentence case at the label size, no tracking.
+   `.label-micro` (uppercase, 0.2em tracking) is for section headings; on a
+   field label in a two- or three-column form it ran to four lines and pushed
+   the inputs out of line. One class so every form reads the same. */
+@utility field-label {
+  display: block;
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
 @utility tap-target {
   position: relative;
   &::after {

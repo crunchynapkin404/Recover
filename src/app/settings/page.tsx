@@ -285,7 +285,7 @@ export default async function SettingsPage({
           {user.role === "owner" && (
             <Link
               href="/admin"
-              className="shrink-0 text-label font-bold uppercase tracking-wider text-accent hover:underline"
+              className="tap-target shrink-0 text-label font-bold uppercase tracking-wider text-accent hover:underline"
             >
               {m.admin}
             </Link>

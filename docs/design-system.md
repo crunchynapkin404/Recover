@@ -139,6 +139,22 @@ Fifteen. The ones that carry a rule rather than a shape:
 | `confidence-chip`, `unavailable`            | the uncertainty vocabulary         |
 | `button`, `badge`, `card`, `input`, `label` | shape, on the scales above         |
 
+## Rows of choices, field labels, tap targets
+
+- **One control for a row of choices.** `SegmentedTabs` is the only tab or
+  filter row: `size="tab"` for a named section or period, `size="pill"` for a
+  tighter filter (months, sports). Sentence case, never uppercase. A row that
+  can outgrow a phone scrolls sideways (`hide-scrollbar -mx-6 overflow-x-auto
+px-6 py-2`) rather than wrapping. A filter that is a labelled `nav` but does
+  not change the page passes `current="true"`.
+- **Field labels use `field-label`**: sentence case at the label size.
+  `.label-micro` (uppercase, wide tracking) is for section headings only; on a
+  field in a two- or three-column form it wraps to several lines.
+- **44px to tap.** A link or button smaller than 44px carries `tap-target`,
+  which grows the hit area without changing the look. A `select` cannot carry
+  a pseudo-element, so it is 44px tall for real (`h-11`), and so are the
+  buttons that sit in a row with one. Inline links in running text are exempt.
+
 ## The three vocabularies
 
 Each exists so a state is expressed one way rather than N.

@@ -78,7 +78,7 @@ export function BodyPrefsCard({
 
       <div className="grid grid-cols-2 gap-4">
         <div className="block">
-          <label htmlFor="wake-time" className="label-micro mb-1 block">
+          <label htmlFor="wake-time" className="field-label mb-1">
             {m.wakeTime}
           </label>
           <input
@@ -90,7 +90,7 @@ export function BodyPrefsCard({
           />
         </div>
         <div className="block">
-          <label htmlFor="sleep-target" className="label-micro mb-1 block">
+          <label htmlFor="sleep-target" className="field-label mb-1">
             {m.sleepTarget}
           </label>
           <input
@@ -111,9 +111,9 @@ export function BodyPrefsCard({
         <p className="mt-1 text-label text-ink-muted">{m.thresholdsIntro}</p>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 items-end gap-4">
         <div className="block">
-          <label htmlFor="max-hr" className="label-micro mb-1 block">
+          <label htmlFor="max-hr" className="field-label mb-1">
             {m.maxHr}
           </label>
           <input
@@ -128,7 +128,7 @@ export function BodyPrefsCard({
           />
         </div>
         <div className="block">
-          <label htmlFor="ftp-outdoor" className="label-micro mb-1 block">
+          <label htmlFor="ftp-outdoor" className="field-label mb-1">
             {m.ftpOutdoor}
           </label>
           <input
@@ -143,7 +143,7 @@ export function BodyPrefsCard({
           />
         </div>
         <div className="block">
-          <label htmlFor="ftp-indoor" className="label-micro mb-1 block">
+          <label htmlFor="ftp-indoor" className="field-label mb-1">
             {m.ftpIndoor}
           </label>
           <input
@@ -158,7 +158,7 @@ export function BodyPrefsCard({
           />
         </div>
         <div className="block">
-          <label htmlFor="threshold-pace" className="label-micro mb-1 block">
+          <label htmlFor="threshold-pace" className="field-label mb-1">
             {m.thresholdPace}
           </label>
           <input
@@ -175,11 +175,11 @@ export function BodyPrefsCard({
       </div>
 
       <div className="mt-6">
-        <span className="label-micro mb-1 block">{m.strengthTitle}</span>
-        <p className="mb-3 text-caption text-ink-muted">{m.strengthIntro}</p>
-        <div className="grid grid-cols-3 gap-4">
+        <h2 className="text-caption font-bold">{m.strengthTitle}</h2>
+        <p className="mt-1 mb-3 text-label text-ink-muted">{m.strengthIntro}</p>
+        <div className="grid grid-cols-3 items-end gap-4">
           <div className="block">
-            <label htmlFor="squat-1rm" className="label-micro mb-1 block">
+            <label htmlFor="squat-1rm" className="field-label mb-1">
               {m.squat}
             </label>
             <input
@@ -194,7 +194,7 @@ export function BodyPrefsCard({
             />
           </div>
           <div className="block">
-            <label htmlFor="bench-1rm" className="label-micro mb-1 block">
+            <label htmlFor="bench-1rm" className="field-label mb-1">
               {m.bench}
             </label>
             <input
@@ -209,7 +209,7 @@ export function BodyPrefsCard({
             />
           </div>
           <div className="block">
-            <label htmlFor="deadlift-1rm" className="label-micro mb-1 block">
+            <label htmlFor="deadlift-1rm" className="field-label mb-1">
               {m.deadlift}
             </label>
             <input
@@ -224,7 +224,7 @@ export function BodyPrefsCard({
             />
           </div>
           <div className="block">
-            <label htmlFor="ohp-1rm" className="label-micro mb-1 block">
+            <label htmlFor="ohp-1rm" className="field-label mb-1">
               {m.ohp}
             </label>
             <input

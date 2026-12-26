@@ -209,7 +209,7 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
                 type="button"
                 pending={pending}
                 onClick={confirmApply}
-                className="rounded-lg bg-accent px-3 py-1 text-label font-bold text-primary-foreground disabled:opacity-50"
+                className="h-11 rounded-lg bg-accent px-4 text-label font-bold text-primary-foreground disabled:opacity-50"
               >
                 {m.confirm}
               </PendingButton>
@@ -217,7 +217,7 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
             <button
               type="button"
               onClick={resetPreview}
-              className="rounded-lg border border-hairline px-3 py-1 text-label font-bold text-ink-secondary"
+              className="h-11 rounded-lg border border-hairline px-4 text-label font-bold text-ink-secondary"
             >
               {action === "skip" ? m.close : m.cancel}
             </button>
@@ -226,11 +226,14 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
+          {/* 44px tall, all four: a select cannot carry the tap-target
+              pseudo-element, and at 28px with an 8px gap the hit areas of
+              two wrapped rows overlapped. */}
           <select
             value={action}
             aria-label={m.planChange}
             onChange={(e) => changeAction(e.target.value as Action)}
-            className="rounded-full border border-hairline px-3 py-1 text-label font-bold text-ink-secondary focus:border-accent focus:outline-none"
+            className="h-11 rounded-full border border-hairline px-3 text-label font-bold text-ink-secondary focus:border-accent focus:outline-none"
           >
             <option value="move">{m.move}</option>
             <option value="swap">{m.swap}</option>
@@ -241,7 +244,7 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
               value={target}
               aria-label={m.targetDay}
               onChange={(e) => setTarget(e.target.value)}
-              className="rounded-full border border-hairline px-3 py-1 text-label text-ink-secondary focus:border-accent focus:outline-none"
+              className="h-11 rounded-full border border-hairline px-3 text-label text-ink-secondary focus:border-accent focus:outline-none"
             >
               <option value="">{m.targetDayPlaceholder}</option>
               {targets.map((t) => (
@@ -257,7 +260,7 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
             type="button"
             disabled={pending || (needsTarget && target === "")}
             onClick={runPreview}
-            className="tap-target rounded-full border px-3 py-1 text-label font-bold disabled:opacity-40"
+            className="h-11 rounded-full border px-4 text-label font-bold disabled:opacity-40"
             // color was the literal #a78bfa, which IS dark's --coach-ink — the
             // token hardcoded. Referencing it instead leaves dark unmoved and
             // fixes light, where the literal measured 2.52:1 on --surface-base.
@@ -283,7 +286,7 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
                 if (!r.ok) setError(friendlyPlanError(r.error, m));
               })
             }
-            className="tap-target rounded-full border border-hairline px-3 py-1 text-label font-bold text-ink-secondary disabled:opacity-40"
+            className="h-11 rounded-full border border-hairline px-4 text-label font-bold text-ink-secondary disabled:opacity-40"
           >
             {m.noTimeToday}
           </button>

@@ -78,10 +78,7 @@ export function ActivityLogForm() {
           <div className="space-y-4">
             {/* Date */}
             <div>
-              <label
-                htmlFor="activity-date"
-                className="mb-1 block text-label font-medium text-ink-secondary"
-              >
+              <label htmlFor="activity-date" className="field-label mb-1">
                 {m.date}
               </label>
               <input
@@ -95,10 +92,7 @@ export function ActivityLogForm() {
 
             {/* Name */}
             <div>
-              <label
-                htmlFor="activity-name"
-                className="mb-1 block text-label font-medium text-ink-secondary"
-              >
+              <label htmlFor="activity-name" className="field-label mb-1">
                 {m.name}
               </label>
               <input
@@ -113,10 +107,7 @@ export function ActivityLogForm() {
             {/* Numeric inputs — 2-column grid */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label
-                  htmlFor="activity-duration"
-                  className="mb-1 block text-label font-medium text-ink-secondary"
-                >
+                <label htmlFor="activity-duration" className="field-label mb-1">
                   {m.duration}
                 </label>
                 <input
@@ -131,10 +122,7 @@ export function ActivityLogForm() {
                 />
               </div>
               <div>
-                <label
-                  htmlFor="activity-distance"
-                  className="mb-1 block text-label font-medium text-ink-secondary"
-                >
+                <label htmlFor="activity-distance" className="field-label mb-1">
                   {m.distance}
                 </label>
                 <input
@@ -150,10 +138,7 @@ export function ActivityLogForm() {
               </div>
 
               <div>
-                <label
-                  htmlFor="activity-hr"
-                  className="mb-1 block text-label font-medium text-ink-secondary"
-                >
+                <label htmlFor="activity-hr" className="field-label mb-1">
                   {m.avgHr}
                 </label>
                 <input
@@ -168,10 +153,7 @@ export function ActivityLogForm() {
                 />
               </div>
               <div>
-                <label
-                  htmlFor="activity-power"
-                  className="mb-1 block text-label font-medium text-ink-secondary"
-                >
+                <label htmlFor="activity-power" className="field-label mb-1">
                   {m.avgPower}
                 </label>
                 <input
@@ -189,7 +171,7 @@ export function ActivityLogForm() {
               <div>
                 <label
                   htmlFor="activity-elevation"
-                  className="mb-1 block text-label font-medium text-ink-secondary"
+                  className="field-label mb-1"
                 >
                   {m.elevation}
                 </label>
@@ -205,10 +187,7 @@ export function ActivityLogForm() {
                 />
               </div>
               <div>
-                <label
-                  htmlFor="activity-load"
-                  className="mb-1 block text-label font-medium text-ink-secondary"
-                >
+                <label htmlFor="activity-load" className="field-label mb-1">
                   {m.load}
                 </label>
                 <input
