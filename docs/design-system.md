@@ -279,6 +279,15 @@ engine keeps writing English for the coach and MCP clients: the week's verdict
 (`src/lib/i18n/workouts.ts`, translated part by part). Each has a test that
 fails when a sentence has no Dutch.
 
+The sentences the planner STORES with a week are translated the same way, by
+`src/lib/i18n/reasons.ts`: the reason on every change ("What changed & why",
+the line under today's session) and the description under a planned session.
+One pattern per template in `src/lib/week-plan/`, with dates and session types
+rewritten the Dutch way; rows written before the app had a second language are
+covered too. `tests/reasons-guard.test.ts` reads the planner's source and
+fails when a template has no pattern, so a new or reworded reason needs its
+Dutch line in the same change.
+
 ## The guards, and what each is for
 
 Fifteen. The design-system ones:

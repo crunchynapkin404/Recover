@@ -1,3 +1,4 @@
+import { reasonText } from "@/lib/i18n/reasons";
 import { messagesFor } from "@/lib/i18n/messages";
 import { formatDate, formatDateTime } from "@/lib/i18n/datetime";
 import { getLocale } from "@/lib/i18n/server";
@@ -355,7 +356,7 @@ export async function WeekTab({
         (a) =>
           a.trigger === "weekly_rollover" || a.trigger === "availability_change"
       )
-      .map((a) => a.reason);
+      .map((a) => reasonText(a.reason, locale));
 
     const availabilityHours = availableMins(week.days) / 60;
     // fallbackHours must be the active plan's own hoursPerWeek — exactly what
@@ -768,7 +769,7 @@ export async function WeekTab({
                     <span aria-hidden className="mr-1.5 text-ink-muted">
                       ↻
                     </span>
-                    {a.reason}
+                    {reasonText(a.reason, locale)}
                   </p>
                   <p className="mt-0.5 pl-4 text-label text-ink-muted">
                     {formatDateTime(a.createdAt, locale)}

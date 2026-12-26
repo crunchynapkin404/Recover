@@ -1,3 +1,4 @@
+import { reasonText } from "@/lib/i18n/reasons";
 import { messagesFor, type Messages } from "@/lib/i18n/messages";
 import { formatWeekday, formatWeekdayDay } from "@/lib/i18n/datetime";
 import { getLocale } from "@/lib/i18n/server";
@@ -150,11 +151,13 @@ export default async function DashboardPage({
           actualLoad: todaySlot.actualLoad ?? null,
         })
       : null;
-  const todayAdjustment = weekPlan
+  const todayReason = weekPlan
     ? ((await listAdjustments(weekPlan.id))
         .filter((a) => a.date === todayYmd)
         .at(-1)?.reason ?? null)
     : null;
+  const todayAdjustment =
+    todayReason != null ? reasonText(todayReason, locale) : null;
   const otherDays = weekPlan
     ? weekPlan.days
         .filter((o) => o.date !== todayYmd)
