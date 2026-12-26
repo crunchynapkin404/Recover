@@ -624,10 +624,11 @@ export default async function DashboardPage({
   // Not `as const`: a tuple literal array infers each row as its own
   // "Energy"/"Soreness"/"Stress" literal union, which then rejects a
   // `string`-typed predicate as a widening rather than a narrowing.
+  const sliderNames = messagesFor(locale).log.checkin.sliders;
   const dayLogRows: [string, number | null | undefined][] = [
-    ["Energy", todayWellness?.energy1_10],
-    ["Soreness", todayWellness?.soreness1_10],
-    ["Stress", todayWellness?.stress1_10],
+    [sliderNames.energy, todayWellness?.energy1_10],
+    [sliderNames.soreness, todayWellness?.soreness1_10],
+    [sliderNames.stress, todayWellness?.stress1_10],
   ];
   const dayLogScores = dayLogRows
     .filter((s): s is [string, number] => s[1] != null)
