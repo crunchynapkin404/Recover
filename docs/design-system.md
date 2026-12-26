@@ -217,7 +217,7 @@ error.
 - **The athlete's choice** is the `recover_locale` cookie, set from Settings →
   App → Language. Without it the app is English.
 - **Translated so far:** navigation, Today, and Train (header, tabs,
-  History, Fitness, the week screen; not yet its sheets). Other screens stay English until
+  History, Fitness, the week screen and its sheets). Other screens stay English until
   their own change; the Language card says so.
 
 ## The guards, and what each is for
