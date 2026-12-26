@@ -823,4 +823,45 @@ export const nl: Messages = {
       saveFor: (day) => `Check-in opslaan voor ${day}`,
     },
   },
+  coach: {
+    title: "Coach",
+    newChat: "Nieuw gesprek",
+    suggestions: [
+      "Hoe moet ik vandaag trainen?",
+      "Waarom is mijn HRV laag?",
+      "Analyseer mijn week",
+    ],
+    needsKey:
+      "De AI-coach heeft een LLM-sleutel nodig. Voeg je Anthropic API-sleutel toe of stel een lokaal Ollama-adres in bij Instellingen.",
+    configure: "AI-coach instellen",
+    ghostLabel: "Spookgesprek, wordt na 24 uur verwijderd",
+    ghostNote: "Spookgesprek: weg na 24 uur, niets onthouden",
+    historyLabel: (unread) =>
+      unread > 0
+        ? `Geschiedenis, ${unread} ongelezen, en inbox`
+        : "Geschiedenis en inbox",
+    history: "Geschiedenis",
+    startNew: "Nieuw gesprek starten",
+    empty:
+      "Vraag naar je readiness, trainingsbelasting of herstel. De coach gebruikt je echte cijfers.",
+    error: "Fout van de coach:",
+    connectionFailed: "Verbinding mislukt. Controleer de LLM-instellingen.",
+    thinkingMode: "Denkmodus",
+    quick: "Snel",
+    deep: "Diep",
+    placeholder: "Vraag je coach…",
+    stopDictation: "Inspreken stoppen",
+    dictate: "Bericht inspreken",
+    send: "Bericht versturen",
+    dictationHint:
+      "Spraak wordt door je browser omgezet in tekst en kan op servers van de browsermaker worden verwerkt. Recover ziet of bewaart geen audio.",
+    search: "Zoek in gesprekken en reviews",
+    fromCoach: "Van je coach",
+    nothingYet: "Nog niets van de coach.",
+    unread: "Ongelezen",
+    chats: "Gesprekken",
+    noConversations: "Nog geen gesprekken.",
+    expand: "uitklappen",
+    collapse: "inklappen",
+  },
 };
