@@ -523,6 +523,12 @@ export const llmSettings = pgTable("llm_settings", {
   // message. Plain text, not a DB enum — the list is long and will grow,
   // validated at the application layer instead (coach-actions.ts).
   coachLanguage: text("coach_language").notNull().default("auto"),
+  // The interface language this athlete last used ("en" | "nl"), kept so
+  // that "auto" above has something to go by when the coach writes without
+  // a message to mirror: the morning brief, the weekly review, a debrief.
+  // The interface itself still reads its language from the cookie; this is
+  // only a copy (src/lib/i18n/remember.ts). Null until first seen.
+  uiLocale: text("ui_locale"),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

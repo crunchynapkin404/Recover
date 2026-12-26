@@ -351,6 +351,13 @@
       "when": 1788761489857,
       "tag": "0049_organic_reaper",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798325852351,
+      "tag": "0050_certain_karen_page",
+      "breakpoints": true
     }
   ]
 }

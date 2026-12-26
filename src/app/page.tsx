@@ -1,3 +1,5 @@
+import { rememberLocale } from "@/lib/i18n/remember";
+import { reasonText } from "@/lib/i18n/reasons";
 import { messagesFor, type Messages } from "@/lib/i18n/messages";
 import { formatWeekday, formatWeekdayDay } from "@/lib/i18n/datetime";
 import { getLocale } from "@/lib/i18n/server";
@@ -104,6 +106,9 @@ export default async function DashboardPage({
   const locale = await getLocale();
   const m = messagesFor(locale).today;
   const user = await requireUser();
+  // The coach writes the morning brief with no request to read a language
+  // from; Today is the page every athlete opens, so the copy is kept here.
+  await rememberLocale(user.id, locale);
   const timeZone = await getUserTimezone(user.id);
   const daysAgo = (n: number) => daysAgoYmd(n, timeZone);
   await recordSurfaceView(user.id, "today");
@@ -156,11 +161,13 @@ export default async function DashboardPage({
           actualLoad: todaySlot.actualLoad ?? null,
         })
       : null;
-  const todayAdjustment = weekPlan
+  const todayReason = weekPlan
     ? ((await listAdjustments(weekPlan.id))
         .filter((a) => a.date === todayYmd)
         .at(-1)?.reason ?? null)
     : null;
+  const todayAdjustment =
+    todayReason != null ? reasonText(todayReason, locale) : null;
   const otherDays = weekPlan
     ? weekPlan.days
         .filter((o) => o.date !== todayYmd)
@@ -494,7 +501,8 @@ export default async function DashboardPage({
           ? {
               text: formatSleepDebt(
                 sleepDebt.debtSecs,
-                messagesFor(locale).today.sleepDebtWord
+                messagesFor(locale).today.sleepDebtWord,
+                locale === "nl"
               ),
               tone: "warn",
               confidence: sleepDebt.confidence === "low" ? "low" : undefined,

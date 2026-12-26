@@ -231,6 +231,59 @@ const NL: Record<string, string> = {
     "intervals.icu is ontkoppeld. Gesynchroniseerde gegevens blijven bewaard.",
   "intervals.icu rejected that API key.":
     "intervals.icu heeft die API-sleutel geweigerd.",
+  "Estimated from recent sessions, not measured.":
+    "Geschat uit recente trainingen, niet gemeten.",
+  "Uses your indoor FTP — outdoor effort may differ.":
+    "Gebruikt je indoor-FTP — buiten kan de inspanning anders zijn.",
+  "Past 8 h the sustainable-effort figure is a reading of an older band, not a published measurement — treat this as a starting point and adjust by feel.":
+    "Boven de 8 uur is het cijfer voor vol te houden inspanning afgeleid uit een oudere bandbreedte, niet uit een gepubliceerde meting — zie het als startpunt en stuur bij op gevoel.",
+  "Assumes an even effort at the pace Riegel's endurance model predicts for this distance from your threshold pace, with climbing priced as extra flat distance.":
+    "Gaat uit van een gelijkmatige inspanning op het tempo dat het duurmodel van Riegel voor deze afstand voorspelt uit je drempeltempo, met klimmen meegerekend als extra vlakke afstand.",
+  "Assumes a steady effort at a share of your FTP that falls as the event gets longer, on a course averaged from its total distance and climbing.":
+    "Gaat uit van een gelijkmatige inspanning op een deel van je FTP dat daalt naarmate het evenement langer duurt, op een parcours gemiddeld uit de totale afstand en hoogtemeters.",
+  "No FTP yet — set one in Settings, or add your expected finish time to this race.":
+    "Nog geen FTP — stel er een in bij Instellingen, of voeg je verwachte eindtijd toe aan deze wedstrijd.",
+  "No threshold pace and not enough recent runs to derive one — set a threshold pace in Settings, or add your expected finish time to this race.":
+    "Geen drempeltempo en te weinig recente looptrainingen om er een af te leiden — stel een drempeltempo in bij Instellingen, of voeg je verwachte eindtijd toe aan deze wedstrijd.",
+  "No recent swims to price the swim leg from — add your expected finish time to this race.":
+    "Geen recente zwemtrainingen om het zwemonderdeel uit te berekenen — voeg je verwachte eindtijd toe aan deze wedstrijd.",
+  "Unrecognised triathlon format, so the leg distances are unknown — add your expected finish time to this race.":
+    "Onbekend triatlonformaat, dus de afstanden per onderdeel zijn onbekend — voeg je verwachte eindtijd toe aan deze wedstrijd.",
+  "No distance on this race yet — add one, or add your expected finish time.":
+    "Deze wedstrijd heeft nog geen afstand — voeg die toe, of voeg je verwachte eindtijd toe.",
+  "Modelled from your FTP and the course profile.":
+    "Gemodelleerd uit je FTP en het parcoursprofiel.",
+  "Modelled from your threshold pace and the course profile.":
+    "Gemodelleerd uit je drempeltempo en het parcoursprofiel.",
+  "Modelled from your own thresholds and the standard distances.":
+    "Gemodelleerd uit je eigen drempelwaarden en de standaardafstanden.",
+  "Estimated from your synced FTP — set one in Settings for a sharper figure.":
+    "Geschat uit je gesynchroniseerde FTP — stel er zelf een in bij Instellingen voor een scherper cijfer.",
+  "Estimated from your recent runs — set a threshold pace in Settings for a sharper figure.":
+    "Geschat uit je recente looptrainingen — stel een drempeltempo in bij Instellingen voor een scherper cijfer.",
+  "Estimated partly from your recent sessions. Setting your FTP and threshold pace in Settings sharpens the bike and run legs; the swim is always paced from your recent swims.":
+    "Deels geschat uit je recente trainingen. Met een FTP en drempeltempo in Instellingen worden het fiets- en looponderdeel scherper; het zwemmen volgt altijd uit je recente zwemtrainingen.",
+  "Modelled from your indoor FTP — outdoor effort may differ. Set an outdoor FTP in Settings for a sharper figure.":
+    "Gemodelleerd uit je indoor-FTP — buiten kan de inspanning anders zijn. Stel een buiten-FTP in bij Instellingen voor een scherper cijfer.",
+  "Modelled partly from your indoor FTP — outdoor effort may differ. Set an outdoor FTP in Settings for a sharper figure.":
+    "Deels gemodelleerd uit je indoor-FTP — buiten kan de inspanning anders zijn. Stel een buiten-FTP in bij Instellingen voor een scherper cijfer.",
+  "Your expected finish time.": "Je verwachte eindtijd.",
+  "Multi-sport estimates are downgraded because swim, bike, and run anchors interact.":
+    "Schattingen voor meerdere sporten krijgen een lagere zekerheid omdat de ankers voor zwemmen, fietsen en lopen elkaar beïnvloeden.",
+  "Hard session": "Zware sessie",
+  "Double day": "Dubbele dag",
+  "Rest day": "Rustdag",
+  "Morning training": "Ochtendtraining",
+  "Late training": "Late training",
+  "debrief pending": "nabespreking open",
+  "rest day": "rustdag",
+  "double day": "dubbele dag",
+  "hard day": "zware dag",
+  "late session": "late sessie",
+  "sleep debt": "slaaptekort",
+  Morning: "Ochtend",
+  Midday: "Middag",
+  Evening: "Avond",
 };
 
 /** Whether the Dutch table has a line for this English phrase. */
@@ -296,4 +349,25 @@ export function phrase(text: string, locale: Locale = DEFAULT_LOCALE): string {
       .join(", ");
   }
   return text;
+}
+
+/**
+ * A figure's explanation in the athlete's language. The engine builds one
+ * from whole sentences joined by a space, so each known sentence is replaced
+ * where it stands and anything else is left as written.
+ */
+export function phraseSentences(
+  text: string,
+  sentences: readonly string[],
+  locale: Locale = DEFAULT_LOCALE
+): string {
+  if (locale !== "nl") return text;
+  if (hasPhrase(text)) return NL[text];
+  return [...sentences]
+    .sort((a, b) => b.length - a.length)
+    .reduce(
+      (out, sentence) =>
+        hasPhrase(sentence) ? out.replace(sentence, NL[sentence]) : out,
+      text
+    );
 }

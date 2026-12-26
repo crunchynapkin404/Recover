@@ -108,6 +108,7 @@ export async function POST(req: Request) {
     todayDate: todayYmd(await getUserTimezone(userId)),
     personality: resolved.personality,
     language: resolved.language,
+    mirror: resolved.mirror,
     memoryBlock,
   });
   const systemPrompt = `${basePrompt}\n\n${athleteSnapshot}`;

@@ -1,3 +1,4 @@
+import { phrase } from "@/lib/i18n/phrases";
 import { messagesFor } from "@/lib/i18n/messages";
 import { formatMonthYear } from "@/lib/i18n/datetime";
 import type { Locale } from "@/lib/i18n/locale";
@@ -27,18 +28,23 @@ export function monthLabelFor(ym: string, locale?: Locale): string {
 }
 
 /** The activity's own sub-line: what the athlete said about it, or nothing. */
-export function feedbackLine(a: {
-  perceivedExertion: number | null;
-  feel: string | null;
-  debriefState: string | null;
-}): string | null {
+export function feedbackLine(
+  a: {
+    perceivedExertion: number | null;
+    feel: string | null;
+    debriefState: string | null;
+  },
+  locale?: Locale
+): string | null {
   const parts: string[] = [];
   if (a.perceivedExertion != null) {
     parts.push(`RPE ${Math.round(a.perceivedExertion)}`);
   }
   if (a.feel) parts.push(`felt ${a.feel}`);
   if (parts.length > 0) return parts.join(" · ");
-  return a.debriefState === "pending" ? "debrief pending" : null;
+  return a.debriefState === "pending"
+    ? phrase("debrief pending", locale)
+    : null;
 }
 
 /**
