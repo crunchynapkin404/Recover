@@ -48,7 +48,7 @@ export const en = {
   language: {
     title: "Language",
     description:
-      "The language of the interface and of dates and numbers. Translation is in progress: screens that are not done yet stay in English.",
+      "The language of the interface and of dates and numbers. Until you choose, Recover follows your browser's language. Text the planner and the coach write is still English.",
     choose: "Interface language",
     en: "English",
     nl: "Nederlands",

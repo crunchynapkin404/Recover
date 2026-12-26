@@ -40,3 +40,36 @@ export function isLocale(value: unknown): value is Locale {
 export function toLocale(value: unknown): Locale {
   return isLocale(value) ? value : DEFAULT_LOCALE;
 }
+
+/**
+ * The best supported locale for an Accept-Language header, for an athlete
+ * who has not chosen a language yet.
+ *
+ * Entries are taken in order of their q-value (a missing q is 1), and the
+ * first whose primary subtag is a supported locale wins: "nl-BE" is Dutch,
+ * "en-GB" is English. A header that names no supported language, or no
+ * header at all, falls back to the default.
+ */
+export function localeFromAcceptLanguage(
+  header: string | null | undefined
+): Locale {
+  if (!header) return DEFAULT_LOCALE;
+  const ranked = header
+    .split(",")
+    .map((part, index) => {
+      const [tag, ...params] = part.trim().split(";");
+      const q = params.map((p) => p.trim()).find((p) => p.startsWith("q="));
+      const weight = q ? Number(q.slice(2)) : 1;
+      return {
+        primary: tag.trim().toLowerCase().split("-")[0],
+        weight: Number.isFinite(weight) ? weight : 0,
+        index,
+      };
+    })
+    .filter((e) => e.weight > 0)
+    .sort((a, b) => b.weight - a.weight || a.index - b.index);
+  for (const entry of ranked) {
+    if (isLocale(entry.primary)) return entry.primary;
+  }
+  return DEFAULT_LOCALE;
+}

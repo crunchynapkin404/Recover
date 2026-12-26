@@ -1,19 +1,27 @@
-import { cookies } from "next/headers";
-import { LOCALE_COOKIE, toLocale, type Locale } from "./locale";
+import { cookies, headers } from "next/headers";
+import {
+  LOCALE_COOKIE,
+  isLocale,
+  localeFromAcceptLanguage,
+  type Locale,
+} from "./locale";
 import { messagesFor, type Messages } from "./messages";
 
 /**
  * The locale for this request, for server components and server actions.
  *
- * Read from the athlete's own choice only. The browser's Accept-Language is
- * deliberately NOT consulted yet: until the interface's text is translated,
- * following it would give a Dutch browser Dutch dates inside English
- * sentences. Once there is a language setting to make the choice visible,
- * Accept-Language can become the default for an athlete who has not chosen.
+ * The athlete's own choice (Settings → App → Language, kept in a cookie)
+ * always wins. Without one, the browser's Accept-Language decides, so a
+ * Dutch browser gets Dutch from the first visit, including the sign-in page
+ * where there is no setting to reach yet. Following the browser waited
+ * until every screen was translated: before that it would have put Dutch
+ * dates inside English sentences.
  */
 export async function getLocale(): Promise<Locale> {
   const store = await cookies();
-  return toLocale(store.get(LOCALE_COOKIE)?.value);
+  const chosen = store.get(LOCALE_COOKIE)?.value;
+  if (isLocale(chosen)) return chosen;
+  return localeFromAcceptLanguage((await headers()).get("accept-language"));
 }
 
 /** The interface text for this request. */
