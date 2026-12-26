@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "@/lib/i18n/client";
+import { useLocale, useMessages } from "@/lib/i18n/client";
 import { formatDate } from "@/lib/i18n/datetime";
 import { useActionState, useState, useTransition } from "react";
 import {
@@ -33,6 +33,7 @@ interface Props {
 
 export function ApiTokensCard({ tokens }: Props) {
   const locale = useLocale();
+  const m = useMessages().settings.tokens;
   const [createState, createAction, creating] = useActionState<
     TokenActionResult | null,
     FormData
@@ -62,11 +63,8 @@ export function ApiTokensCard({ tokens }: Props) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>MCP API Tokens</CardTitle>
-        <CardDescription>
-          Tokens for accessing your data via the MCP endpoint (Claude Desktop,
-          Claude Code, etc). Each token is shown once on creation.
-        </CardDescription>
+        <CardTitle>{m.title}</CardTitle>
+        <CardDescription>{m.intro}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
         {/* Existing tokens */}
@@ -84,7 +82,7 @@ export function ApiTokensCard({ tokens }: Props) {
                   </span>
                   {t.lastUsedAt && (
                     <span className="text-muted-foreground ml-2 text-label">
-                      · last used {formatDate(t.lastUsedAt, locale)}
+                      {m.lastUsed(formatDate(t.lastUsedAt, locale))}
                     </span>
                   )}
                 </div>
@@ -96,7 +94,7 @@ export function ApiTokensCard({ tokens }: Props) {
                   pending={revoking && revokingId === t.id}
                   className="text-destructive"
                 >
-                  Revoke
+                  {m.revoke}
                 </Button>
               </div>
             ))}
@@ -119,7 +117,7 @@ export function ApiTokensCard({ tokens }: Props) {
         {showToken && (
           <div className="rounded-md border border-hairline bg-success-tint p-3">
             <p className="mb-1 text-caption font-medium text-success-ink">
-              Copy this token now — it won&apos;t be shown again:
+              {m.copyNow}
             </p>
             <code className="block break-all rounded bg-surface-raised px-2 py-1 text-label">
               {showToken}
@@ -130,37 +128,35 @@ export function ApiTokensCard({ tokens }: Props) {
         {/* Create new token */}
         <form action={createAction} className="grid gap-3 border-t pt-3">
           <div className="grid gap-2">
-            <Label htmlFor="tokenLabel">Label</Label>
+            <Label htmlFor="tokenLabel">{m.label}</Label>
             <Input
               id="tokenLabel"
               name="label"
               type="text"
-              placeholder="e.g. Claude Desktop"
+              placeholder={m.labelPlaceholder}
               required
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="tokenScopes">Scopes</Label>
+            <Label htmlFor="tokenScopes">{m.scopes}</Label>
             <select
               id="tokenScopes"
               name="scopes"
               className="border-input bg-background flex h-9 w-full rounded-md border px-3 py-1 text-caption"
             >
-              <option value="read">Read only</option>
-              <option value="read|write:wellness">Read + write wellness</option>
+              <option value="read">{m.scopeRead}</option>
+              <option value="read|write:wellness">{m.scopeWellness}</option>
               <option value="read|write:wellness|write:plan|write:memory">
-                Read + write wellness, plans &amp; memory
+                {m.scopePlans}
               </option>
-              <option value="read|write:icu">
-                Write to intervals.icu (calendar, wellness, activities)
-              </option>
+              <option value="read|write:icu">{m.scopeIcu}</option>
               <option value="read|write:wellness|write:plan|write:memory|write:strava|write:icu">
-                Full access (incl. Strava descriptions &amp; intervals.icu)
+                {m.scopeFull}
               </option>
             </select>
           </div>
-          <Button type="submit" pending={creating} pendingLabel="Creating…">
-            Create token
+          <Button type="submit" pending={creating} pendingLabel={m.creating}>
+            {m.create}
           </Button>
         </form>
 

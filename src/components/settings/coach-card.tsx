@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { startTransition, useActionState, useState } from "react";
 import {
   deleteMemoryAction,
@@ -40,6 +41,7 @@ export function CoachCard({
   language,
   memories,
 }: Props) {
+  const t = useMessages().settings.coachCard;
   const [saveState, saveAction, saving] = useActionState<
     LlmActionResult | null,
     FormData
@@ -80,14 +82,10 @@ export function CoachCard({
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between gap-2">
-          <CardTitle>Coach Personality & Memory</CardTitle>
-          <Badge variant="secondary">{rows.length}/50 memories</Badge>
+          <CardTitle>{t.title}</CardTitle>
+          <Badge variant="secondary">{t.count(rows.length)}</Badge>
         </div>
-        <CardDescription>
-          Pick how the coach talks to you, and review what it remembers.
-          Memories are saved when you tell the coach something durable — or
-          removed here.
-        </CardDescription>
+        <CardDescription>{t.intro}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-6">
         <form
@@ -108,7 +106,7 @@ export function CoachCard({
           }}
           className="grid gap-2"
         >
-          <Label htmlFor="personality">Personality</Label>
+          <Label htmlFor="personality">{t.personality}</Label>
           <div className="flex gap-2">
             <select
               id="personality"
@@ -122,21 +120,19 @@ export function CoachCard({
               className="border-input bg-background flex h-9 w-full rounded-md border px-3 py-1 text-caption"
               disabled={!configured}
             >
-              <option value="analytical">Analytical — numbers first</option>
-              <option value="encouraging">Encouraging — warm (default)</option>
-              <option value="direct">Direct — blunt and brief</option>
+              <option value="analytical">{t.analytical}</option>
+              <option value="encouraging">{t.encouraging}</option>
+              <option value="direct">{t.direct}</option>
             </select>
             <Button type="submit" disabled={saving || !configured}>
-              {saving ? "Saving…" : "Save"}
+              {saving ? t.saving : t.save}
             </Button>
           </div>
           {!configured && (
-            <p className="text-muted-foreground text-label">
-              Configure the AI coach above to enable personality and memory.
-            </p>
+            <p className="text-muted-foreground text-label">{t.needsCoach}</p>
           )}
 
-          <Label htmlFor="language">Coaching language</Label>
+          <Label htmlFor="language">{t.language}</Label>
           <select
             id="language"
             name="language"
@@ -147,7 +143,7 @@ export function CoachCard({
           >
             {SUPPORTED_COACH_LANGUAGES.map((l) => (
               <option key={l.code} value={l.code}>
-                {l.label}
+                {l.code === "auto" ? t.automatic : l.label}
               </option>
             ))}
           </select>
@@ -155,7 +151,7 @@ export function CoachCard({
 
         {rows.length > 0 && (
           <div className="grid gap-2">
-            <Label>Memories</Label>
+            <Label>{t.memories}</Label>
             <ul className="grid gap-2">
               {rows.map((m) => (
                 <li
@@ -177,14 +173,14 @@ export function CoachCard({
                         autoFocus
                       />
                       <Button size="sm" onClick={() => handleSaveEdit(m.id)}>
-                        Save
+                        {t.save}
                       </Button>
                       <Button
                         size="sm"
                         variant="ghost"
                         onClick={() => setEditingId(null)}
                       >
-                        Cancel
+                        {t.cancel}
                       </Button>
                     </>
                   ) : (
@@ -203,7 +199,7 @@ export function CoachCard({
                           setDraft(m.content);
                         }}
                       >
-                        Edit
+                        {t.edit}
                       </Button>
                       <Button
                         size="sm"
@@ -211,7 +207,7 @@ export function CoachCard({
                         className="text-destructive"
                         onClick={() => handleDelete(m.id)}
                       >
-                        Delete
+                        {t.delete}
                       </Button>
                     </>
                   )}
