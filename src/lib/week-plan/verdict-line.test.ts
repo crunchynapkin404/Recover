@@ -473,3 +473,25 @@ describe("verdictLine", () => {
     expect(v?.emphasis).toBeNull();
   });
 });
+
+describe("verdictLine in Dutch", () => {
+  it("starts with a capital although Dutch weekday names are lower case", () => {
+    const line = verdictLine({
+      openDay: {
+        date: "2026-12-26",
+        status: "planned",
+        workouts: [{ purpose: "long" }],
+        restIntent: null,
+      } as never,
+      band: "amber",
+      readiness: 57,
+      todayYmd: "2026-12-26",
+      readinessDate: "2026-12-26",
+      locale: "nl",
+    });
+    expect(line?.text).toBe(
+      "Zaterdag is je lange training — je readiness is vandaag matig."
+    );
+    expect(line?.emphasis).toBe("je readiness is vandaag matig");
+  });
+});

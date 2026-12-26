@@ -1,6 +1,7 @@
 "use client";
 
-import { useMessages } from "@/lib/i18n/client";
+import { useLocale, useMessages } from "@/lib/i18n/client";
+import { workoutName, workoutWhy } from "@/lib/i18n/workouts";
 import { useActionState, useMemo, useState } from "react";
 import {
   pickWorkoutAction,
@@ -43,6 +44,7 @@ export function WorkoutPicker({
   warning: string | null;
 }) {
   const m = useMessages().train.picker;
+  const locale = useLocale();
   const purposes: Record<string, string> = m.purposes;
   const [purpose, setPurpose] = useState<string>("all");
   const [family, setFamily] = useState<string>("all");
@@ -169,7 +171,9 @@ export function WorkoutPicker({
                 className="flex w-full flex-col gap-1 text-left"
               >
                 <span className="flex items-baseline justify-between gap-2">
-                  <span className="text-body font-bold">{w.name}</span>
+                  <span className="text-body font-bold">
+                    {workoutName(w.name, locale)}
+                  </span>
                   <span className="shrink-0 text-label text-ink-muted">
                     {purposes[w.purpose] ?? w.purpose}
                   </span>
@@ -193,7 +197,9 @@ export function WorkoutPicker({
                   <input type="hidden" name="date" value={date} />
                   <input type="hidden" name="today" value={today} />
                   <input type="hidden" name="workoutId" value={w.id} />
-                  <p className="text-caption text-ink-muted">{w.why}</p>
+                  <p className="text-caption text-ink-muted">
+                    {workoutWhy(w.why, locale)}
+                  </p>
                   <label
                     className="text-label text-ink-muted"
                     htmlFor={`mins-${w.id}`}

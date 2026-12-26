@@ -1,5 +1,6 @@
 "use client";
 
+import { phrase } from "@/lib/i18n/phrases";
 import { useLocale, useMessages } from "@/lib/i18n/client";
 import { formatDate } from "@/lib/i18n/datetime";
 /**
@@ -113,7 +114,7 @@ export function PlanPreviewCard({
         } else if (result.reason === "not_found") {
           setActionError(m.stale);
         } else {
-          setActionError(REFUSAL_TEXT[result.reason]);
+          setActionError(phrase(REFUSAL_TEXT[result.reason], locale));
         }
       } catch {
         setActionError(m.failed);
@@ -273,7 +274,7 @@ export function PlanPreviewCard({
         <ul className="mb-4 space-y-1.5">
           {preview.warnings.map((w) => (
             <li key={w} className="text-label leading-relaxed text-chart-3">
-              {WARNING_TEXT[w]}
+              {phrase(WARNING_TEXT[w], locale)}
             </li>
           ))}
         </ul>

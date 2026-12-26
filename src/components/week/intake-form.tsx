@@ -168,7 +168,7 @@ export function IntakeForm({
           removes the inversion outright rather than relying on the band's
           blur to paper over it. */}
       <p className="mb-2 text-center text-label text-ink-muted">
-        {m.total(formatAvailability(totalMins), weekLabel)}
+        {m.total(formatAvailability(totalMins, all.train.restWord), weekLabel)}
       </p>
       {warning && (
         <p className="mb-5 text-center text-label leading-relaxed text-chart-3">

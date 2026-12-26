@@ -193,6 +193,37 @@ export const en = {
     },
   },
   train: {
+    /** The one-line verdict over the week: what the open day is, and whether today's readiness agrees. */
+    verdict: {
+      race: (day: string, past: boolean): string =>
+        `${day} ${past ? "was" : "is"} race day`,
+      single: (day: string, past: boolean, session: string): string =>
+        `${day} ${past ? "was" : "is"} ${session}`,
+      several: (day: string, past: boolean, n: number): string =>
+        `${day} ${past ? "had" : "has"} ${n} sessions`,
+      missed: (day: string) => `${day}'s plan was missed`,
+      restToday: "Nothing planned today — that's the plan",
+      restDay: (day: string) => `${day} is a rest day — that's the plan`,
+      nothingToday: "Nothing planned today",
+      nothingFor: (day: string) => `Nothing planned for ${day}`,
+      aSession: "a session",
+      sessions: {
+        long: "your long one",
+        threshold: "a threshold session",
+        vo2max: "an interval session",
+        recovery: "an easy one",
+        aerobic_base: "an endurance session",
+        brick: "a brick",
+        strength: "a strength session",
+      },
+      claims: {
+        green: "you're ready for it",
+        amber: "readiness is moderate today",
+        red: "readiness is low today",
+      },
+    },
+    /** A day or a week with no time available. */
+    restWord: "Rest",
     title: "Train",
     sections: "Train sections",
     tabs: {
@@ -329,6 +360,9 @@ export const en = {
         `Couldn't change the ${subject}. Nothing was changed — try again.`,
     },
     fuelling: {
+      lineSessions: (n: number) => `Fuelling: ${n} sessions`,
+      lineCarbs: (min: number, max: number) =>
+        `Fuelling: ${min}-${max} g carbs before`,
       detail: "Session fuelling detail",
       confidence: { high: "high", medium: "medium", low: "low" },
       before: "Before:",

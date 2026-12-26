@@ -468,6 +468,7 @@ export async function WeekTab({
         readiness,
         todayYmd,
         readinessDate,
+        locale,
       })
     : null;
 

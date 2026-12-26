@@ -339,7 +339,7 @@ function DayTrack({
             deliberate choice, so this span is the only place the athlete can
             read when they said they were free. */}
         <span className="min-w-0 flex-1 text-label text-ink-secondary">
-          {formatBlocks(blocks)}
+          {formatBlocks(blocks, all.train.restWord)}
         </span>
         {/* A MARK, NOT A CONTROL (slice 6). This was a button reading
             "Pinned ×", one per day and up to seven on one sheet — the largest
@@ -524,7 +524,9 @@ function DayTrack({
                 onClick={() => onOpenDay(day)}
                 className="scroll-mb-52 rounded-full border border-accent bg-surface-overlay px-2 py-0.5 text-label font-bold text-accent"
               >
-                {m.setATime(formatAvailability(blockMins(b)))}
+                {m.setATime(
+                  formatAvailability(blockMins(b), all.train.restWord)
+                )}
               </button>
             </li>
           ))}
