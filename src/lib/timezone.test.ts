@@ -6,6 +6,10 @@ import {
   shiftYmd,
   todayYmd,
   ymdInZone,
+  hourInZone,
+  minuteOfDayInZone,
+  weekdayOfYmd,
+  mondayOfYmd,
 } from "./timezone";
 
 describe("ymdInZone", () => {
@@ -83,5 +87,45 @@ describe("the seam", () => {
     const now = new Date();
     const local = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     expect(todayYmd(serverTimezone(), now)).toBe(local);
+  });
+});
+
+describe("the wall clock in a zone", () => {
+  const instant = new Date("2026-12-26T23:30:00Z");
+
+  it("reads the hour and minute where the athlete is", () => {
+    expect(hourInZone(instant, "UTC")).toBe(23);
+    expect(hourInZone(instant, "Europe/Amsterdam")).toBe(0);
+    expect(minuteOfDayInZone(instant, "Europe/Amsterdam")).toBe(30);
+    expect(minuteOfDayInZone(instant, "America/New_York")).toBe(18 * 60 + 30);
+    expect(minuteOfDayInZone(instant, "Asia/Kolkata")).toBe(5 * 60);
+  });
+
+  it("calls midnight 0, never 24", () => {
+    const midnight = new Date("2026-06-15T00:00:00Z");
+    expect(hourInZone(midnight, "UTC")).toBe(0);
+    expect(minuteOfDayInZone(midnight, "UTC")).toBe(0);
+  });
+
+  it("agrees with the local getters the rest of the engine uses", () => {
+    const now = new Date();
+    expect(minuteOfDayInZone(now, serverTimezone())).toBe(
+      now.getHours() * 60 + now.getMinutes()
+    );
+  });
+});
+
+describe("weekdays of a day string", () => {
+  it("numbers them as Date#getDay does", () => {
+    expect(weekdayOfYmd("2026-12-27")).toBe(0); // Sunday
+    expect(weekdayOfYmd("2026-12-21")).toBe(1); // Monday
+    expect(weekdayOfYmd("2026-12-26")).toBe(6); // Saturday
+  });
+
+  it("finds the Monday on or before a day", () => {
+    expect(mondayOfYmd("2026-12-21")).toBe("2026-12-21");
+    expect(mondayOfYmd("2026-12-26")).toBe("2026-12-21");
+    expect(mondayOfYmd("2026-12-27")).toBe("2026-12-21");
+    expect(mondayOfYmd("2027-01-01")).toBe("2026-12-28");
   });
 });

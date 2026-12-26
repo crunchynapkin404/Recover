@@ -81,3 +81,43 @@ export function daysAgoYmd(
 ): string {
   return shiftYmd(todayYmd(timeZone, now), -n);
 }
+
+const clockFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function clockFormatterFor(timeZone: string): Intl.DateTimeFormat {
+  let f = clockFormatters.get(timeZone);
+  if (!f) {
+    // en-CA with hourCycle h23 gives 00–23; parts are read by type below.
+    f = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      hourCycle: "h23",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    clockFormatters.set(timeZone, f);
+  }
+  return f;
+}
+
+/** Minutes since local midnight (0–1439) that `instant` reads in `timeZone`. */
+export function minuteOfDayInZone(instant: Date, timeZone: string): number {
+  const parts = clockFormatterFor(timeZone).formatToParts(instant);
+  const get = (type: string) =>
+    Number(parts.find((p) => p.type === type)!.value);
+  return get("hour") * 60 + get("minute");
+}
+
+/** The hour (0–23) that `instant` reads on a wall clock in `timeZone`. */
+export function hourInZone(instant: Date, timeZone: string): number {
+  return Math.floor(minuteOfDayInZone(instant, timeZone) / 60);
+}
+
+/** Day of the week of a day string: 0 is Sunday, as `Date#getDay`. No clock. */
+export function weekdayOfYmd(ymd: string): number {
+  return new Date(`${ymd}T00:00:00Z`).getUTCDay();
+}
+
+/** The Monday on or before a day string. No clock. */
+export function mondayOfYmd(ymd: string): string {
+  return shiftYmd(ymd, -((weekdayOfYmd(ymd) + 6) % 7));
+}
