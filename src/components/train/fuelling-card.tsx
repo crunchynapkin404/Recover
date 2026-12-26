@@ -1,3 +1,5 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
 import type { ScheduledWorkout } from "@/lib/week-plan/types";
 import { fuellingFromSession } from "@/lib/fuelling/from-session";
 import { fuellingSummary } from "@/lib/fuelling/summary";
@@ -23,17 +25,22 @@ export function FuellingLine({
   workouts,
   bodyMassKg,
   href,
+  locale,
 }: {
   workouts: ScheduledWorkout[];
   bodyMassKg: number | null;
   href: string;
+  locale?: Locale;
 }) {
   const summary = fuellingSummary(workouts, bodyMassKg);
   if (!summary) return null;
   return (
     <div className="mb-4 flex items-center justify-between gap-2 px-1">
       <p className="truncate text-label text-ink-secondary">{summary}</p>
-      <DisclosureLink href={href} label="Session fuelling detail" />
+      <DisclosureLink
+        href={href}
+        label={messagesFor(locale).train.fuelling.detail}
+      />
     </div>
   );
 }
@@ -46,11 +53,14 @@ export function FuellingLine({
 export function FuellingDetail({
   workouts,
   bodyMassKg,
+  locale,
 }: {
   workouts: ScheduledWorkout[];
   bodyMassKg: number | null;
+  locale?: Locale;
 }) {
   if (workouts.length === 0) return null;
+  const m = messagesFor(locale).train.fuelling;
 
   return (
     <div className="space-y-3">
@@ -70,7 +80,7 @@ export function FuellingDetail({
                   guidance.confidence
                 )}`}
               >
-                {guidance.confidence}
+                {m.confidence[guidance.confidence]}
               </span>
             </div>
 
@@ -85,29 +95,31 @@ export function FuellingDetail({
             <div className="space-y-1.5 text-label text-ink-muted">
               <p>
                 <span className="font-semibold text-ink-secondary">
-                  Before:
+                  {m.before}
                 </span>{" "}
-                {range(guidance.before.carbsG, "g carbs")} ·{" "}
+                {range(guidance.before.carbsG, m.carbs)} ·{" "}
                 {guidance.before.note}
               </p>
               <p>
                 <span className="font-semibold text-ink-secondary">
-                  During:
+                  {m.during}
                 </span>{" "}
-                {range(guidance.during.carbsPerHourG, "g carbs/h")} and{" "}
-                {range(guidance.during.fluidMlPerHour, "ml fluid/h")}
+                {range(guidance.during.carbsPerHourG, m.carbsPerHour)} {m.and}{" "}
+                {range(guidance.during.fluidMlPerHour, m.fluidPerHour)}
               </p>
               <p>
-                <span className="font-semibold text-ink-secondary">After:</span>{" "}
-                {range(guidance.after.carbsG, "g carbs")} and{" "}
-                {range(guidance.after.proteinG, "g protein")} ·{" "}
+                <span className="font-semibold text-ink-secondary">
+                  {m.after}
+                </span>{" "}
+                {range(guidance.after.carbsG, m.carbs)} {m.and}{" "}
+                {range(guidance.after.proteinG, m.protein)} ·{" "}
                 {guidance.after.note}
               </p>
             </div>
 
             {guidance.assumptions.length > 0 && (
               <p className="mt-2 text-label text-ink-muted">
-                Assumptions: {guidance.assumptions.join("; ")}
+                {m.assumptions} {guidance.assumptions.join("; ")}
               </p>
             )}
           </article>

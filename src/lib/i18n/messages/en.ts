@@ -290,6 +290,146 @@ export const en = {
           `Show all ${days} days${provisional ? " (provisional)" : ""} →`,
       },
     },
+    actions: {
+      errInvalid:
+        "That move isn't allowed — a day involved may already hold two sessions, or the target day may be taken, unavailable, or too close to another hard session.",
+      errNoOpenWeek: "No open week to change right now.",
+      errGeneric: "Could not apply the change.",
+      cappedNote:
+        "Projection ends at plan end, before race day — it is not a race-day figure.",
+      moved: "Moved.",
+      swapped: "Swapped.",
+      form: (raceDay: boolean, before: number, after: number, band: string) =>
+        `${raceDay ? "Race-day form" : "Week-end form"}: ${before} → ${after} TSB (${band})`,
+      loadChange: (delta: number) => `Load change: ${delta}`,
+      confirm: "Confirm",
+      close: "Close",
+      cancel: "Cancel",
+      planChange: "Plan change",
+      move: "Move",
+      swap: "Swap",
+      skip: "Skip",
+      targetDay: "Target day",
+      targetDayPlaceholder: "Target day…",
+      whatIf: "What if?",
+      noTimeToday: "No time today",
+      sending: "Sending…",
+      send: "Send to intervals.icu",
+      resend: "Re-send to intervals.icu",
+      style: "Style",
+      styles: { balanced: "Balanced", block_lite: "Block-lite" },
+      season: "Season",
+      seasonModes: { normal: "Normal", off_season: "Off-season" },
+      startReentry: "Start re-entry",
+      reentryWeek: (n: 1 | 2) => `Re-entry week ${n}`,
+      subjects: { planStyle: "plan style", seasonMode: "season mode" },
+      quickNoPlan: "There's no active plan to change. Nothing was changed.",
+      quickFailed: (subject: string) =>
+        `Couldn't change the ${subject}. Nothing was changed — try again.`,
+    },
+    fuelling: {
+      detail: "Session fuelling detail",
+      confidence: { high: "high", medium: "medium", low: "low" },
+      before: "Before:",
+      during: "During:",
+      after: "After:",
+      and: "and",
+      carbs: "g carbs",
+      carbsPerHour: "g carbs/h",
+      fluidPerHour: "ml fluid/h",
+      protein: "g protein",
+      assumptions: "Assumptions:",
+    },
+    rationale: {
+      title: "Why this week",
+      /** `article` is "a" or "an", chosen for how the hours figure is said. */
+      plannedAgainst: (planned: string, article: string, target: string) =>
+        `${planned} planned against ${article} ${target} target.`,
+      lead: {
+        race: (race: string | null, hours: string) =>
+          `${race ?? "Your event"} asks about ${hours} a week.`,
+        ceiling: (hours: string) =>
+          `Your current training capacity calls for about ${hours} a week.`,
+        floor: (hours: string) =>
+          `Staying at maintenance calls for about ${hours} a week.`,
+        fallback: (hours: string) =>
+          `Your plan calls for about ${hours} a week.`,
+      },
+      noTime: "Your calendar offered no time at all this week.",
+      offersRace: (hours: string) =>
+        `Your calendar offers ${hours} — enough to ride it, not race it.`,
+      offersInstead: (hours: string) =>
+        `Your calendar offers ${hours} instead.`,
+    },
+    eventReadiness: {
+      verdict: {
+        ready: "You are ready for this.",
+        on_track: "On track — the plan gets you there.",
+        tight: "Tight. One missed week and it slips.",
+        not_realistic: "Not realistic from here.",
+      },
+      longest: {
+        Bike: "longest ride",
+        Run: "longest run",
+        Triathlon: "longest bike leg",
+      },
+      verb: { Bike: "ride", Run: "run", Triathlon: "race" },
+      weeks: (n: number) => (n === 1 ? "1 week" : `${n} weeks`),
+      noDemand: "No demand figure yet.",
+      noVerdict: "No verdict yet.",
+      asks: (
+        weekly: string,
+        longestNoun: string,
+        longest: string,
+        togo: string
+      ) =>
+        `Asks about ${weekly} a week, and a ${longestNoun} of about ${longest}. ${togo} to go.`,
+      gapKnown: (needed: string, available: string, verb: string) =>
+        `Closing the gap needs ${needed} of steady building, and there are ${available}. You can still ${verb} it — go in knowing what it asks.`,
+      gapUnknown: (verb: string) =>
+        `There is no recent training here to build from, so there is no honest estimate of how long closing the gap would take. You can still ${verb} it — go in knowing what it asks.`,
+      averageDay:
+        "Reasoning from an average day — add per-day distance and climbing to this event for a sharper longest-ride target.",
+    },
+    availability: {
+      thisWeekHeading: "This week's availability",
+      nextWeekHeading: "Next week's availability",
+      thisWeek: "This week",
+      nextWeek: "Next week",
+      thisWeekLower: "this week",
+      nextWeekLower: "next week",
+      weekChoice: "Availability week",
+      intro: "When you can train — the week plans itself around these blocks.",
+      total: (time: string, week: string) => `${time} ${week}`,
+      losing: (maintenance: string, ctl: number, week: string) =>
+        `That's under the ${maintenance} it takes to hold your fitness — CTL is projected to fall to about ${ctl} ${week}.`,
+      holding: (week: string, target: string) =>
+        `Enough to hold your fitness, not to build it — ${week}'s plan asks for about ${target}.`,
+      restoring: "Restoring…",
+      backToStandardWeek: "Back to your standard week",
+      backToStandardDay: "Back to your standard day",
+      confirmWeek: "Confirm week",
+      standardTitle: "Your standard week",
+      standardIntro:
+        "The time you normally have. Any single day you change from the week view overrides this — and keeps overriding it.",
+      standardTotal: (time: string) => `${time} in a standard week`,
+      addBlockOn: (day: string) => `Add a block on ${day}`,
+      editPrecisely: (day: string) => `Edit ${day} precisely`,
+      noTimeSet: "No time set",
+      setTimeFor: (block: string) => `Set a time for ${block}`,
+      setATime: (time: string) => `${time} · set a time`,
+      energy: { easy: "Easy", normal: "Normal", full: "Full gas" },
+      close: "Close",
+      done: "Done",
+      dialog: (day: string) => `Availability for ${day}`,
+      restDay: "Rest — no time set for this day.",
+      blockStart: (n: number) => `Block ${n} start time`,
+      blockEnd: (n: number) => `Block ${n} end time`,
+      blockRemove: (n: number) => `Remove block ${n}`,
+      blockEnergy: (n: number) => `Block ${n} energy`,
+      blockSports: (n: number) => `Block ${n} sports`,
+      addBlock: "Add a block",
+    },
     fitness: {
       fitness: "Fitness",
       fatigue: "Fatigue",

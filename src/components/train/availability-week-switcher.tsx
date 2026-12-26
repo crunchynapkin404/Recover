@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useState } from "react";
 import type { AvailabilityBlock } from "@/lib/availability/types";
 import type { Verdict } from "@/lib/week-plan/ctl-projection";
@@ -68,9 +69,12 @@ interface Props {
 
 export type { Props as AvailabilityWeekSwitcherProps };
 
-const OPTIONS: { mode: AvailabilityWeekMode; label: string }[] = [
-  { mode: "this", label: "This week" },
-  { mode: "next", label: "Next week" },
+const OPTIONS: {
+  mode: AvailabilityWeekMode;
+  label: "thisWeek" | "nextWeek";
+}[] = [
+  { mode: "this", label: "thisWeek" },
+  { mode: "next", label: "nextWeek" },
 ];
 
 /**
@@ -128,12 +132,13 @@ export function AvailabilityWeekSwitcher({
   action,
 }: Props) {
   const [mode, setMode] = useState<AvailabilityWeekMode>(initialMode);
+  const m = useMessages().train.availability;
 
   return (
     <div>
       <div
         role="group"
-        aria-label="Availability week"
+        aria-label={m.weekChoice}
         className="mb-3 flex justify-center gap-1 rounded-full border border-hairline bg-surface-selected p-1"
       >
         {OPTIONS.map((opt) => (
@@ -148,14 +153,14 @@ export function AvailabilityWeekSwitcher({
                 : "text-ink-muted hover:text-ink-secondary"
             }`}
           >
-            {opt.label}
+            {m[opt.label]}
           </button>
         ))}
       </div>
 
       <div hidden={mode !== "this"}>
         <IntakeForm
-          heading="This week's availability"
+          heading={m.thisWeekHeading}
           resolved={thisWeek.resolved}
           dates={thisWeek.dates}
           overrideDates={thisWeek.overrideDates}
@@ -167,7 +172,7 @@ export function AvailabilityWeekSwitcher({
       </div>
       <div hidden={mode !== "next"}>
         <IntakeForm
-          heading="Next week's availability"
+          heading={m.nextWeekHeading}
           resolved={nextWeek.resolved}
           dates={nextWeek.dates}
           overrideDates={nextWeek.overrideDates}
