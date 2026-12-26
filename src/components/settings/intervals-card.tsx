@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "@/lib/i18n/client";
+import { useLocale, useMessages } from "@/lib/i18n/client";
 import { formatDateTime, formatTime } from "@/lib/i18n/datetime";
 import { useActionState, useState, useTransition } from "react";
 import {
@@ -40,6 +40,8 @@ interface Props {
 
 export function IntervalsCard({ connection }: Props) {
   const locale = useLocale();
+  const all = useMessages().settings.connectors;
+  const m = all.intervals;
   const [connectState, connectAction, connecting] = useActionState<
     ActionResult | null,
     FormData
@@ -79,26 +81,26 @@ export function IntervalsCard({ connection }: Props) {
                 connection.status === "active" ? "secondary" : "destructive"
               }
             >
-              {connection.status === "active" ? "Connected" : connection.status}
+              {connection.status === "active"
+                ? all.connected
+                : connection.status}
             </Badge>
           )}
         </div>
         <CardDescription>
-          {connection
-            ? `Connected as ${connection.athleteName}. Wellness (HRV, resting HR, sleep) and activities sync from here.`
-            : "Recover pulls your wellness and activities from intervals.icu. Find your API key under intervals.icu → Settings → Developer."}
+          {connection ? m.connectedIntro(connection.athleteName) : m.intro}
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
         {!connection && (
           <form action={connectAction} className="grid gap-3">
             <div className="grid gap-2">
-              <Label htmlFor="intervals-api-key">API key</Label>
+              <Label htmlFor="intervals-api-key">{m.apiKey}</Label>
               <Input
                 id="intervals-api-key"
                 name="apiKey"
                 type="password"
-                placeholder="e.g. 1a2b3c4d5e6f…"
+                placeholder={m.apiKeyPlaceholder}
                 autoComplete="off"
                 required
               />
@@ -106,9 +108,9 @@ export function IntervalsCard({ connection }: Props) {
             <Button
               type="submit"
               pending={connecting}
-              pendingLabel="Validating…"
+              pendingLabel={m.validating}
             >
-              Connect intervals.icu
+              {m.connect}
             </Button>
           </form>
         )}
@@ -118,10 +120,10 @@ export function IntervalsCard({ connection }: Props) {
             <Button
               disabled={pending}
               pending={pending && busy === "sync"}
-              pendingLabel="Syncing…"
+              pendingLabel={m.syncing}
               onClick={() => run("sync", syncNow)}
             >
-              Sync now
+              {m.syncNow}
             </Button>
             <Button
               variant="outline"
@@ -129,7 +131,7 @@ export function IntervalsCard({ connection }: Props) {
               pending={pending && busy === "disconnect"}
               onClick={() => run("disconnect", disconnectIntervals)}
             >
-              Disconnect
+              {all.disconnect}
             </Button>
             <Button
               variant="outline"
@@ -139,15 +141,13 @@ export function IntervalsCard({ connection }: Props) {
               // Explicit, because the idle label is already "Backfilling…"
               // when the SERVER has a backfill running — the default would
               // append a second ellipsis to it.
-              pendingLabel="Starting backfill…"
+              pendingLabel={m.startingBackfill}
             >
-              {connection.backfillRunning
-                ? "Backfilling…"
-                : "Backfill full history"}
+              {connection.backfillRunning ? m.backfilling : m.backfill}
             </Button>
             <div className="flex items-center gap-2">
               <Label htmlFor="wellness-interval" className="text-label">
-                Wellness sync
+                {m.wellnessSync}
               </Label>
               <select
                 id="wellness-interval"
@@ -161,21 +161,22 @@ export function IntervalsCard({ connection }: Props) {
                   );
                 }}
               >
-                <option value="0">Daily only</option>
-                <option value="60">Every 60 min</option>
-                <option value="30">Every 30 min</option>
-                <option value="15">Every 15 min</option>
+                <option value="0">{m.dailyOnly}</option>
+                <option value="60">{m.every(60)}</option>
+                <option value="30">{m.every(30)}</option>
+                <option value="15">{m.every(15)}</option>
               </select>
             </div>
             {connection.lastWellnessPollAt && (
               <span className="text-label text-ink-muted">
-                Wellness checked:{" "}
-                {formatTime(connection.lastWellnessPollAt, locale)}
+                {m.wellnessChecked(
+                  formatTime(connection.lastWellnessPollAt, locale)
+                )}
               </span>
             )}
             {connection.lastSyncAt && (
               <span className="text-caption text-muted-foreground">
-                Last sync: {formatDateTime(connection.lastSyncAt, locale)}
+                {m.lastSync(formatDateTime(connection.lastSyncAt, locale))}
               </span>
             )}
           </div>
@@ -183,7 +184,7 @@ export function IntervalsCard({ connection }: Props) {
 
         {connection?.lastError && (
           <p className="text-caption text-destructive">
-            Last error: {connection.lastError}
+            {all.lastError(connection.lastError)}
           </p>
         )}
         {message && (
@@ -196,18 +197,8 @@ export function IntervalsCard({ connection }: Props) {
         )}
       </CardContent>
       <CardFooter className="flex flex-col items-start gap-2">
-        <p className="text-label text-muted-foreground">
-          Your API key is stored encrypted (AES-256-GCM) and only used to read
-          wellness and activity data.
-        </p>
-        <p className="text-label text-muted-foreground">
-          Backfilling fetches your full wellness history from intervals.icu, not
-          just the last year — it skips years where intervals.icu has no real
-          data of yours, just its own calculated fitness numbers. It runs in the
-          background and takes a few minutes. Recovery scores may shift
-          afterwards, because older history changes the baselines they are
-          measured against.
-        </p>
+        <p className="text-label text-muted-foreground">{m.keyNote}</p>
+        <p className="text-label text-muted-foreground">{m.backfillNote}</p>
       </CardFooter>
     </Card>
   );

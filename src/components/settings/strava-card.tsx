@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useEffect, useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import {
@@ -22,6 +23,7 @@ import {
   connectorCtaClass,
   connectorBadgeClass,
   mechanismNoteId,
+  connectErrorMessage,
 } from "./connector-card";
 
 interface Props {
@@ -38,14 +40,6 @@ interface Props {
   errorParam?: string;
 }
 
-const ERROR_MESSAGES: Record<string, string> = {
-  denied: "You declined the Strava authorization.",
-  state_mismatch: "Sign-in state didn't match — try connecting again.",
-  rejected:
-    "Strava rejected the app credentials. Check STRAVA_CLIENT_ID/SECRET.",
-  failed: "Connecting to Strava failed. Try again.",
-};
-
 export function StravaCard({
   configured,
   connection,
@@ -53,6 +47,7 @@ export function StravaCard({
   descriptionFields,
   errorParam,
 }: Props) {
+  const m = useMessages().settings.connectors;
   const [result, setResult] = useState<ActionResult | null>(null);
   const [pending, startTransition] = useTransition();
   // Sync and Disconnect share one transition flag; without a name, both would
@@ -106,8 +101,13 @@ export function StravaCard({
           ok: result?.ok ?? false,
           message:
             result?.message ??
-            (errorParam ? ERROR_MESSAGES[errorParam] : null) ??
-            `Last error: ${connection?.lastError}`,
+            connectErrorMessage(
+              m,
+              errorParam,
+              "Strava",
+              "STRAVA_CLIENT_ID/SECRET"
+            ) ??
+            m.lastError(connection?.lastError),
         }
       : null;
 
@@ -118,13 +118,13 @@ export function StravaCard({
       glyph="↗"
       subtitle={
         connection
-          ? `Connected as ${connection.athleteName}`
+          ? m.connectedAs(connection.athleteName)
           : // What it brings, not whether it is on — the Connect pill beside
             // this line already says that, and the other four connectors all
             // name their data here. Accurate to src/lib/connectors/strava.ts,
             // which maps average_watts and average_heartrate off each
             // activity.
-            "Activities, power, heart rate"
+            m.strava.brings
       }
       // Only while it is genuinely connectable: with the client id unset
       // the action is a "Set X_CLIENT_ID" badge, and describing a redirect
@@ -141,7 +141,7 @@ export function StravaCard({
               onClick={() => run("sync", stravaSyncNow)}
               className={connectorPillClass}
             >
-              Sync
+              {m.sync}
             </PendingButton>
             <PendingButton
               type="button"
@@ -150,7 +150,7 @@ export function StravaCard({
               onClick={() => run("disconnect", stravaDisconnect)}
               className={connectorGhostClass}
             >
-              Disconnect
+              {m.disconnect}
             </PendingButton>
           </div>
         ) : configured ? (
@@ -159,10 +159,12 @@ export function StravaCard({
             aria-describedby={mechanismNoteId("Strava")}
             className={connectorCtaClass}
           >
-            Connect
+            {m.connect}
           </a>
         ) : (
-          <span className={connectorBadgeClass}>Set STRAVA_CLIENT_ID</span>
+          <span className={connectorBadgeClass}>
+            {m.setEnv("STRAVA_CLIENT_ID")}
+          </span>
         )
       }
     >
@@ -185,14 +187,12 @@ export function StravaCard({
         // `border-hairline bg-surface-overlay` groups the row exactly as
         // the old box did, without a second hue fighting the button.
         <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-hairline bg-surface-overlay p-3">
-          <p className="text-label text-ink-secondary">
-            Upgrade Strava connection for AI descriptions
-          </p>
+          <p className="text-label text-ink-secondary">{m.strava.upgrade}</p>
           <a
             href="/api/connections/strava"
             className="shrink-0 rounded-full bg-accent px-3 py-1.5 text-label font-bold uppercase tracking-wider text-accent-foreground transition-colors hover:opacity-90"
           >
-            Reconnect
+            {m.strava.reconnect}
           </a>
         </div>
       )}
@@ -200,9 +200,9 @@ export function StravaCard({
       {connection?.writeEnabled && (
         <label className="mt-3 flex items-center justify-between gap-3 border-t border-hairline pt-3 text-caption font-medium">
           <span className="flex flex-col">
-            <span>Auto-describe new activities on Strava</span>
+            <span>{m.strava.autoDescribe}</span>
             <span className="text-label font-bold uppercase text-ink-muted">
-              Uses intervals.icu metrics — never reads your Strava data
+              {m.strava.autoDescribeDetail}
             </span>
           </span>
           <input
@@ -214,7 +214,7 @@ export function StravaCard({
               startTransition(() => setAutoDescribeStrava(next));
             }}
             className="h-5 w-5 shrink-0 accent-emerald-500"
-            aria-label="Auto-describe new activities on Strava"
+            aria-label={m.strava.autoDescribe}
           />
         </label>
       )}
@@ -222,7 +222,7 @@ export function StravaCard({
       {connection?.writeEnabled && auto && (
         <div className="mt-3 border-t border-hairline pt-3">
           <p className="text-label font-bold uppercase tracking-wider text-ink-muted">
-            Fields to include
+            {m.strava.fieldsTitle}
           </p>
 
           <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
@@ -241,20 +241,20 @@ export function StravaCard({
                   }}
                   className="h-4 w-4 shrink-0 accent-emerald-500"
                 />
-                {label}
+                {m.strava.fields[key] ?? label}
               </label>
             ))}
           </div>
 
           {noneSelected ? (
             <p role="status" className="mt-3 text-label text-warning-ink">
-              No fields selected — nothing will be published to Strava.
+              {m.strava.noneSelected}
             </p>
           ) : (
             preview && (
               <div className="mt-3">
                 <p className="text-label font-bold uppercase tracking-wider text-ink-muted">
-                  Preview {preview.sample && "(example data)"}
+                  {m.strava.preview} {preview.sample && m.strava.exampleData}
                 </p>
                 <pre className="mt-1 overflow-x-auto whitespace-pre-wrap rounded-2xl border border-hairline bg-surface-base p-3 text-label text-ink-secondary">
                   {preview.text + "\n📊 Recover"}
@@ -267,11 +267,11 @@ export function StravaCard({
 
       <div className="mt-3 border-t border-hairline pt-3">
         <p className="text-label text-ink-muted">
-          Powered by Strava. Strava data is shown here but{" "}
+          {m.strava.poweredBefore}{" "}
           <strong className="text-ink-secondary">
-            never sent to the AI coach or MCP clients
+            {m.strava.poweredStrong}
           </strong>{" "}
-          (Strava API terms).
+          {m.strava.poweredAfter}
         </p>
       </div>
     </ConnectorCard>

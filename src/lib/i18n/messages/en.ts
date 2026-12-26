@@ -1107,6 +1107,106 @@ export const en = {
       creating: "Creating…",
       add: "Add webhook",
     },
+    connectors: {
+      mechanism: {
+        redirect: (name: string) =>
+          `Sends you to ${name} to sign in, then back here.`,
+        token: (name: string) => `Stays here — you paste a token from ${name}.`,
+        push: "Stays here — you'll get a URL your iPhone pushes to, or upload an export below.",
+      },
+      connected: "Connected",
+      connectedAs: (name: string) => `Connected as ${name}`,
+      connectedAccount: (name: string | null | undefined): string =>
+        `Connected${name ? ` · ${name}` : ""}`,
+      lastError: (error: string | null | undefined) => `Last error: ${error}`,
+      sync: "Sync",
+      disconnect: "Disconnect",
+      connect: "Connect",
+      setEnv: (name: string) => `Set ${name}`,
+      errors: {
+        denied: (name: string) => `You declined the ${name} authorization.`,
+        state_mismatch: () =>
+          "Sign-in state didn't match — try connecting again.",
+        rejected: (name: string, env: string) =>
+          `${name} rejected the app credentials. Check ${env}.`,
+        failed: (name: string) => `Connecting to ${name} failed. Try again.`,
+      },
+      strava: {
+        brings: "Activities, power, heart rate",
+        upgrade: "Upgrade Strava connection for AI descriptions",
+        reconnect: "Reconnect",
+        autoDescribe: "Auto-describe new activities on Strava",
+        autoDescribeDetail:
+          "Uses intervals.icu metrics — never reads your Strava data",
+        fieldsTitle: "Fields to include",
+        fields: {
+          header: "Title header",
+          load: "Training load (TL)",
+          intensity: "Intensity (IF)",
+          trimp: "TRIMP",
+          powerHrRatio: "Pw:Hr efficiency",
+          decoupling: "Decoupling",
+          pace: "Pace (runs)",
+          carbs: "Carbs",
+          ctl: "CTL",
+        } as Record<string, string>,
+        noneSelected:
+          "No fields selected — nothing will be published to Strava.",
+        preview: "Preview",
+        exampleData: "(example data)",
+        poweredBefore: "Powered by Strava. Strava data is shown here but",
+        poweredStrong: "never sent to the AI coach or MCP clients",
+        poweredAfter: "(Strava API terms).",
+      },
+      whoop: { brings: "Recovery, HRV, staged sleep" },
+      withings: { brings: "Weight, body composition, blood pressure" },
+      oura: {
+        brings: "Staged sleep, HRV, temperature",
+        tokenPlaceholder: "Personal access token",
+        help: "Create a token at cloud.ouraring.com → Personal Access Tokens. Stored encrypted (AES-256-GCM).",
+      },
+      apple: {
+        connected: "Push via Health Auto Export",
+        brings: "Sleep, HRV, BP, body comp",
+        newUrl: "New URL",
+        disable: "Disable",
+        enable: "Enable",
+        webhookUrl:
+          "Webhook URL — paste into Health Auto Export (REST API automation)",
+        shownOnce:
+          "Shown once — copy it now. Generating a new URL invalidates the old.",
+        lastReceived: (when: string) => `Last received: ${when}`,
+        stale: (days: number) =>
+          `Nothing received for ${days} days — check the Health Auto Export automation is still running.`,
+        file: "File",
+        upload: "Upload",
+        uploadNote: "Or upload a one-off Health Auto Export JSON file.",
+      },
+      intervals: {
+        connectedIntro: (name: string) =>
+          `Connected as ${name}. Wellness (HRV, resting HR, sleep) and activities sync from here.`,
+        intro:
+          "Recover pulls your wellness and activities from intervals.icu. Find your API key under intervals.icu → Settings → Developer.",
+        apiKey: "API key",
+        apiKeyPlaceholder: "e.g. 1a2b3c4d5e6f…",
+        validating: "Validating…",
+        connect: "Connect intervals.icu",
+        syncing: "Syncing…",
+        syncNow: "Sync now",
+        startingBackfill: "Starting backfill…",
+        backfilling: "Backfilling…",
+        backfill: "Backfill full history",
+        wellnessSync: "Wellness sync",
+        dailyOnly: "Daily only",
+        every: (minutes: number) => `Every ${minutes} min`,
+        wellnessChecked: (time: string) => `Wellness checked: ${time}`,
+        lastSync: (when: string) => `Last sync: ${when}`,
+        keyNote:
+          "Your API key is stored encrypted (AES-256-GCM) and only used to read wellness and activity data.",
+        backfillNote:
+          "Backfilling fetches your full wellness history from intervals.icu, not just the last year — it skips years where intervals.icu has no real data of yours, just its own calculated fitness numbers. It runs in the background and takes a few minutes. Recovery scores may shift afterwards, because older history changes the baselines they are measured against.",
+      },
+    },
   },
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "@/lib/i18n/client";
+import { useLocale, useMessages } from "@/lib/i18n/client";
 import { formatDateTime } from "@/lib/i18n/datetime";
 import { useActionState, useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
@@ -51,6 +51,8 @@ export function AppleHealthCard({
   baseUrlConfigured,
 }: Props) {
   const locale = useLocale();
+  const all = useMessages().settings.connectors;
+  const m = all.apple;
   const [result, setResult] = useState<
     (ActionResult & { url?: string }) | null
   >(null);
@@ -95,9 +97,7 @@ export function AppleHealthCard({
       name="Apple Health"
       tone="apple"
       glyph="♥"
-      subtitle={
-        connected ? "Push via Health Auto Export" : "Sleep, HRV, BP, body comp"
-      }
+      subtitle={connected ? m.connected : m.brings}
       // The least self-evident of the six: "Enable" reads like a switch, and
       // what it actually does is mint a webhook URL for an app on a device
       // that is not this one. Only while BETTER_AUTH_URL makes that possible.
@@ -113,7 +113,7 @@ export function AppleHealthCard({
               onClick={() => run("new-url", enableAppleHealth)}
               className={connectorPillClass}
             >
-              New URL
+              {m.newUrl}
             </PendingButton>
             <PendingButton
               type="button"
@@ -122,7 +122,7 @@ export function AppleHealthCard({
               onClick={() => run("disable", disableAppleHealth)}
               className={connectorGhostClass}
             >
-              Disable
+              {m.disable}
             </PendingButton>
           </div>
         ) : baseUrlConfigured ? (
@@ -134,30 +134,30 @@ export function AppleHealthCard({
             aria-describedby={mechanismNoteId("Apple Health")}
             className={connectorCtaClass}
           >
-            Enable
+            {m.enable}
           </PendingButton>
         ) : (
-          <span className={connectorBadgeClass}>Set BETTER_AUTH_URL</span>
+          <span className={connectorBadgeClass}>
+            {all.setEnv("BETTER_AUTH_URL")}
+          </span>
         )
       }
     >
       {result?.url && (
         <div className="mt-3">
           <p className="text-label font-bold uppercase tracking-wider text-ink-muted">
-            Webhook URL — paste into Health Auto Export (REST API automation)
+            {m.webhookUrl}
           </p>
           <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-all rounded-2xl border border-hairline bg-surface-base p-3 text-label text-ink-secondary">
             {result.url}
           </pre>
-          <p className="mt-1 text-label text-warning-ink">
-            Shown once — copy it now. Generating a new URL invalidates the old.
-          </p>
+          <p className="mt-1 text-label text-warning-ink">{m.shownOnce}</p>
         </div>
       )}
 
       {connected && lastSyncAt && (
         <p className="mt-2 text-label text-ink-muted">
-          Last received: {formatDateTime(lastSyncAt, locale)}
+          {m.lastReceived(formatDateTime(lastSyncAt, locale))}
         </p>
       )}
 
@@ -167,8 +167,7 @@ export function AppleHealthCard({
           reading as healthy indefinitely. */}
       {connected && staleDays != null && (
         <p role="status" className="mt-1 text-label font-bold text-warning-ink">
-          Nothing received for {staleDays} days — check the Health Auto Export
-          automation is still running.
+          {m.stale(staleDays)}
         </p>
       )}
 
@@ -197,7 +196,7 @@ export function AppleHealthCard({
           htmlFor="apple-health-upload-file"
           className="text-label text-ink-secondary flex min-w-0 flex-1 items-center gap-2"
         >
-          <span className="shrink-0">File</span>
+          <span className="shrink-0">{m.file}</span>
           <input
             id="apple-health-upload-file"
             type="file"
@@ -211,12 +210,10 @@ export function AppleHealthCard({
           disabled={uploading}
           className="shrink-0 rounded-full border border-hairline bg-surface-overlay px-3 py-1.5 text-label font-bold uppercase tracking-wider transition-colors hover:bg-surface-selected disabled:opacity-50"
         >
-          {uploading ? "…" : "Upload"}
+          {uploading ? "…" : m.upload}
         </button>
       </form>
-      <p className="mt-1 text-label text-ink-muted">
-        Or upload a one-off Health Auto Export JSON file.
-      </p>
+      <p className="mt-1 text-label text-ink-muted">{m.uploadNote}</p>
     </ConnectorCard>
   );
 }
