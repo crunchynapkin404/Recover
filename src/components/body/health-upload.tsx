@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useActionState, useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import {
@@ -25,6 +26,7 @@ function todayYmd(): string {
  * low-confidence extractions get a second look.
  */
 export function HealthUpload() {
+  const m = useMessages().body.upload;
   const [state, action, extracting] = useActionState<
     ExtractResult | null,
     FormData
@@ -76,21 +78,18 @@ export function HealthUpload() {
     // it, and reopening rebuilds the same table from the same state.
     >
       <CollapsibleTrigger>
-        <span className="label-micro">Add a blood test</span>
+        <span className="label-micro">{m.title}</span>
       </CollapsibleTrigger>
       <CollapsiblePanel>
         <div className="p-5 pt-4">
-          <p className="text-label text-ink-muted">
-            Upload a PDF/photo or paste the values. They&apos;re extracted for
-            you to review — nothing is saved until you confirm.
-          </p>
+          <p className="text-label text-ink-muted">{m.intro}</p>
 
           {!rows && (
             <form action={action} className="mt-4 space-y-3">
               <textarea
                 name="text"
                 rows={4}
-                placeholder={"Paste lab values, e.g.\nLDL Cholesterol 95 mg/dL"}
+                placeholder={m.placeholder}
                 className="w-full rounded-xl border border-hairline bg-surface-overlay px-3 py-2 text-caption text-ink-primary"
               />
               <div className="flex items-center gap-2">
@@ -103,7 +102,7 @@ export function HealthUpload() {
                   htmlFor="health-upload-file"
                   className="flex min-w-0 flex-1 items-center gap-2 text-label text-ink-secondary"
                 >
-                  <span className="shrink-0">File</span>
+                  <span className="shrink-0">{m.file}</span>
                   <input
                     id="health-upload-file"
                     type="file"
@@ -117,7 +116,7 @@ export function HealthUpload() {
                   disabled={extracting}
                   className="shrink-0 rounded-full bg-accent px-4 py-2 text-label font-bold uppercase tracking-wider text-primary-foreground disabled:opacity-50"
                 >
-                  {extracting ? "Reading…" : "Extract"}
+                  {extracting ? m.reading : m.extract}
                 </button>
               </div>
               {state && !state.ok && (
@@ -132,17 +131,17 @@ export function HealthUpload() {
             <div className="mt-4">
               {state?.method === "text-parser" && (
                 <p className="mb-2 text-label text-chart-3">
-                  Parsed without a model — double-check the values.
+                  {m.parsedWithoutModel}
                 </p>
               )}
               <div className="overflow-x-auto">
                 <table className="w-full text-caption">
                   <thead>
                     <tr className="text-left text-label uppercase tracking-wider text-ink-muted">
-                      <th className="pb-2 pr-2 font-bold">Marker</th>
-                      <th className="pb-2 pr-2 font-bold">Value</th>
-                      <th className="pb-2 pr-2 font-bold">Unit</th>
-                      <th className="pb-2 pr-2 font-bold">Conf.</th>
+                      <th className="pb-2 pr-2 font-bold">{m.marker}</th>
+                      <th className="pb-2 pr-2 font-bold">{m.value}</th>
+                      <th className="pb-2 pr-2 font-bold">{m.unit}</th>
+                      <th className="pb-2 pr-2 font-bold">{m.confidence}</th>
                       <th className="pb-2"></th>
                     </tr>
                   </thead>
@@ -195,7 +194,7 @@ export function HealthUpload() {
                           <button
                             type="button"
                             onClick={() => remove(i)}
-                            aria-label="Remove row"
+                            aria-label={m.removeRow}
                             className="rounded px-2 py-1 text-label text-ink-muted hover:text-chart-5"
                           >
                             ✕
@@ -209,7 +208,7 @@ export function HealthUpload() {
 
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <label className="flex items-center gap-2 text-label text-ink-secondary">
-                  Measured
+                  {m.measured}
                   <input
                     type="date"
                     value={measuredAt}
@@ -221,18 +220,18 @@ export function HealthUpload() {
                   type="button"
                   onClick={save}
                   pending={saving}
-                  pendingLabel="Saving…"
+                  pendingLabel={m.saving}
                   disabled={rows.length === 0}
                   className="rounded-full bg-accent px-4 py-2 text-label font-bold uppercase tracking-wider text-primary-foreground disabled:opacity-50"
                 >
-                  {`Save ${rows.length}`}
+                  {m.save(rows.length)}
                 </PendingButton>
                 <button
                   type="button"
                   onClick={() => setRows(null)}
                   className="text-label font-bold uppercase tracking-wider text-ink-muted hover:text-ink-secondary"
                 >
-                  Discard
+                  {m.discard}
                 </button>
               </div>
             </div>

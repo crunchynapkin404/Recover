@@ -1,3 +1,5 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
 import type { TagInsight } from "@/lib/insights/correlations";
 import { correlationFigure } from "@/lib/insights/correlations";
 import { unavailableMessage } from "@/components/ui/unavailable";
@@ -8,11 +10,18 @@ import { unavailableMessage } from "@/components/ui/unavailable";
  * calibrating; a strong sample with no effect renders as a real finding —
  * they must not read alike (docs/specs/2026-08-08-uncertainty-vocabulary-design.md).
  */
-export function CorrelationRows({ insights }: { insights: TagInsight[] }) {
+export function CorrelationRows({
+  insights,
+  locale,
+}: {
+  insights: TagInsight[];
+  locale?: Locale;
+}) {
+  const m = messagesFor(locale).body.correlations;
   if (insights.length === 0) return null;
   return (
     <section className="glass mb-3 rounded-[18px] p-4">
-      <h3 className="label-micro mb-2">90-day correlations</h3>
+      <h3 className="label-micro mb-2">{m.title}</h3>
       <ul>
         {insights.map((c) => (
           <li
@@ -30,11 +39,11 @@ export function CorrelationRows({ insights }: { insights: TagInsight[] }) {
               <span className="capitalize">{c.behavior}</span>
               {c.auto && (
                 <span className="ml-1.5 text-label font-bold uppercase tracking-wider text-ink-muted">
-                  auto
+                  {m.auto}
                 </span>
               )}
             </span>
-            <CorrelationBadge insight={c} />
+            <CorrelationBadge insight={c} locale={locale} />
           </li>
         ))}
       </ul>
@@ -42,13 +51,20 @@ export function CorrelationRows({ insights }: { insights: TagInsight[] }) {
   );
 }
 
-function CorrelationBadge({ insight: c }: { insight: TagInsight }) {
+function CorrelationBadge({
+  insight: c,
+  locale,
+}: {
+  insight: TagInsight;
+  locale?: Locale;
+}) {
+  const m = messagesFor(locale).body.correlations;
   const figure = correlationFigure(c);
 
   if (!figure.available) {
     return (
       <span className="shrink-0 text-label text-ink-muted">
-        {unavailableMessage(figure)} · {c.events} events
+        {unavailableMessage(figure)} · {m.events(c.events)}
       </span>
     );
   }
@@ -56,7 +72,7 @@ function CorrelationBadge({ insight: c }: { insight: TagInsight }) {
   if (figure.value.noEffect) {
     return (
       <span className="shrink-0 text-label font-medium text-ink-secondary">
-        No detectable effect · {c.events} events
+        {m.noEffect} · {m.events(c.events)}
       </span>
     );
   }
@@ -67,7 +83,7 @@ function CorrelationBadge({ insight: c }: { insight: TagInsight }) {
         figure.value.impactPct > 0 ? "text-chart-2" : "text-chart-5"
       }`}
     >
-      {`${figure.value.impactPct > 0 ? "+" : "−"}${Math.abs(figure.value.impactPct)}% ± ${figure.value.ciHalfWidthPct} next-day`}
+      {`${figure.value.impactPct > 0 ? "+" : "−"}${Math.abs(figure.value.impactPct)}% ± ${figure.value.ciHalfWidthPct} ${m.nextDay}`}
     </span>
   );
 }

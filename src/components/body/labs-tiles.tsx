@@ -1,3 +1,4 @@
+import { messagesFor } from "@/lib/i18n/messages";
 import { formatDay } from "@/lib/i18n/datetime";
 import type { Locale } from "@/lib/i18n/locale";
 import type { BioAgeResult } from "@/lib/biological-age";
@@ -19,12 +20,14 @@ interface Props {
  * printing a number, and the full breakdown stays in BioAgeCard below.
  */
 export function LabsTiles({ bioAge, biomarkerCount, lastDraw, locale }: Props) {
+  const body = messagesFor(locale).body;
+  const m = body.labs;
   const delta = bioAge.available ? bioAge.value.deltaYears : null;
 
   return (
     <div className="mb-3 grid grid-cols-2 gap-2">
       <div className="glass rounded-[16px] px-3.5 py-3">
-        <p className="label-micro">Biological age</p>
+        <p className="label-micro">{body.bioAge.tile}</p>
         {!bioAge.available ? (
           <p className="mt-2 text-caption text-ink-muted">
             {unavailableMessage(bioAge)}
@@ -40,7 +43,8 @@ export function LabsTiles({ bioAge, biomarkerCount, lastDraw, locale }: Props) {
                   delta < 0 ? "text-chart-2" : "text-ink-muted"
                 }`}
               >
-                {delta < 0 ? "▼" : "▲"} {Math.abs(delta).toFixed(1)} yr
+                {delta < 0 ? "▼" : "▲"} {Math.abs(delta).toFixed(1)}{" "}
+                {body.bioAge.yr}
               </span>
             )}
           </p>
@@ -48,14 +52,12 @@ export function LabsTiles({ bioAge, biomarkerCount, lastDraw, locale }: Props) {
       </div>
 
       <div className="glass rounded-[16px] px-3.5 py-3">
-        <p className="label-micro">Labs</p>
+        <p className="label-micro">{m.title}</p>
         <p className="mt-1.5 text-caption font-semibold text-ink-primary">
-          {`${biomarkerCount} biomarker${biomarkerCount === 1 ? "" : "s"}`}
+          {m.count(biomarkerCount)}
         </p>
         <p className="mt-0.5 text-label text-ink-muted">
-          {lastDraw
-            ? `last draw ${formatDay(lastDraw, locale)}`
-            : "no draw recorded"}
+          {lastDraw ? m.lastDraw(formatDay(lastDraw, locale)) : m.noDraw}
         </p>
       </div>
     </div>
@@ -80,7 +82,7 @@ export function LabsHeadline(props: Props) {
     <>
       <LabsTiles {...props} />
       {props.bioAge.available && (
-        <BioAgeCard result={props.bioAge} hideHeadline />
+        <BioAgeCard result={props.bioAge} hideHeadline locale={props.locale} />
       )}
     </>
   );

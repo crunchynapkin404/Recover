@@ -1,3 +1,5 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
 import { FlaskConical } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { BiomarkerCategory } from "@/lib/health-records";
@@ -13,16 +15,6 @@ export interface BiomarkerRow {
   /** Previous measurement for a direction arrow, if any. */
   prevValue: number | null;
 }
-
-const CATEGORY_LABELS: Record<BiomarkerCategory, string> = {
-  lipids: "Lipids",
-  metabolic: "Metabolic",
-  hematology: "Hematology",
-  hormones: "Hormones",
-  vitamins: "Vitamins",
-  organ: "Organ & inflammation",
-  other: "Other",
-};
 
 const CATEGORY_ORDER: BiomarkerCategory[] = [
   "lipids",
@@ -42,7 +34,14 @@ function arrow(value: number, prev: number | null): string {
 }
 
 /** Latest value per biomarker, grouped by category. Empty groups are hidden. */
-export function BiomarkerList({ rows }: { rows: BiomarkerRow[] }) {
+export function BiomarkerList({
+  rows,
+  locale,
+}: {
+  rows: BiomarkerRow[];
+  locale?: Locale;
+}) {
+  const m = messagesFor(locale).body.labs;
   if (rows.length === 0) {
     // Rendered bare, not inside a `.glass` wrapper (F3, v0.102 task 12,
     // browser pass — same defect class as v0.101.1's
@@ -53,12 +52,9 @@ export function BiomarkerList({ rows }: { rows: BiomarkerRow[] }) {
     // Fitness fix keeps its heading unwrapped too.
     return (
       <div>
-        <span className="label-micro">Biomarkers</span>
+        <span className="label-micro">{m.biomarkers}</span>
         <div className="mt-3">
-          <EmptyState
-            icon={FlaskConical}
-            message="No biomarkers yet — upload a blood test or add a reading."
-          />
+          <EmptyState icon={FlaskConical} message={m.empty} />
         </div>
       </div>
     );
@@ -73,12 +69,12 @@ export function BiomarkerList({ rows }: { rows: BiomarkerRow[] }) {
 
   return (
     <div className="glass rounded-[2rem] p-6">
-      <span className="label-micro">Biomarkers</span>
+      <span className="label-micro">{m.biomarkers}</span>
       <div className="mt-4 space-y-5">
         {CATEGORY_ORDER.filter((c) => byCat.has(c)).map((cat) => (
           <div key={cat}>
             <p className="text-label font-bold uppercase tracking-wider text-ink-muted">
-              {CATEGORY_LABELS[cat]}
+              {m.categories[cat]}
             </p>
             <div className="mt-2 divide-y divide-hairline">
               {byCat

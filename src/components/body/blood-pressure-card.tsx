@@ -1,7 +1,10 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
 import type { BpTrend, BpCategory } from "@/lib/blood-pressure";
 
 interface Props {
   trend: BpTrend | null;
+  locale?: Locale;
 }
 
 const BAND_COLOR: Record<BpCategory, string> = {
@@ -12,25 +15,20 @@ const BAND_COLOR: Record<BpCategory, string> = {
   crisis: "text-chart-5",
 };
 
-const DIRECTION_LABEL = {
-  rising: "▲ rising",
-  falling: "▼ falling",
-  steady: "→ steady",
-} as const;
-
 /**
  * Blood-pressure card (v0.13). Latest classification against the ACC/AHA
  * bands plus the recent average and direction. Renders nothing when there
  * are too few readings — the parent hides it.
  */
-export function BloodPressureCard({ trend }: Props) {
+export function BloodPressureCard({ trend, locale }: Props) {
   if (!trend) return null;
+  const m = messagesFor(locale).body.bp;
   return (
     <div className="glass rounded-[2rem] p-6">
       <div className="flex items-center justify-between">
-        <span className="label-micro">Blood Pressure</span>
+        <span className="label-micro">{m.title}</span>
         <span className="text-label text-ink-muted">
-          {trend.readings} readings · {DIRECTION_LABEL[trend.direction]}
+          {m.readings(trend.readings)} · {m.direction[trend.direction]}
         </span>
       </div>
       <div className="mt-3 flex items-baseline gap-2">
@@ -45,7 +43,7 @@ export function BloodPressureCard({ trend }: Props) {
         {trend.latest.label}
       </p>
       <p className="mt-2 text-caption text-ink-muted">
-        Recent average {trend.avgSystolic}/{trend.avgDiastolic} mmHg
+        {m.recentAverage(trend.avgSystolic, trend.avgDiastolic)}
       </p>
     </div>
   );

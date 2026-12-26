@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import type { BatteryPoint, BodyBatteryCheckpoint } from "@/lib/body-battery";
 import type { Figure } from "@/lib/uncertainty";
 import { unavailableMessage } from "@/components/ui/unavailable";
@@ -56,14 +57,13 @@ export function BodyBatteryCurve({
   tags,
   checkpoints,
 }: Props) {
+  const m = useMessages().body.energy;
   if (!current.available || points.length === 0) {
     return (
       <div className="glass rounded-[2rem] p-7">
-        <span className="label-micro">Estimated Energy</span>
+        <span className="label-micro">{m.title}</span>
         <p className="mt-4 text-caption text-ink-muted">
-          {current.available
-            ? "Not enough data yet."
-            : unavailableMessage(current)}
+          {current.available ? m.notEnough : unavailableMessage(current)}
         </p>
         <BatteryTags tags={tags} />
       </div>
@@ -77,14 +77,12 @@ export function BodyBatteryCurve({
   return (
     <div className="glass rounded-[2rem] p-7 overflow-hidden">
       <div className="mb-1 flex items-center justify-between">
-        <span className="label-micro">Estimated Energy</span>
+        <span className="label-micro">{m.title}</span>
         <span className="text-caption font-bold text-ink-secondary">
-          {current.value}% now
+          {m.now(current.value)}
         </span>
       </div>
-      <p className="mb-6 text-label text-ink-muted">
-        Modelled from readiness and training load
-      </p>
+      <p className="mb-6 text-label text-ink-muted">{m.modelled}</p>
       <div className="mb-4">
         <BatteryTags tags={tags} />
       </div>

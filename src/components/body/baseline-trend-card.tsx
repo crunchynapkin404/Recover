@@ -1,3 +1,5 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
 import { downsample } from "@/lib/charts";
 import { TREND_STROKE, type TrendTone } from "./trend-tone";
 
@@ -13,6 +15,7 @@ interface Props {
   unit: string;
   /** Decimals for the current reading; RHR and HRV are both whole numbers. */
   decimals?: number;
+  locale?: Locale;
 }
 
 const VIEW_W = 300;
@@ -56,7 +59,9 @@ export function BaselineTrendCard({
   tone,
   unit,
   decimals = 0,
+  locale,
 }: Props) {
+  const m = messagesFor(locale).body.trendCard;
   const series = downsample(values, 120);
   const nums = series.filter((v): v is number => v != null);
   const current = [...values].reverse().find((v) => v != null) ?? null;
@@ -87,7 +92,7 @@ export function BaselineTrendCard({
 
       {nums.length < 2 ? (
         <p className="py-6 text-center text-caption text-ink-muted">
-          Not enough readings in this range yet.
+          {m.notEnough}
         </p>
       ) : (
         (() => {
@@ -105,7 +110,7 @@ export function BaselineTrendCard({
               preserveAspectRatio="none"
               className="h-[90px] w-full"
               role="img"
-              aria-label={`${title}${band ? " against your baseline" : ""}${current != null ? `, currently ${current.toFixed(decimals)}${unit}` : ""}`}
+              aria-label={`${title}${band ? m.againstBaseline : ""}${current != null ? m.currently(`${current.toFixed(decimals)}${unit}`) : ""}`}
             >
               {band && (
                 <>
