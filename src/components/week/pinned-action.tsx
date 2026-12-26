@@ -10,7 +10,7 @@ type BaseProps = {
    * the page, and `IntakeForm`'s own call site is the one that now needs
    * to say "sheet" explicitly.
    */
-  variant?: "page" | "sheet";
+  variant?: "page" | "sheet" | "inline";
 };
 
 type SubmitProps = BaseProps & {
@@ -100,6 +100,17 @@ export type PinnedActionProps = SubmitProps | LinkProps;
  * same amount, so it rests at the content-box edge — where it would sit
  * in ordinary, non-sticky flow once the panel is scrolled all the way
  * down — clearing the safe area rather than sticking past it.
+ *
+ * `variant="inline"` — not pinned at all: the same button, in ordinary flow.
+ * Train ▸ Week's availability link uses it since the 2026-12 UX audit. That
+ * link is on the page for the WHOLE week (it re-labels to next week's once
+ * this week is confirmed), so as a sticky band it sat over the day list and
+ * the summary rows permanently — about 75px of a phone's viewport, on top of
+ * BottomNav's own 104. The reason it was pinned was reachability after
+ * IntakeForm moved into a sheet; placing it first on the page, above the week
+ * strip, gives the same reachability without covering anything. It keeps the
+ * `data-pinned-action` marker: the page still has exactly one primary action
+ * and the tests that count it still mean that.
  */
 export function PinnedAction(props: PinnedActionProps) {
   const { label, variant = "page" } = props;
@@ -107,11 +118,12 @@ export function PinnedAction(props: PinnedActionProps) {
     variant === "sheet"
       ? "bottom-[calc(env(safe-area-inset-bottom)+1.25rem)]"
       : "bottom-32 lg:bottom-6";
+  const wrap =
+    variant === "inline"
+      ? "mb-4"
+      : `sticky ${offset} z-30 bg-surface-base/95 pb-1 pt-3 backdrop-blur`;
   return (
-    <div
-      data-pinned-action
-      className={`sticky ${offset} z-30 bg-surface-base/95 pb-1 pt-3 backdrop-blur`}
-    >
+    <div data-pinned-action className={wrap}>
       {/* The page variant floats 24px above BottomNav's top edge, and page
           content showed through that slit: a strip of half-covered text
           between the button and the nav. This fills it with the band's own

@@ -1,0 +1,189 @@
+import Link from "next/link";
+
+import { and, desc, eq, ne } from "drizzle-orm";
+import { Bike, Plus } from "lucide-react";
+import { db, schema } from "@/lib/db";
+
+import { ViewTabs } from "@/components/train/view-tabs";
+import { EmptyState } from "@/components/ui/empty-state";
+
+import {
+  HistoryList,
+  type HistoryGroup,
+} from "@/components/train/history-list";
+import { HistoryStatStrip } from "@/components/train/history-stat-strip";
+
+import { localYmd } from "@/lib/charts";
+import { type TrainHref } from "@/lib/log-href";
+
+import {
+  TrainHeader,
+  daysAgo,
+  monthLabelFor,
+  feedbackLine,
+} from "./train-shared";
+
+// ── History (1d) ──────────────────────────────────────────────────────────
+
+export async function HistoryTab({
+  userId,
+  href,
+  view,
+  month,
+  sportFilter,
+}: {
+  userId: string;
+  href: TrainHref;
+  view: "today" | "week" | "month";
+  month: string;
+  sportFilter: string | undefined;
+}) {
+  const allActivities = await db.query.activities.findMany({
+    where: and(
+      eq(schema.activities.userId, userId),
+      ne(schema.activities.provider, "strava")
+    ),
+    orderBy: desc(schema.activities.startDate),
+    limit: 400,
+  });
+
+  const sports = [...new Set(allActivities.map((a) => a.sport))].sort();
+
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const windowStart =
+    view === "today"
+      ? startOfToday
+      : view === "week"
+        ? new Date(daysAgo(7))
+        : new Date(`${month}-01T00:00:00`);
+  const windowEnd =
+    view === "month"
+      ? new Date(
+          new Date(`${month}-01T00:00:00`).getFullYear(),
+          new Date(`${month}-01T00:00:00`).getMonth() + 1,
+          1
+        )
+      : null;
+
+  const sportActivities = sportFilter
+    ? allActivities.filter((a) => a.sport === sportFilter)
+    : allActivities;
+  const activities = sportActivities.filter((a) => {
+    const local = a.startDateLocal ?? a.startDate;
+    return local >= windowStart && (windowEnd == null || local < windowEnd);
+  });
+
+  // Grouped by local day; the query already returns newest-first.
+  const groups: HistoryGroup[] = [];
+  for (const a of activities) {
+    const key = localYmd(a.startDateLocal ?? a.startDate);
+    const last = groups[groups.length - 1];
+    const row = {
+      id: a.id,
+      name: a.name ?? a.sport,
+      sport: a.sport,
+      startDate: a.startDateLocal ?? a.startDate,
+      durationS: a.durationS,
+      load: a.load,
+      distanceM: a.distanceM,
+      feedback: feedbackLine(a),
+    };
+    if (last && last.day === key) last.items.push(row);
+    else groups.push({ day: key, items: [row] });
+  }
+
+  // The strip totals exactly what's listed below it — same filtered set, so
+  // the summary can never disagree with the rows.
+  const totalSecs = activities.reduce((s, a) => s + (a.durationS ?? 0), 0);
+  const totalLoad = activities.reduce((s, a) => s + (a.load ?? 0), 0);
+  const totalMeters = activities.reduce((s, a) => s + (a.distanceM ?? 0), 0);
+  const scope =
+    view === "today"
+      ? "Today"
+      : view === "week"
+        ? "7 days"
+        : monthLabelFor(month);
+
+  return (
+    <>
+      <TrainHeader
+        tab="history"
+        href={href}
+        action={
+          <Link
+            href="/activity/log"
+            className="flex shrink-0 items-center gap-1 rounded-full bg-accent/10 px-3 py-1.5 text-label font-bold text-accent transition-colors hover:bg-accent/20"
+          >
+            <Plus aria-hidden className="size-3" />
+            Log activity
+          </Link>
+        }
+      />
+
+      <HistoryStatStrip
+        scope={scope}
+        stats={[
+          { value: `${(totalSecs / 3600).toFixed(1)}h` },
+          { value: String(Math.round(totalLoad)), label: "load" },
+          { value: String(activities.length), label: "sessions" },
+          ...(totalMeters > 0
+            ? [{ value: (totalMeters / 1000).toFixed(0), label: "km" }]
+            : []),
+        ]}
+      />
+
+      <div className="mb-4">
+        <ViewTabs active={view} month={month} href={href} />
+      </div>
+
+      {sports.length > 1 && (
+        <nav
+          aria-label="Filter by sport"
+          className="hide-scrollbar -mx-6 mb-4 flex gap-1.5 overflow-x-auto px-6"
+        >
+          <Link
+            href={href({ sport: "" })}
+            aria-current={!sportFilter ? "true" : undefined}
+            className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-label font-bold uppercase tracking-wider transition-colors ${
+              !sportFilter
+                ? "bg-surface-overlay text-ink-primary"
+                : "bg-surface-raised text-ink-muted hover:text-ink-secondary"
+            }`}
+          >
+            All
+          </Link>
+          {sports.map((s) => (
+            <Link
+              key={s}
+              href={href({ sport: s })}
+              aria-current={sportFilter === s ? "true" : undefined}
+              className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-label font-bold uppercase tracking-wider transition-colors ${
+                sportFilter === s
+                  ? "bg-surface-overlay text-ink-primary"
+                  : "bg-surface-raised text-ink-muted hover:text-ink-secondary"
+              }`}
+            >
+              {s}
+            </Link>
+          ))}
+        </nav>
+      )}
+
+      <div className="pb-10">
+        {groups.length > 0 ? (
+          <HistoryList groups={groups} />
+        ) : (
+          <EmptyState
+            icon={Bike}
+            message={
+              sportFilter
+                ? `No ${sportFilter} activities ${scope === "Today" ? "today" : `in ${scope.toLowerCase()}`}.`
+                : `No activities ${scope === "Today" ? "today" : `in ${scope.toLowerCase()}`}.`
+            }
+          />
+        )}
+      </div>
+    </>
+  );
+}
