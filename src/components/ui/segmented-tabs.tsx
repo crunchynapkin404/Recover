@@ -70,7 +70,7 @@ export function SegmentedTabs({
             key={item.key}
             href={item.href}
             aria-current={current ? (navLabel ? "page" : "true") : undefined}
-            className={`rounded-full ${pad} text-label font-bold transition-colors ${
+            className={`tap-target rounded-full ${pad} text-label font-bold transition-colors ${
               current
                 ? "bg-surface-overlay text-ink-primary"
                 : "bg-surface-raised text-ink-muted hover:text-ink-secondary"

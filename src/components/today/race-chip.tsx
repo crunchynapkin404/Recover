@@ -35,7 +35,7 @@ export function RaceChip({ race, daysOut, outlook }: RaceCard) {
   return (
     <Link
       href="/train?tab=week"
-      className="flex items-center justify-between rounded-[14px] glass px-3.5 py-2.5 transition-colors hover:bg-surface-overlay"
+      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-[14px] glass px-3.5 py-2.5 transition-colors hover:bg-surface-overlay"
     >
       <span className="text-caption text-ink-secondary">
         <span aria-hidden>🏁 </span>
@@ -43,9 +43,7 @@ export function RaceChip({ race, daysOut, outlook }: RaceCard) {
         <span className="text-ink-muted"> · {race.priority} race</span>
       </span>
       {meta && (
-        <span className="shrink-0 text-caption font-bold text-coach-ink">
-          {meta}
-        </span>
+        <span className="text-caption font-bold text-coach-ink">{meta}</span>
       )}
     </Link>
   );

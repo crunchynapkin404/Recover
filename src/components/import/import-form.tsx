@@ -151,7 +151,7 @@ export function ImportForm() {
               ? "Importing…"
               : rowCount != null
                 ? `Import ${rowCount} row${rowCount !== 1 ? "s" : ""}`
-                : "Select a file"}
+                : "Choose a file above to import"}
           </button>
         </div>
       </form>

@@ -363,7 +363,7 @@ function DayTrack({
             const next = addBlock(blocks, win);
             if (next) onChangeDay(day, next);
           }}
-          className="shrink-0 scroll-mb-52 rounded-full p-1 text-ink-muted disabled:opacity-40"
+          className="tap-target shrink-0 scroll-mb-52 rounded-full p-1 text-ink-muted disabled:opacity-40"
         >
           <Plus aria-hidden className="size-3.5" />
         </button>
@@ -371,7 +371,7 @@ function DayTrack({
           type="button"
           aria-label={`Edit ${dayName} precisely`}
           onClick={() => onOpenDay(day)}
-          className="shrink-0 scroll-mb-52 rounded-full p-1 text-ink-muted"
+          className="tap-target shrink-0 scroll-mb-52 rounded-full p-1 text-ink-muted"
         >
           <SlidersHorizontal aria-hidden className="size-3.5" />
         </button>

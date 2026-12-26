@@ -22,6 +22,8 @@ const paceMinKm = (v: number) => {
   return `${m}:${String(s).padStart(2, "0")}`;
 };
 
+export const metadata = { title: "Activity" };
+
 export default async function ActivityPage({
   params,
 }: {

@@ -62,7 +62,7 @@ export function AnchorPrompt({ missing }: { missing: MissingAnchors }) {
           <Link
             key={g.noun}
             href={g.href}
-            className="rounded-2xl bg-accent px-4 py-2 text-label font-bold text-accent-foreground transition-colors hover:bg-accent/90"
+            className="tap-target rounded-2xl bg-accent px-4 py-2 text-label font-bold text-accent-foreground transition-colors hover:bg-accent/90"
           >
             Set your {g.noun}
           </Link>
@@ -72,7 +72,7 @@ export function AnchorPrompt({ missing }: { missing: MissingAnchors }) {
           pending={pending}
           pendingLabel="Saving…"
           onClick={() => startTransition(() => void dismissAnchorPrompt())}
-          className="rounded-2xl px-4 py-2 text-label font-bold text-ink-muted transition-colors hover:text-ink-secondary disabled:opacity-60"
+          className="tap-target rounded-2xl px-4 py-2 text-label font-bold text-ink-muted transition-colors hover:text-ink-secondary disabled:opacity-60"
         >
           Not now
         </PendingButton>

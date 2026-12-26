@@ -10,6 +10,8 @@ import { HistorySheet } from "@/components/coach/history-panel";
 import { Unavailable } from "@/components/ui/unavailable";
 import { listInboxItems, markThreadRead } from "@/lib/coach-inbox";
 
+export const metadata = { title: "Coach" };
+
 export default async function CoachPage({
   searchParams,
 }: {

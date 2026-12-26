@@ -92,6 +92,10 @@ function hoursToClock(hours: number): string {
   return `${h}:${String(m).padStart(2, "0")}`;
 }
 
+// `absolute`, because a title template only applies to CHILD segments and
+// this page sits in the same segment as the layout that declares it.
+export const metadata = { title: { absolute: "Today · Recover" } };
+
 export default async function DashboardPage({
   searchParams,
 }: {
@@ -624,7 +628,10 @@ export default async function DashboardPage({
       }
     >
       <PullToRefresh>
-        <div className="mx-auto max-w-lg px-6 pb-16 lg:max-w-6xl lg:px-10">
+        <main
+          id="main-content"
+          className="mx-auto max-w-lg px-6 pb-16 lg:max-w-6xl lg:px-10"
+        >
           {/* ── Header ──────────────────────────────────────────────── */}
           <header className="mb-6 flex items-start justify-between pt-8 lg:mb-5">
             <div className="flex min-w-0 flex-col gap-1">
@@ -640,7 +647,7 @@ export default async function DashboardPage({
             <div className="flex shrink-0 items-center gap-2">
               <Link
                 href="/?sheet=checkin"
-                className="rounded-full bg-accent px-3.5 py-1.5 text-label font-bold text-primary-foreground transition-opacity hover:opacity-90"
+                className="tap-target rounded-full bg-accent px-3.5 py-1.5 text-label font-bold text-primary-foreground transition-opacity hover:opacity-90"
               >
                 Check in
                 <span className="hidden lg:inline"> · 60s</span>
@@ -818,7 +825,7 @@ export default async function DashboardPage({
               </div>
             );
           })()}
-        </div>
+        </main>
       </PullToRefresh>
     </AppShell>
   );

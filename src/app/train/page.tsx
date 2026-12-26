@@ -220,6 +220,8 @@ async function resolveWeekIntake(
   };
 }
 
+export const metadata = { title: "Train" };
+
 export default async function TrainPage({
   searchParams,
 }: {
