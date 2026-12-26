@@ -1,3 +1,4 @@
+import { weekdayOfYmd } from "@/lib/timezone";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { addDaysYmd, getOpenWeekPlan } from "@/lib/week-plan/service";
@@ -6,7 +7,7 @@ import type { AvailabilityBlock } from "./types";
 
 /** Monday = 0, matching availability_defaults.weekday. */
 function weekdayOf(ymd: string): number {
-  return (new Date(ymd + "T00:00:00").getDay() + 6) % 7;
+  return (weekdayOfYmd(ymd) + 6) % 7;
 }
 
 /**

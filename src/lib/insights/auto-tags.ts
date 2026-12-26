@@ -1,3 +1,4 @@
+import { serverTimezone, shiftYmd, ymdInZone } from "@/lib/timezone";
 import { percentile } from "./stats";
 
 /**
@@ -32,14 +33,12 @@ export interface ActivityLite {
   load: number | null;
 }
 
-export function localYmd(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export function localYmd(d: Date, timeZone: string = serverTimezone()): string {
+  return ymdInZone(d, timeZone);
 }
 
 export function addDaysYmd(ymd: string, n: number): string {
-  const d = new Date(`${ymd}T00:00:00`);
-  d.setDate(d.getDate() + n);
-  return localYmd(d);
+  return shiftYmd(ymd, n);
 }
 
 export function deriveAutoTags(

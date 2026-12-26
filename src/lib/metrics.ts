@@ -1,3 +1,4 @@
+import { serverTimezone, ymdInZone } from "@/lib/timezone";
 import { and, asc, eq, gte, ne } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { logger } from "@/lib/logger";
@@ -18,11 +19,8 @@ function addDays(ymd: string, days: number): string {
 
 // Local date, matching the engine's local-date activity buckets: a
 // self-hosted server's "today" must not shift for timezones away from UTC.
-function localYmd(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+function localYmd(d: Date, timeZone: string = serverTimezone()): string {
+  return ymdInZone(d, timeZone);
 }
 
 /** Minimum wellness resting-HR samples before the HR load rung may use it. */

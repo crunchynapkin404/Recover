@@ -10,6 +10,7 @@
  * defect class v0.10 removes.
  */
 
+import { serverTimezone, ymdInZone } from "@/lib/timezone";
 import { canonicalSport } from "@/lib/canonical-sport";
 
 /**
@@ -168,11 +169,8 @@ export function activityLoad(
 }
 
 /** Local calendar date of an activity start. */
-function ymdOf(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+function ymdOf(d: Date, timeZone: string = serverTimezone()): string {
+  return ymdInZone(d, timeZone);
 }
 
 // Dedup preference when two providers carry the same workout: a row with a

@@ -5,6 +5,7 @@
 // query and the two disagreed: the service windowed on
 // coalesce(start_date_local, start_date) while /train used bare start_date,
 // which silently dropped every row predating the start_date_local backfill.
+import { shiftYmd } from "@/lib/timezone";
 import { and, desc, eq, gte, lt, ne, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { localYmd } from "@/lib/charts";
@@ -86,9 +87,7 @@ export async function deriveDayActuals(
  * module, and importing back would close a cycle.
  */
 function nextYmd(ymd: string): string {
-  const d = new Date(ymd + "T00:00:00");
-  d.setDate(d.getDate() + 1);
-  return localYmd(d);
+  return shiftYmd(ymd, 1);
 }
 
 export function weekActuals(days: DaySlot[]): {

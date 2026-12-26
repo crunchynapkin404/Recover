@@ -1,6 +1,12 @@
 // src/lib/week-plan/service.ts — DB orchestration for the living week.
 // All plan logic lives in the pure engines (materialize.ts / adapt-day.ts);
 // this layer only loads state, runs an engine, and persists the result.
+import {
+  mondayOfYmd,
+  serverTimezone,
+  shiftYmd,
+  ymdInZone,
+} from "@/lib/timezone";
 import { and, asc, desc, eq, gte, inArray, lt, ne, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { getActivePlan } from "@/lib/active-plan";
@@ -60,22 +66,17 @@ export interface OpenWeekPlan {
   nextWeekPromptedAt: Date | null;
 }
 
-function localYmd(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function localYmd(d: Date, timeZone: string = serverTimezone()): string {
+  return ymdInZone(d, timeZone);
 }
 
 /** Exported for weekly-review, which must bucket on the same week boundary. */
-export function mondayOf(d: Date): string {
-  const day = (d.getDay() + 6) % 7; // Mon=0
-  const m = new Date(d);
-  m.setDate(d.getDate() - day);
-  return localYmd(m);
+export function mondayOf(d: Date, timeZone: string = serverTimezone()): string {
+  return mondayOfYmd(ymdInZone(d, timeZone));
 }
 
 export function addDaysYmd(ymd: string, n: number): string {
-  const d = new Date(ymd + "T00:00:00");
-  d.setDate(d.getDate() + n);
-  return localYmd(d);
+  return shiftYmd(ymd, n);
 }
 
 // daysBetweenYmd / planWeekOf moved to @/lib/plan-targets (Task 6): that

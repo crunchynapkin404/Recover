@@ -8,6 +8,7 @@
  * Called after each activity poll, after each daily sync (post-sync chain),
  * and after a manual activity log. Never throws to callers.
  */
+import { serverTimezone, ymdInZone } from "@/lib/timezone";
 import { and, asc, eq, gte, isNull, ne } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { logger } from "@/lib/logger";
@@ -123,8 +124,8 @@ export function rpeFromRaw(raw: unknown): number | null {
   return typeof rpe === "number" && rpe >= 1 && rpe <= 10 ? rpe : null;
 }
 
-function localYmd(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function localYmd(d: Date, timeZone: string = serverTimezone()): string {
+  return ymdInZone(d, timeZone);
 }
 
 /**

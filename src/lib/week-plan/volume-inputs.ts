@@ -3,6 +3,12 @@
  * modules stay pure: event demand, the athlete's rolling peak, and their
  * longest recent session in the race's own sport.
  */
+import {
+  mondayOfYmd,
+  serverTimezone,
+  startOfDayInZone,
+  ymdInZone,
+} from "@/lib/timezone";
 import { and, desc, eq, gte } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { dedupeActivities } from "@/lib/training-load";
@@ -28,10 +34,8 @@ import {
 } from "@/lib/strength/prescription";
 
 /** Monday of the week containing `d`, at local midnight. */
-function weekStartOf(d: Date): Date {
-  const out = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  out.setDate(out.getDate() - ((out.getDay() + 6) % 7));
-  return out;
+function weekStartOf(d: Date, timeZone: string = serverTimezone()): Date {
+  return startOfDayInZone(mondayOfYmd(ymdInZone(d, timeZone)), timeZone);
 }
 
 /**
@@ -53,8 +57,8 @@ function weekIndex(weekStart: Date, thisWeek: Date, weeks: number): number {
 // this codebase) — comparing it against a JS Date fails npx tsc --noEmit
 // (TS2769). Same local-calendar convention as the many other `localYmd`
 // helpers in src/lib/*.ts.
-function localYmd(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function localYmd(d: Date, timeZone: string = serverTimezone()): string {
+  return ymdInZone(d, timeZone);
 }
 
 export interface HistoryActivity {

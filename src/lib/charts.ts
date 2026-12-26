@@ -1,5 +1,11 @@
 /** Pure chart math for the analytics pages. No I/O, no DOM. */
 
+import {
+  mondayOfYmd,
+  serverTimezone,
+  startOfDayInZone,
+  ymdInZone,
+} from "@/lib/timezone";
 import { MIN_BASELINE_DAYS } from "@/lib/readiness";
 
 /**
@@ -187,15 +193,12 @@ export function rollingAvg(
   });
 }
 
-export function localYmd(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export function localYmd(d: Date, timeZone: string = serverTimezone()): string {
+  return ymdInZone(d, timeZone);
 }
 
-function mondayOf(d: Date): Date {
-  const out = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const dow = (out.getDay() + 6) % 7; // Mon=0
-  out.setDate(out.getDate() - dow);
-  return out;
+function mondayOf(d: Date, timeZone: string = serverTimezone()): Date {
+  return startOfDayInZone(mondayOfYmd(ymdInZone(d, timeZone)), timeZone);
 }
 
 export interface WeeklyLoad {
