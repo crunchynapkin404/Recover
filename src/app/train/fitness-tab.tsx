@@ -1,4 +1,5 @@
 import { messagesFor } from "@/lib/i18n/messages";
+import { daysAgoYmd, getUserTimezone } from "@/lib/timezone";
 import { getLocale } from "@/lib/i18n/server";
 import { and, asc, desc, eq, gte, lte, ne } from "drizzle-orm";
 import { ClipboardList, LineChart } from "lucide-react";
@@ -34,7 +35,7 @@ import {
 } from "@/lib/charts";
 import { type TrainHref } from "@/lib/log-href";
 
-import { TrainHeader, daysAgo } from "./train-shared";
+import { TrainHeader } from "./train-shared";
 
 // ── Fitness (1e) ──────────────────────────────────────────────────────────
 
@@ -49,6 +50,8 @@ export async function FitnessTab({
 }) {
   const locale = await getLocale();
   const m = messagesFor(locale).train.fitness;
+  const timeZone = await getUserTimezone(userId);
+  const daysAgo = (n: number) => daysAgoYmd(n, timeZone);
   const wellness = await db.query.wellnessDaily.findMany({
     where: and(
       eq(schema.wellnessDaily.userId, userId),
