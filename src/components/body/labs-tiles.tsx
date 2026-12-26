@@ -1,3 +1,5 @@
+import { formatDay } from "@/lib/i18n/datetime";
+import type { Locale } from "@/lib/i18n/locale";
 import type { BioAgeResult } from "@/lib/biological-age";
 import type { Figure } from "@/lib/uncertainty";
 import { unavailableMessage } from "@/components/ui/unavailable";
@@ -8,13 +10,7 @@ interface Props {
   biomarkerCount: number;
   /** ISO date of the most recent draw, or null when there's been none. */
   lastDraw: string | null;
-}
-
-function drawLabel(iso: string): string {
-  return new Date(iso + "T00:00:00").toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
+  locale?: Locale;
 }
 
 /**
@@ -22,7 +18,7 @@ function drawLabel(iso: string): string {
  * missing-input state — an estimate that can't be made says so rather than
  * printing a number, and the full breakdown stays in BioAgeCard below.
  */
-export function LabsTiles({ bioAge, biomarkerCount, lastDraw }: Props) {
+export function LabsTiles({ bioAge, biomarkerCount, lastDraw, locale }: Props) {
   const delta = bioAge.available ? bioAge.value.deltaYears : null;
 
   return (
@@ -57,7 +53,9 @@ export function LabsTiles({ bioAge, biomarkerCount, lastDraw }: Props) {
           {`${biomarkerCount} biomarker${biomarkerCount === 1 ? "" : "s"}`}
         </p>
         <p className="mt-0.5 text-label text-ink-muted">
-          {lastDraw ? `last draw ${drawLabel(lastDraw)}` : "no draw recorded"}
+          {lastDraw
+            ? `last draw ${formatDay(lastDraw, locale)}`
+            : "no draw recorded"}
         </p>
       </div>
     </div>

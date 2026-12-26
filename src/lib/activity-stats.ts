@@ -1,3 +1,5 @@
+import { formatWeekdayDay } from "@/lib/i18n/datetime";
+import type { Locale } from "@/lib/i18n/locale";
 import { formatDuration } from "@/lib/format";
 
 /** Provenance, spelled the way the athlete would recognise it. */
@@ -83,14 +85,10 @@ export function activityStats(a: StatSourceActivity): ActivityStat[] {
  * other. PROVIDER_LABEL is the considered spelling, so it is the one that
  * survives; an unknown provider still falls back to its own name.
  */
-export function activityMeta(a: StatSourceActivity): string {
+export function activityMeta(a: StatSourceActivity, locale?: Locale): string {
   return [
     a.sport,
-    (a.startDateLocal ?? a.startDate).toLocaleDateString("en-US", {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-    }),
+    formatWeekdayDay(a.startDateLocal ?? a.startDate, locale),
     PROVIDER_LABEL[a.provider] ?? a.provider,
   ].join(" · ");
 }

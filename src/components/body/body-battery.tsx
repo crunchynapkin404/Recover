@@ -128,11 +128,11 @@ export function BodyBatteryCurve({
         </div>
       )}
       <div className="mt-4 flex justify-between text-label font-bold uppercase tracking-widest text-ink-muted">
-        <span>12 AM</span>
-        <span>6 AM</span>
-        <span>12 PM</span>
-        <span>6 PM</span>
-        <span>12 AM</span>
+        <span>00:00</span>
+        <span>06:00</span>
+        <span>12:00</span>
+        <span>18:00</span>
+        <span>24:00</span>
       </div>
     </div>
   );

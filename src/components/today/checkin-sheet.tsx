@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@/lib/i18n/client";
+import { formatDay } from "@/lib/i18n/datetime";
 import { useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import { useRouter } from "next/navigation";
@@ -63,6 +65,7 @@ export function CheckinSheet({
   usualTags,
   closeHref,
 }: CheckinSheetProps) {
+  const locale = useLocale();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -132,7 +135,7 @@ export function CheckinSheet({
             }`}
           >
             {synced.from
-              ? `Last synced ${new Date(synced.from + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}`
+              ? `Last synced ${formatDay(synced.from, locale)}`
               : "✓ Synced"}
           </span>
           <span className="font-mono text-label text-ink-secondary">

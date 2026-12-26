@@ -1,3 +1,4 @@
+import { getLocale } from "@/lib/i18n/server";
 import Link from "next/link";
 
 import { and, desc, eq, ne } from "drizzle-orm";
@@ -38,6 +39,7 @@ export async function HistoryTab({
   month: string;
   sportFilter: string | undefined;
 }) {
+  const locale = await getLocale();
   const allActivities = await db.query.activities.findMany({
     where: and(
       eq(schema.activities.userId, userId),
@@ -103,7 +105,7 @@ export async function HistoryTab({
       ? "Today"
       : view === "week"
         ? "7 days"
-        : monthLabelFor(month);
+        : monthLabelFor(month, locale);
 
   return (
     <>
@@ -134,7 +136,7 @@ export async function HistoryTab({
       />
 
       <div className="mb-4">
-        <ViewTabs active={view} month={month} href={href} />
+        <ViewTabs active={view} month={month} href={href} locale={locale} />
       </div>
 
       {sports.length > 1 && (
@@ -172,7 +174,7 @@ export async function HistoryTab({
 
       <div className="pb-10">
         {groups.length > 0 ? (
-          <HistoryList groups={groups} />
+          <HistoryList groups={groups} locale={locale} />
         ) : (
           <EmptyState
             icon={Bike}

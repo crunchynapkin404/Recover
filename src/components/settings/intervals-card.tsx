@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@/lib/i18n/client";
+import { formatDateTime, formatTime } from "@/lib/i18n/datetime";
 import { useActionState, useState, useTransition } from "react";
 import {
   connectIntervals,
@@ -37,6 +39,7 @@ interface Props {
 }
 
 export function IntervalsCard({ connection }: Props) {
+  const locale = useLocale();
   const [connectState, connectAction, connecting] = useActionState<
     ActionResult | null,
     FormData
@@ -167,12 +170,12 @@ export function IntervalsCard({ connection }: Props) {
             {connection.lastWellnessPollAt && (
               <span className="text-label text-ink-muted">
                 Wellness checked:{" "}
-                {new Date(connection.lastWellnessPollAt).toLocaleTimeString()}
+                {formatTime(connection.lastWellnessPollAt, locale)}
               </span>
             )}
             {connection.lastSyncAt && (
               <span className="text-caption text-muted-foreground">
-                Last sync: {new Date(connection.lastSyncAt).toLocaleString()}
+                Last sync: {formatDateTime(connection.lastSyncAt, locale)}
               </span>
             )}
           </div>

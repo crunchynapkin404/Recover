@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@/lib/i18n/client";
+import { formatWeekday } from "@/lib/i18n/datetime";
 import { useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import {
@@ -48,13 +50,6 @@ export function friendlyPlanError(code: string | null | undefined): string {
   return PLAN_ERROR_MESSAGES[code] ?? "Could not apply the change.";
 }
 
-/** "2026-07-24" → "Fri" — target days are always inside the open week. */
-function dayName(ymd: string): string {
-  return new Date(ymd + "T00:00:00").toLocaleDateString("en-US", {
-    weekday: "short",
-  });
-}
-
 type Preview =
   | { available: false; needs: string | null; loadDelta: number | null }
   | {
@@ -88,6 +83,7 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [applied, setApplied] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const locale = useLocale();
 
   if (day.workoutCount === 0) return null;
 
@@ -238,7 +234,7 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
               <option value="">Target day…</option>
               {targets.map((t) => (
                 <option key={t.date} value={t.date}>
-                  {dayName(t.date)}
+                  {formatWeekday(t.date, locale)}
                 </option>
               ))}
             </select>

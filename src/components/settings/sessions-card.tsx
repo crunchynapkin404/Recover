@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@/lib/i18n/client";
+import { formatDateTimeFull } from "@/lib/i18n/datetime";
 import { useState, useTransition } from "react";
 import {
   revokeSession,
@@ -28,14 +30,9 @@ interface Props {
   sessions: SessionRow[];
 }
 
-function formatWhen(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-}
-
 export function SessionsCard({ sessions }: Props) {
+  const locale = useLocale();
+  const formatWhen = (iso: string) => formatDateTimeFull(iso, locale);
   const [pending, startTransition] = useTransition();
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);

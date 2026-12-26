@@ -1,13 +1,7 @@
+import { formatMonthYear } from "@/lib/i18n/datetime";
+import type { Locale } from "@/lib/i18n/locale";
 import Link from "next/link";
 import type { LogHref } from "@/lib/log-href";
-
-function monthLabel(ym: string): string {
-  const [y, m] = ym.split("-").map(Number);
-  return new Date(y, m - 1, 1).toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-  });
-}
 
 function currentYm(): string {
   const d = new Date();
@@ -30,10 +24,12 @@ export function ViewTabs({
   active,
   month,
   href,
+  locale,
 }: {
   active: "today" | "week" | "month";
   month: string;
   href: LogHref;
+  locale?: Locale;
 }) {
   const views = [
     ["today", "Today"],
@@ -70,7 +66,7 @@ export function ViewTabs({
                 month === ym ? "text-ink-primary" : "text-ink-muted"
               }`}
             >
-              {monthLabel(ym)}
+              {formatMonthYear(`${ym}-01`, locale)}
               {month === ym && (
                 <span className="absolute -bottom-2 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-accent" />
               )}

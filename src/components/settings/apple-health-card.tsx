@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@/lib/i18n/client";
+import { formatDateTime } from "@/lib/i18n/datetime";
 import { useActionState, useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import {
@@ -48,6 +50,7 @@ export function AppleHealthCard({
   lastSyncAt,
   baseUrlConfigured,
 }: Props) {
+  const locale = useLocale();
   const [result, setResult] = useState<
     (ActionResult & { url?: string }) | null
   >(null);
@@ -154,7 +157,7 @@ export function AppleHealthCard({
 
       {connected && lastSyncAt && (
         <p className="mt-2 text-label text-ink-muted">
-          Last received: {new Date(lastSyncAt).toLocaleString()}
+          Last received: {formatDateTime(lastSyncAt, locale)}
         </p>
       )}
 

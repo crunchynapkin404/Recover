@@ -1,3 +1,5 @@
+import { formatWeekday, formatWeekdayDay } from "@/lib/i18n/datetime";
+import { getLocale } from "@/lib/i18n/server";
 import Link from "next/link";
 import { and, desc, eq, gte, ne } from "drizzle-orm";
 import { Sparkles, User } from "lucide-react";
@@ -78,14 +80,6 @@ function greetingLine(): string {
   return "Good evening";
 }
 
-/** "Tue Jul 22" — the date prefix in the header sync micro-label. */
-function todayShort(): string {
-  const d = new Date();
-  const wd = d.toLocaleDateString("en-US", { weekday: "short" });
-  const mo = d.toLocaleDateString("en-US", { month: "short" });
-  return `${wd} ${mo} ${d.getDate()}`;
-}
-
 /** Decimal hours → "7:12" for the sleep vital. */
 function hoursToClock(hours: number): string {
   const h = Math.floor(hours);
@@ -102,6 +96,7 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<{ sheet?: string; activity?: string; state?: string }>;
 }) {
+  const locale = await getLocale();
   const user = await requireUser();
   await recordSurfaceView(user.id, "today");
   // Sheet state lives in the URL so the morning and post-ride pushes can
@@ -265,7 +260,7 @@ export default async function DashboardPage({
       ? `Inbox: ${unreadTeaser
           .map(
             (i) =>
-              `${i.title.toLowerCase()} (${i.createdAt.toLocaleDateString("en-US", { weekday: "short" })})`
+              `${i.title.toLowerCase()} (${formatWeekday(i.createdAt, locale)})`
           )
           .join(" · ")}`
       : null;
@@ -581,7 +576,7 @@ export default async function DashboardPage({
     justLanded = {
       activityId: a.id,
       name: a.name ?? a.sport,
-      meta: activityMeta(a),
+      meta: activityMeta(a, locale),
       asked,
       delivered,
       stats,
@@ -659,7 +654,7 @@ export default async function DashboardPage({
             <div className="flex min-w-0 flex-col gap-1">
               <SyncChip
                 variant="microLabel"
-                datePrefix={todayShort()}
+                datePrefix={formatWeekdayDay(new Date(), locale)}
                 lastSyncAt={lastSyncAt}
               />
               <h1 className="text-title font-bold tracking-[-0.02em] text-ink-primary">

@@ -1,3 +1,4 @@
+import { getLocale } from "@/lib/i18n/server";
 import Link from "next/link";
 import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
@@ -441,6 +442,7 @@ async function SleepTab({
   night: string | undefined;
   href: (over: { tab?: BodyTab; range?: number; night?: string }) => string;
 }) {
+  const locale = await getLocale();
   const wellness = await db.query.wellnessDaily.findMany({
     where: and(
       eq(schema.wellnessDaily.userId, userId),
@@ -579,6 +581,7 @@ async function SleepTab({
   return (
     <div className="pb-10">
       <SleepHistoryStrip
+        locale={locale}
         nights={recent}
         selectedDate={shownNight?.date ?? null}
         href={(d) => href({ night: d })}
@@ -769,6 +772,7 @@ async function JournalTab({
 // ── Labs ──────────────────────────────────────────────────────────────────
 
 async function LabsTab({ userId }: { userId: string }) {
+  const locale = await getLocale();
   const [biomarkerRows, wellness, prefs] = await Promise.all([
     db.query.biomarkers.findMany({
       where: eq(schema.biomarkers.userId, userId),
@@ -831,6 +835,7 @@ async function LabsTab({ userId }: { userId: string }) {
   return (
     <div className="space-y-4 pb-10">
       <LabsHeadline
+        locale={locale}
         bioAge={bioAge}
         biomarkerCount={latest.length}
         lastDraw={biomarkerRows[0]?.measuredAt ?? null}

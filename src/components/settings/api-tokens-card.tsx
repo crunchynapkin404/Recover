@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@/lib/i18n/client";
+import { formatDate } from "@/lib/i18n/datetime";
 import { useActionState, useState, useTransition } from "react";
 import {
   createApiToken,
@@ -30,6 +32,7 @@ interface Props {
 }
 
 export function ApiTokensCard({ tokens }: Props) {
+  const locale = useLocale();
   const [createState, createAction, creating] = useActionState<
     TokenActionResult | null,
     FormData
@@ -81,7 +84,7 @@ export function ApiTokensCard({ tokens }: Props) {
                   </span>
                   {t.lastUsedAt && (
                     <span className="text-muted-foreground ml-2 text-label">
-                      · last used {new Date(t.lastUsedAt).toLocaleDateString()}
+                      · last used {formatDate(t.lastUsedAt, locale)}
                     </span>
                   )}
                 </div>

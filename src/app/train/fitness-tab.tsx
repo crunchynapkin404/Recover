@@ -1,3 +1,4 @@
+import { getLocale } from "@/lib/i18n/server";
 import { and, asc, desc, eq, gte, lte, ne } from "drizzle-orm";
 import { ClipboardList, LineChart } from "lucide-react";
 import { db, schema } from "@/lib/db";
@@ -45,6 +46,7 @@ export async function FitnessTab({
   href: TrainHref;
   range: number;
 }) {
+  const locale = await getLocale();
   const wellness = await db.query.wellnessDaily.findMany({
     where: and(
       eq(schema.wellnessDaily.userId, userId),
@@ -266,7 +268,7 @@ export async function FitnessTab({
       <FitnessTiles tiles={tiles} />
 
       <div className="mb-8">
-        <SeasonTimelineCard data={seasonPoints} />
+        <SeasonTimelineCard data={seasonPoints} locale={locale} />
       </div>
 
       {hasLoadSeries ? (
