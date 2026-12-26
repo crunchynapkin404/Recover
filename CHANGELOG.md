@@ -1,5 +1,74 @@
 # Changelog
 
+## v0.143.0 — 2026-12-26 — Caught up
+
+### What you will notice
+
+- **Train ▸ Week on a phone:** the pinned "Set this week's availability" bar
+  no longer floats above the bottom nav with page text showing through the
+  gap. Bar and nav now read as one docked unit.
+- **Small controls are easier to hit.** The tabs on Train and Body, the range
+  pills, the day actions, the availability sheet's add/edit buttons, Today's
+  Check in and anchor buttons, Mark done and the activity delete button now
+  accept a tap anywhere within 44×44px. Nothing moved or grew.
+- **Today's race chip** puts its details on their own line instead of
+  squeezing the race name into a narrow column.
+- **Import:** the disabled button read "Select a file" and looked like the way
+  to pick one. It now reads "Choose a file above to import".
+- **Browser tabs are named per page** (`Train · Recover`), a mistyped link
+  gets Recover's own "Page not found" with a way back, keyboard focus shows a
+  2px accent ring, and a "Skip to content" link is first in the tab order.
+- **Coach:** more than 30 messages in a minute are refused with "Too many
+  messages — wait a moment."
+
+### Under the hood
+
+**Two months of dependency updates, held back by one.** Next.js 16.4.3 →
+16.5.3 (seven advisories fixed after 16.4.4; the one that applies to a
+self-hosted instance is GHSA-pc58-hwjq-p385), Better Auth 1.7.14 → 1.7.32
+(GHSA-q747-mqgr-4gh7, in the phone-number plugin Recover does not load), and
+everything else within its declared range. `npm audit` went from 26 findings
+(2 critical, 3 high) to 4 moderate — the drizzle-kit → esbuild chain that
+v0.140.1 already describes.
+
+**Why they were held back.** Dependabot groups minors and patches into one
+pull request, and `ai` 7.1 made the union `AnthropicProvider | OpenAIProvider`
+uncallable — `TS2349` at seven call sites — so that one pull request stayed
+red from November on and nothing in it could land. `ResolvedProvider.provider`
+is now a plain `(modelId) => LanguageModel`; no call site changed. The AI SDK
+has its own Dependabot group, ahead of the catch-all, so a type-breaking minor
+there cannot hold a security fix again.
+
+**`/api/chat` validates what it forwards.** The body was read with a
+TypeScript cast, which checks nothing: the client sends the whole conversation
+on every turn, and any role, length or number of turns went to the model as
+written. `parseChatRequest` (`src/lib/chat-request.ts`) now validates the
+shape, keeps only `user` and `assistant` turns, and caps turns and length; a
+malformed body is a 400 rather than a 500 from Postgres. The reach was the
+caller's own account and their own LLM key.
+
+**The Apple Health ingest resolves the token before it reads the body.** It
+has no session and accepts 50 MB, and it read first — so anyone who could
+reach the instance could make it buffer 50 MB per request without holding a
+token. **This reverses an ordering two tests pinned** (413 for an oversized
+body with an unknown token). They now pin the new one: 401 with the body
+unread for an unknown token, 413 for an oversized body with a valid one. The
+metric-name logging that was marked temporary in July is gone.
+
+**`X-Powered-By` is off, and `recharts` is removed.** Nothing imported it; the
+charts are hand-rolled SVG, as three specs already say.
+
+**The 44px hit areas are a pseudo-element, not a bigger box.** The `tap-target`
+utility extends what a finger can land on and paints nothing, so no row
+reflows. It is not on the week strip's day buttons, the History filters or
+any `<select>`; those wait for the step that unifies those controls.
+
+**Not covered by a test:** the screen repairs were verified in a real browser
+and by the Surfaces capture, not by new unit tests; and no real LLM call was
+made through either provider on the new SDK — the change there is type-level.
+
+Migrations: none.
+
 ## v0.142.0 — 2026-10-31 — A press that fails says so
 
 ### What you will notice
