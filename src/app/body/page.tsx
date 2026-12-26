@@ -1,3 +1,4 @@
+import { dayEntryOf, type DayEntry } from "@/lib/daily-log";
 import { messagesFor } from "@/lib/i18n/messages";
 import { formatDate } from "@/lib/i18n/datetime";
 import { getLocale } from "@/lib/i18n/server";
@@ -760,28 +761,12 @@ async function JournalTab({
     orderBy: desc(schema.wellnessDaily.date),
   });
 
-  const entriesByDate: Record<
-    string,
-    {
-      energy: number | null;
-      soreness: number | null;
-      stress: number | null;
-      mood: string | null;
-      tags: string[] | null;
-      dayFlags: DayFlag[] | null;
-      notes: string | null;
-    }
-  > = {};
-  for (const entry of recentEntries) {
-    entriesByDate[entry.date] = {
-      energy: entry.energy1_10,
-      soreness: entry.soreness1_10,
-      stress: entry.stress1_10,
-      mood: entry.mood,
-      tags: entry.tags,
-      dayFlags: entry.dayFlags,
-      notes: entry.notes,
-    };
+  // Only days the athlete logged: a row that holds nothing but synced
+  // vitals is not an entry (see dayEntryOf).
+  const entriesByDate: Record<string, DayEntry> = {};
+  for (const row of recentEntries) {
+    const entry = dayEntryOf(row);
+    if (entry) entriesByDate[row.date] = entry;
   }
 
   const activeConnection = await db.query.connections.findFirst({
@@ -802,8 +787,9 @@ async function JournalTab({
     <div className="pb-10 xl:max-w-3xl">
       <CorrelationRows locale={locale} insights={insights} />
 
-      {/* The check-in itself becomes bottom-sheet 1h in step 6. Until then
-          it lives here, so the athlete can still log a day. */}
+      {/* The daily log. The check-in sheet on Today is this same form for
+          today (see CheckinSheet); here it can also reach the last five
+          days. */}
       <JournalForm
         syncedHrv={latest?.hrvMs ?? null}
         syncedRhr={latest?.restingHr ?? null}

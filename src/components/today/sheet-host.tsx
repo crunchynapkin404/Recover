@@ -1,3 +1,4 @@
+import { dayEntryOf } from "@/lib/daily-log";
 import { getLocale } from "@/lib/i18n/server";
 import { formatWeekdayDay } from "@/lib/i18n/datetime";
 import { and, eq, gte } from "drizzle-orm";
@@ -85,15 +86,28 @@ export async function SheetHost({
       where: eq(schema.journalPrefs.userId, userId),
       columns: { usualBehaviorTags: true },
     });
+    const today = recent.find((w) => w.date === todayYmd);
+    const activeConnection = await db.query.connections.findFirst({
+      where: and(
+        eq(schema.connections.userId, userId),
+        eq(schema.connections.status, "active")
+      ),
+      columns: { id: true },
+    });
     return (
       <CheckinSheet
         date={todayYmd}
+        entry={dayEntryOf(today)}
+        hasActiveConnection={!!activeConnection}
         dateLabel={formatWeekdayDay(todayYmd, locale)}
         synced={{
           hrv: latest?.hrvMs ?? null,
           rhr: latest?.restingHr ?? null,
           sleepClock:
             latest?.sleepSecs != null ? clock(latest.sleepSecs) : null,
+          sleepHours:
+            latest?.sleepSecs != null ? latest.sleepSecs / 3600 : null,
+          weight: latest?.weightKg ?? null,
           from: latest == null || latest.date === todayYmd ? null : latest.date,
         }}
         usualTags={prefs?.usualBehaviorTags ?? []}

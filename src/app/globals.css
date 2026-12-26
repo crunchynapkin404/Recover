@@ -941,6 +941,20 @@
    they sit in. The pseudo-element extends what a finger can land on to at
    least 44x44, centred on the control, and paints nothing. Not for <select>
    (no pseudo-elements) or for a control that is already positioned. */
+/* Content written for the page that is shown inside a sheet (the daily log
+   as the check-in sheet). A sheet's ground is --surface-overlay, and a glass
+   card on it is lighter still, so the page's quietest inks fall under 4.5:1
+   there in the dark theme (4.15 for --ink-muted, 4.38 and 4.48 for the red
+   and blue chart inks at label size). Inside the scope those step up to
+   --ink-secondary. Tokens only, so tests/contrast-guard.test.ts still
+   governs every colour. */
+[data-on-overlay] .label-micro,
+[data-on-overlay] .text-ink-muted,
+[data-on-overlay] .text-chart-1,
+[data-on-overlay] .text-chart-5 {
+  color: var(--ink-secondary);
+}
+
 /* The label of a form field: sentence case at the label size, no tracking.
    `.label-micro` (uppercase, 0.2em tracking) is for section headings; on a
    field label in a two- or three-column form it ran to four lines and pushed
