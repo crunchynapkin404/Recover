@@ -13,7 +13,8 @@ import { friendlyPlanError } from "@/components/week/day-actions";
  * lands later, the real numbers attach to the day that's already complete.
  */
 export function MarkDoneButton({ date }: { date: string }) {
-  const m = useMessages().today.session;
+  const all = useMessages();
+  const m = all.today.session;
   const [pending, startTransition] = useTransition();
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +37,7 @@ export function MarkDoneButton({ date }: { date: string }) {
           startTransition(async () => {
             const result = await markSessionDone(date);
             if (result.ok) setDone(true);
-            else setError(friendlyPlanError(result.error));
+            else setError(friendlyPlanError(result.error, all.train.actions));
           });
         }}
         className="tap-target rounded-full bg-accent px-3.5 py-1.5 text-label font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
