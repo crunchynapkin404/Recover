@@ -1,12 +1,45 @@
 # Changelog
 
-## v0.143.0 — 2026-12-26 — Caught up
+## v0.143.0 — 2026-12-26 — Two languages
+
+The first release after the December audits. It was first cut as "Caught up"
+(`v0.143.0-rc.1`, never promoted); the candidate that shipped also carries the
+whole UX round and the robustness work, so this entry describes both.
 
 ### What you will notice
 
-- **Train ▸ Week on a phone:** the pinned "Set this week's availability" bar
-  no longer floats above the bottom nav with page text showing through the
-  gap. Bar and nav now read as one docked unit.
+- **Recover speaks English and Dutch.** Settings ▸ App ▸ Language has two
+  buttons, English and Nederlands. Until you choose, the app follows your
+  browser's language, so a Dutch browser gets Dutch, including the sign-in and
+  invite pages. Navigation, Today, Train, Body, the check-in, Coach's screen,
+  Settings, the activity and import pages, the workout library, the week
+  verdict, the fuelling line and the answers forms give after saving are all
+  translated. **Still English:** what the coach writes (it has its own
+  language setting), session descriptions and the reasons under "What changed
+  & why" (stored text), and the admin screens.
+- **Dates, times and numbers have one notation** per language: a 24-hour
+  clock in Dutch, and no more raw `2026-12-26` in Settings or the races list.
+- **Today, in the morning, leads with the session.** It sat sixth; it is now
+  straight under the hero at every width. An athlete with a plan but no
+  wellness data yet gets a row linking to this week's training.
+- **Train ▸ Week: the availability link is no longer pinned.** Pinned, it
+  covered the day list all week. While this week is open it leads the page;
+  once confirmed, next week's sits at the end.
+- **The check-in sheet is the Journal form.** They were two forms saving the
+  same row, and the sheet opened blank after a Journal entry. The sheet now
+  shows today's entry with every field: sliders first, Save in reach. It is
+  longer than the old quick check-in; the quick path is still sliders, then
+  Save.
+- **Charts can be read.** Body's trends, Train ▸ Fitness and the activity
+  page get a scale, the dates at both ends and the value at a point: under
+  the mouse on desktop, at the last tap on a phone. A ride shows speed in
+  km/h instead of pace.
+- **Desktop uses the width.** From 1280px, Train and Body lay out in columns
+  instead of one 720px column. Nothing changes on a phone.
+- **One set of controls.** Train ▸ History's period, month and sport rows are
+  the same segmented tabs, the month picker is a scrolling pill row instead of
+  small text links, form labels are sentence case, and the day actions on
+  Train ▸ Week are 44px tall.
 - **Small controls are easier to hit.** The tabs on Train and Body, the range
   pills, the day actions, the availability sheet's add/edit buttons, Today's
   Check in and anchor buttons, Mark done and the activity delete button now
@@ -22,6 +55,36 @@
   messages — wait a moment."
 
 ### Under the hood
+
+**Translation happens where text is shown, not where it is written.** The
+engine, the coach's context and the MCP tools keep producing English, because
+models and clients read it. `src/lib/i18n/` holds the locale (the
+`recover_locale` cookie, else `Accept-Language`), every formatter, the
+dictionaries (`nl.ts` must match `en.ts`' shape, so a missing Dutch key is a
+type error) and `phrases.ts` for the engine's and the server actions' fixed
+sentences. Four source-reading guards keep it closed: no `toLocale…String` or
+`Intl` formatter outside `src/lib/i18n`, and no engine phrase, server-action
+message or workout without Dutch.
+
+**`train/page.tsx` is split per tab**, 2,345 lines to 179, as a pure move.
+The guards that named the file now discover the route's files.
+
+**One scheduler tick at a time.** The 60-second tick, `/api/cron` and "Sync
+now" could overlap when a sync ran longer than a minute. All three now go
+through `runGuardedTick` (`src/lib/sync/single-flight.ts`); a second caller is
+told a tick is running instead of starting another. A tick that has run for
+30 minutes is treated as stuck and no longer blocks the next one.
+
+**One database driver.** Recover is self-hosted on Postgres; the Neon
+serverless driver and the Vercel deployment guide are gone.
+`DATABASE_DRIVER` is no longer read. `docker-compose.yml` still sets it, so
+rolling back to an older image keeps working.
+
+**One place decides which day it is.** The coach, its tools and the body
+actions took "today" from UTC, so late in the evening and just after midnight
+they could be a day off from what the screens showed. `src/lib/timezone.ts`
+now answers that for all of them, in the server's zone (`TZ`).
+`docs/TIMEZONES.md` says what a per-athlete zone still needs.
 
 **Two months of dependency updates, held back by one.** Next.js 16.4.3 →
 16.5.3 (seven advisories fixed after 16.4.4; the one that applies to a
@@ -57,6 +120,12 @@ metric-name logging that was marked temporary in July is gone.
 
 **`X-Powered-By` is off, and `recharts` is removed.** Nothing imported it; the
 charts are hand-rolled SVG, as three specs already say.
+
+**`playwright-core` stays at 1.64.1.** Dependabot's bump to 1.66.1 (#293) was
+merged and taken back out before the candidate was cut: 1.66.1 wants Chromium
+revision 1260, the soak runner has 1248, and `soak.yml` installs no browser,
+so Box 8 could not have captured. The bump needs an install step in the soak
+first.
 
 **The 44px hit areas are a pseudo-element, not a bigger box.** The `tap-target`
 utility extends what a finger can land on and paints nothing, so no row
