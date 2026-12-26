@@ -1,9 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import {
-  ensureJobsForConnections,
-  runSchedulerTick,
-} from "@/lib/sync/scheduler";
+import { runGuardedTick } from "@/lib/sync/scheduler";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +12,11 @@ function secretsMatch(provided: string, expected: string): boolean {
 }
 
 /**
- * External-cron entry point (Vercel Cron, cron-job.org, …) — the serverless
- * alternative to the in-process interval. Guarded by CRON_SECRET.
+ * Runs one scheduler tick on demand. The in-process interval already ticks
+ * every minute, so nothing needs this; it stays as a way to force a tick from
+ * outside (an external cron, a monitor). Guarded by CRON_SECRET. Answers
+ * `{ skipped: true }` when a tick is already running rather than starting a
+ * second one beside it.
  */
 export async function POST(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -24,7 +24,5 @@ export async function POST(req: Request) {
   if (!secret || !provided || !secretsMatch(provided, secret)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  await ensureJobsForConnections();
-  const result = await runSchedulerTick();
-  return NextResponse.json(result);
+  return NextResponse.json(await runGuardedTick());
 }

@@ -5,7 +5,7 @@ import { checkRateLimit } from "@/lib/mcp/rate-limit";
 import {
   getLastSyncAt,
   requestImmediateSync,
-  runSchedulerTick,
+  runGuardedTick,
 } from "@/lib/sync/scheduler";
 
 export async function POST() {
@@ -24,7 +24,9 @@ export async function POST() {
     );
 
   await requestImmediateSync(session.user.id);
-  await runSchedulerTick();
+  // If a tick is already running this returns at once; the job was pulled to
+  // "now" above, so the next tick (within the minute) claims it.
+  await runGuardedTick();
 
   const lastSyncAt = await getLastSyncAt(session.user.id);
   return NextResponse.json({ lastSyncAt });
