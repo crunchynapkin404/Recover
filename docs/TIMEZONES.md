@@ -25,6 +25,9 @@ reads the process's zone implicitly.
 | `minuteOfDayInZone(...)`    | Minutes since local midnight, same arguments.   |
 | `weekdayOfYmd(ymd)`         | Day of the week of a day string. No clock.      |
 | `mondayOfYmd(ymd)`          | The Monday on or before a day string.           |
+| `instantInZone(ymd, m, z)`  | The instant a clock there reads that time.      |
+| `startOfDayInZone(ymd, z)`  | Local midnight of a day, as an instant.         |
+| `firstOfMonthYmd(ymd, n?)`  | First day of a month, `n` months away.          |
 
 `getUserTimezone` is the seam. It is async and keyed by user so that callers
 do not change when it starts reading a stored preference.

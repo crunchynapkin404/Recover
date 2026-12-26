@@ -121,3 +121,71 @@ export function weekdayOfYmd(ymd: string): number {
 export function mondayOfYmd(ymd: string): string {
   return shiftYmd(ymd, -((weekdayOfYmd(ymd) + 6) % 7));
 }
+
+const partsFormatters = new Map<string, Intl.DateTimeFormat>();
+
+/** What a wall clock in `timeZone` reads at `instant`, as if it were UTC. */
+function wallClockAsUtc(instant: Date, timeZone: string): number {
+  let f = partsFormatters.get(timeZone);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    });
+    partsFormatters.set(timeZone, f);
+  }
+  const parts = f.formatToParts(instant);
+  const get = (type: string) =>
+    Number(parts.find((p) => p.type === type)!.value);
+  return Date.UTC(
+    get("year"),
+    get("month") - 1,
+    get("day"),
+    get("hour"),
+    get("minute"),
+    get("second")
+  );
+}
+
+/**
+ * The instant at which a wall clock in `timeZone` reads `minuteOfDay` on the
+ * day `ymd`. The inverse of `ymdInZone` + `minuteOfDayInZone`.
+ *
+ * A time that a clock change skips (02:30 on the spring-forward night)
+ * resolves to the instant that much after the last valid moment; one that
+ * occurs twice resolves to its first occurrence.
+ */
+export function instantInZone(
+  ymd: string,
+  minuteOfDay: number,
+  timeZone: string
+): Date {
+  const wanted = Date.parse(`${ymd}T00:00:00Z`) + minuteOfDay * 60_000;
+  // Start from the guess that the zone is UTC, then correct by the offset the
+  // zone actually has there. The second pass settles a guess that landed on
+  // the other side of a clock change.
+  let guess = wanted;
+  for (let i = 0; i < 2; i++) {
+    const offset = wallClockAsUtc(new Date(guess), timeZone) - guess;
+    guess = wanted - offset;
+  }
+  return new Date(guess);
+}
+
+/** Local midnight at the start of the day `ymd` in `timeZone`. */
+export function startOfDayInZone(ymd: string, timeZone: string): Date {
+  return instantInZone(ymd, 0, timeZone);
+}
+
+/** The first day of the month `months` after the month `ymd` is in. */
+export function firstOfMonthYmd(ymd: string, months = 0): string {
+  const d = new Date(`${ymd.slice(0, 7)}-01T00:00:00Z`);
+  d.setUTCMonth(d.getUTCMonth() + months);
+  return d.toISOString().slice(0, 10);
+}

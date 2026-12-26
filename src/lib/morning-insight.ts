@@ -5,6 +5,12 @@
  * template otherwise. Never throws to callers in the sync path.
  */
 import { and, desc, eq, gte, sql } from "drizzle-orm";
+import {
+  getUserTimezone,
+  shiftYmd,
+  startOfDayInZone,
+  ymdInZone,
+} from "@/lib/timezone";
 import { generateText } from "ai";
 import { db, schema } from "@/lib/db";
 import { logger } from "@/lib/logger";
@@ -28,10 +34,6 @@ export interface MorningInsight {
   threadId: string;
 }
 
-function localYmd(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
 const BAND_LINES: Record<string, string> = {
   green: "Green light — good day for intensity.",
   amber: "Moderate — keep quality controlled.",
@@ -42,12 +44,6 @@ function warningSentence(warning: OvertrainingSignal): string {
   return warning.kind === "hrv_suppression"
     ? `Heads up: HRV has been suppressed ${warning.sinceDays} days running — consider easing off and prioritizing sleep.`
     : `Heads up: resting HR has been well above baseline for ${warning.sinceDays} days — watch for illness or accumulated fatigue.`;
-}
-
-function addDaysYmd(ymd: string, n: number): string {
-  const d = new Date(ymd + "T00:00:00");
-  d.setDate(d.getDate() + n);
-  return localYmd(d);
 }
 
 /**
@@ -112,12 +108,8 @@ async function latestNonDebriefMessage(threadId: string) {
  * find the newest row that actually satisfies "is a brief," skipping over
  * any race debrief in between.
  */
-async function todaysBrief(threadId: string, now: Date) {
-  const startOfToday = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    now.getDate()
-  );
+async function todaysBrief(threadId: string, now: Date, timeZone: string) {
+  const startOfToday = startOfDayInZone(ymdInZone(now, timeZone), timeZone);
   const row = await db.query.chatMessages.findFirst({
     where: and(
       eq(schema.chatMessages.threadId, threadId),
@@ -157,7 +149,8 @@ export async function generateMorningInsight(
   }
 ): Promise<MorningInsight | "skipped"> {
   const now = opts?.now ?? new Date();
-  const today = localYmd(now);
+  const timeZone = await getUserTimezone(userId);
+  const today = ymdInZone(now, timeZone);
 
   // Task 12: a race today keeps the brief alive even while readiness is
   // still calibrating — non-race days are unaffected below.
@@ -234,8 +227,8 @@ export async function generateMorningInsight(
   // `latest` is that reply (toolCalls null), and keying revision off it would
   // silently give up on ever correcting the brief.
   let revising: { id: string } | null = null;
-  if (latest && localYmd(latest.createdAt) === today) {
-    const brief = await todaysBrief(thread.id, now);
+  if (latest && ymdInZone(latest.createdAt, timeZone) === today) {
+    const brief = await todaysBrief(thread.id, now, timeZone);
     const meta = (brief?.toolCalls ?? {}) as { dataComplete?: boolean };
     const revisable = brief != null && meta.dataComplete === false;
     if (!revisable || !dataComplete) return "skipped";
@@ -263,7 +256,7 @@ export async function generateMorningInsight(
   // double-count it. Omitted when yesterday's row is missing ctl/atl.
   let projectedLine = "";
   if (raceToday) {
-    const yesterday = addDaysYmd(today, -1);
+    const yesterday = shiftYmd(today, -1);
     const yRow = await db.query.dailyMetrics.findFirst({
       where: and(
         eq(schema.dailyMetrics.userId, userId),
@@ -303,7 +296,7 @@ export async function generateMorningInsight(
     readinessWindow = await db.query.wellnessDaily.findMany({
       where: and(
         eq(schema.wellnessDaily.userId, userId),
-        gte(schema.wellnessDaily.date, addDaysYmd(today, -90))
+        gte(schema.wellnessDaily.date, shiftYmd(today, -90))
       ),
     });
   } catch (err) {
@@ -519,7 +512,12 @@ export async function getLatestMorningInsight(
   });
   if (!thread) return null;
   const latest = await latestNonDebriefMessage(thread.id);
-  if (!latest || localYmd(latest.createdAt) !== localYmd(now)) return null;
+  const timeZone = await getUserTimezone(userId);
+  if (
+    !latest ||
+    ymdInZone(latest.createdAt, timeZone) !== ymdInZone(now, timeZone)
+  )
+    return null;
   const meta = (latest.toolCalls ?? {}) as { warning?: string | null };
   return {
     text: latest.content,
