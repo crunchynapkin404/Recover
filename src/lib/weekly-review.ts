@@ -32,7 +32,16 @@ import { resolveProvider } from "@/lib/llm-provider";
 import { recordLlmUsage } from "@/lib/llm-usage";
 import { buildSystemPrompt, languageDirective } from "@/lib/coach-persona";
 import { deriveDayActuals } from "@/lib/week-plan/actuals";
-import { mondayOf, addDaysYmd } from "@/lib/week-plan/service";
+import { addDaysYmd } from "@/lib/week-plan/service";
+import {
+  getUserTimezone,
+  instantInZone,
+  mondayOfYmd,
+  serverTimezone,
+  shiftYmd,
+  weekdayOfYmd,
+  ymdInZone,
+} from "@/lib/timezone";
 import { ctlBaselineYmd } from "@/lib/weekly-review-window";
 import { weekAdherencePct, weekTargetLoad } from "@/lib/week-plan/volume";
 
@@ -51,32 +60,29 @@ export const WEEKLY_THREAD_TITLE = "Weekly Review";
 export const FALLBACK_REVIEW_HOUR = 9;
 
 /** Returns "2026-W03" style ISO week string for a given date. */
-function isoWeekLabel(d: Date): string {
-  const jan4 = new Date(d.getFullYear(), 0, 4);
-  const start = new Date(jan4.getTime());
-  start.setDate(start.getDate() - ((jan4.getDay() + 6) % 7));
-  const diff = d.getTime() - start.getTime();
-  const weekNum = Math.floor(diff / (7 * 24 * 60 * 60 * 1000)) + 1;
-  const year = d.getFullYear();
+function isoWeekLabel(ymd: string): string {
+  const year = ymd.slice(0, 4);
+  const start = mondayOfYmd(`${year}-01-04`);
+  const days =
+    (Date.parse(`${ymd}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) /
+    86_400_000;
+  const weekNum = Math.floor(days / 7) + 1;
   return `${year}-W${String(weekNum).padStart(2, "0")}`;
-}
-
-function localYmd(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 /** Most recent occurrence of the configured weekly slot, always in the past week. */
 export function mostRecentSlot(
   now: Date,
   reviewDay: number,
-  reviewHour: number
+  reviewHour: number,
+  timeZone: string = serverTimezone()
 ): Date {
-  const slot = new Date(now);
-  slot.setHours(reviewHour, 0, 0, 0);
-  const dayDiff = (slot.getDay() - reviewDay + 7) % 7;
-  slot.setDate(slot.getDate() - dayDiff);
-  if (slot > now) slot.setDate(slot.getDate() - 7);
-  return slot;
+  const today = ymdInZone(now, timeZone);
+  const dayDiff = (weekdayOfYmd(today) - reviewDay + 7) % 7;
+  const slotDay = shiftYmd(today, -dayDiff);
+  const slot = instantInZone(slotDay, reviewHour * 60, timeZone);
+  if (slot <= now) return slot;
+  return instantInZone(shiftYmd(slotDay, -7), reviewHour * 60, timeZone);
 }
 
 /**
@@ -98,9 +104,13 @@ export function mostRecentSlot(
  * 09:00 backstop picking up a missed Sunday evening — still describes the week
  * its slot belonged to.
  */
-export function reviewWeekStartFor(slot: Date): string {
-  const monday = mondayOf(slot);
-  return slot.getDay() === 0 ? monday : addDaysYmd(monday, -7);
+export function reviewWeekStartFor(
+  slot: Date,
+  timeZone: string = serverTimezone()
+): string {
+  const slotDay = ymdInZone(slot, timeZone);
+  const monday = mondayOfYmd(slotDay);
+  return weekdayOfYmd(slotDay) === 0 ? monday : shiftYmd(monday, -7);
 }
 
 async function findOrCreateWeeklyThread(userId: string) {
@@ -144,6 +154,7 @@ export async function getLatestWeeklyReview(userId: string): Promise<{
 
 export async function generateWeeklyReview(userId: string): Promise<void> {
   const now = new Date();
+  const timeZone = await getUserTimezone(userId);
 
   // ── Due-since-slot guard ────────────────────────────────────────────────
   const prefs = await db.query.notificationPrefs.findFirst({
@@ -159,9 +170,9 @@ export async function generateWeeklyReview(userId: string): Promise<void> {
   // FALLBACK_REVIEW_HOUR only applies when prefs is undefined (no row at
   // all) — see its own doc comment above for why that's rare in practice.
   const reviewHour = prefs?.weeklyReviewHour ?? FALLBACK_REVIEW_HOUR;
-  const slot = mostRecentSlot(now, reviewDay, reviewHour);
+  const slot = mostRecentSlot(now, reviewDay, reviewHour, timeZone);
 
-  const weekLabel = isoWeekLabel(now);
+  const weekLabel = isoWeekLabel(ymdInZone(now, timeZone));
 
   // ── At-most-once-per-cycle guard ───────────────────────────────────────
   const thread = await findOrCreateWeeklyThread(userId);
@@ -180,7 +191,7 @@ export async function generateWeeklyReview(userId: string): Promise<void> {
   const sevenDaysAgo = new Date(now);
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
-  const todayYmd = localYmd(now);
+  const todayYmd = ymdInZone(now, timeZone);
 
   // Strava-sourced rows are excluded from every aggregate below: these
   // numbers feed the LLM prompt and plan adherence (Strava API AI clause).
@@ -216,7 +227,7 @@ export async function generateWeeklyReview(userId: string): Promise<void> {
   // deriveDayActuals already excludes Strava (Nov 2024 API agreement) and
   // already coalesces the local timestamp, so routing through it closes all
   // three problems at once.
-  const reviewWeekStart = reviewWeekStartFor(slot);
+  const reviewWeekStart = reviewWeekStartFor(slot, timeZone);
   const reviewWeekEnd = addDaysYmd(reviewWeekStart, 6);
   const prevWeekStart = addDaysYmd(reviewWeekStart, -7);
 

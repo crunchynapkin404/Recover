@@ -6,6 +6,14 @@
  * interpolated one). Strava rows are excluded from every aggregate (AI
  * firewall). No push — a monthly report can wait for the next visit.
  */
+import {
+  firstOfMonthYmd,
+  getUserTimezone,
+  instantInZone,
+  serverTimezone,
+  startOfDayInZone,
+  ymdInZone,
+} from "@/lib/timezone";
 import { and, avg, count, desc, eq, gte, lt, ne, sql, sum } from "drizzle-orm";
 import { generateText } from "ai";
 import { db, schema } from "@/lib/db";
@@ -22,35 +30,15 @@ const MIN_SESSIONS = 4;
 /** 1st of the current month at reviewHour; if that's still ahead of `now`,
  * the 1st of the previous month. Same due-since philosophy as the weekly
  * slot: a sleeping server delivers late, never never. */
-export function mostRecentMonthlySlot(now: Date, reviewHour: number): Date {
-  const slot = new Date(
-    now.getFullYear(),
-    now.getMonth(),
-    1,
-    reviewHour,
-    0,
-    0,
-    0
-  );
-  if (slot > now)
-    return new Date(
-      now.getFullYear(),
-      now.getMonth() - 1,
-      1,
-      reviewHour,
-      0,
-      0,
-      0
-    );
-  return slot;
-}
-
-function monthLabel(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
-
-function localYmd(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+export function mostRecentMonthlySlot(
+  now: Date,
+  reviewHour: number,
+  timeZone: string = serverTimezone()
+): Date {
+  const first = firstOfMonthYmd(ymdInZone(now, timeZone));
+  const slot = instantInZone(first, reviewHour * 60, timeZone);
+  if (slot <= now) return slot;
+  return instantInZone(firstOfMonthYmd(first, -1), reviewHour * 60, timeZone);
 }
 
 async function findOrCreateMonthlyThread(userId: string) {
@@ -102,13 +90,14 @@ export async function generateMonthlyReport(
   opts?: { now?: Date; llm?: (prompt: string) => Promise<string> }
 ): Promise<void> {
   const now = opts?.now ?? new Date();
+  const timeZone = await getUserTimezone(userId);
 
   // ── Due-since-slot guard ────────────────────────────────────────────────
   const prefs = await db.query.notificationPrefs.findFirst({
     where: eq(schema.notificationPrefs.userId, userId),
   });
   const reviewHour = prefs?.weeklyReviewHour ?? FALLBACK_REVIEW_HOUR;
-  const slot = mostRecentMonthlySlot(now, reviewHour);
+  const slot = mostRecentMonthlySlot(now, reviewHour, timeZone);
 
   // ── At-most-once-per-cycle guard ───────────────────────────────────────
   const thread = await findOrCreateMonthlyThread(userId);
@@ -119,10 +108,13 @@ export async function generateMonthlyReport(
   if (latest && latest.createdAt >= slot) return; // already reported this cycle
 
   // Report month = the calendar month before the slot's month.
-  const monthStart = new Date(slot.getFullYear(), slot.getMonth() - 1, 1);
-  const monthEnd = new Date(slot.getFullYear(), slot.getMonth(), 1);
-  const prevStart = new Date(slot.getFullYear(), slot.getMonth() - 2, 1);
-  const label = monthLabel(monthStart);
+  const slotDay = ymdInZone(slot, timeZone);
+  const monthStartYmd = firstOfMonthYmd(slotDay, -1);
+  const monthEndYmd = firstOfMonthYmd(slotDay);
+  const monthStart = startOfDayInZone(monthStartYmd, timeZone);
+  const monthEnd = startOfDayInZone(monthEndYmd, timeZone);
+  const prevStart = startOfDayInZone(firstOfMonthYmd(slotDay, -2), timeZone);
+  const label = monthStartYmd.slice(0, 7);
 
   // ── Skip if insufficient data ──────────────────────────────────────────
   const month = await loadForRange(userId, monthStart, monthEnd);
@@ -152,8 +144,8 @@ export async function generateMonthlyReport(
     .where(
       and(
         eq(schema.dailyMetrics.userId, userId),
-        gte(schema.dailyMetrics.date, localYmd(monthStart)),
-        lt(schema.dailyMetrics.date, localYmd(monthEnd))
+        gte(schema.dailyMetrics.date, monthStartYmd),
+        lt(schema.dailyMetrics.date, monthEndYmd)
       )
     );
   if ((readiness?.days ?? 0) > 0 && readiness?.avgReadiness != null) {
@@ -212,7 +204,7 @@ export async function generateMonthlyReport(
     where: eq(schema.races.userId, userId),
   });
   const monthRaces = races.filter(
-    (r) => r.date >= localYmd(monthStart) && r.date < localYmd(monthEnd)
+    (r) => r.date >= monthStartYmd && r.date < monthEndYmd
   );
   if (monthRaces.length > 0) {
     lines.push(
@@ -235,7 +227,7 @@ export async function generateMonthlyReport(
         });
         const system = buildSystemPrompt({
           userName: user?.name ?? "the athlete",
-          todayDate: localYmd(now),
+          todayDate: ymdInZone(now, timeZone),
           personality: resolved.personality,
           language: resolved.language,
         });

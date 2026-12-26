@@ -6,7 +6,10 @@ import {
   shiftYmd,
   todayYmd,
   ymdInZone,
+  firstOfMonthYmd,
   hourInZone,
+  instantInZone,
+  startOfDayInZone,
   minuteOfDayInZone,
   weekdayOfYmd,
   mondayOfYmd,
@@ -127,5 +130,71 @@ describe("weekdays of a day string", () => {
     expect(mondayOfYmd("2026-12-26")).toBe("2026-12-21");
     expect(mondayOfYmd("2026-12-27")).toBe("2026-12-21");
     expect(mondayOfYmd("2027-01-01")).toBe("2026-12-28");
+  });
+});
+
+describe("instantInZone", () => {
+  it("finds the instant a wall clock reads a time on a day", () => {
+    expect(instantInZone("2026-12-27", 18 * 60, "UTC").toISOString()).toBe(
+      "2026-12-27T18:00:00.000Z"
+    );
+    // Amsterdam is UTC+1 in winter and UTC+2 in summer.
+    expect(
+      instantInZone("2026-12-27", 18 * 60, "Europe/Amsterdam").toISOString()
+    ).toBe("2026-12-27T17:00:00.000Z");
+    expect(
+      instantInZone("2026-07-01", 4 * 60, "Europe/Amsterdam").toISOString()
+    ).toBe("2026-07-01T02:00:00.000Z");
+    // Behind UTC, and a half-hour zone.
+    expect(
+      instantInZone("2026-07-01", 0, "America/Los_Angeles").toISOString()
+    ).toBe("2026-07-01T07:00:00.000Z");
+    expect(
+      instantInZone("2026-07-01", 6 * 60, "Asia/Kolkata").toISOString()
+    ).toBe("2026-07-01T00:30:00.000Z");
+  });
+
+  it("is the inverse of reading the day and the clock", () => {
+    for (const zone of [
+      "Europe/Amsterdam",
+      "Pacific/Auckland",
+      "America/New_York",
+    ]) {
+      for (const ymd of [
+        "2026-01-15",
+        "2026-03-29",
+        "2026-07-01",
+        "2026-10-25",
+      ]) {
+        const instant = instantInZone(ymd, 9 * 60 + 30, zone);
+        expect(ymdInZone(instant, zone)).toBe(ymd);
+        expect(minuteOfDayInZone(instant, zone)).toBe(9 * 60 + 30);
+      }
+    }
+  });
+
+  it("gives a day its real length across a clock change", () => {
+    const hours = (ymd: string) =>
+      (startOfDayInZone(shiftYmd(ymd, 1), "Europe/Amsterdam").getTime() -
+        startOfDayInZone(ymd, "Europe/Amsterdam").getTime()) /
+      3_600_000;
+    expect(hours("2026-03-29")).toBe(23); // clocks go forward
+    expect(hours("2026-10-25")).toBe(25); // clocks go back
+    expect(hours("2026-06-15")).toBe(24);
+  });
+
+  it("agrees with the local Date constructor in the server's zone", () => {
+    expect(
+      instantInZone("2026-08-11", 18 * 60, serverTimezone()).getTime()
+    ).toBe(new Date(2026, 7, 11, 18, 0).getTime());
+  });
+});
+
+describe("firstOfMonthYmd", () => {
+  it("steps whole months from any day in a month", () => {
+    expect(firstOfMonthYmd("2026-12-27")).toBe("2026-12-01");
+    expect(firstOfMonthYmd("2026-12-27", 1)).toBe("2027-01-01");
+    expect(firstOfMonthYmd("2026-01-31", -1)).toBe("2025-12-01");
+    expect(firstOfMonthYmd("2026-03-31", -2)).toBe("2026-01-01");
   });
 });

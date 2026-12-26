@@ -89,3 +89,19 @@ describe.skipIf(!hasDb)("notification_prefs defaults (migration 0049)", () => {
     expect(row?.weeklyReviewHour).toBe(EVENING_HOUR);
   });
 });
+
+describe("the slot is the athlete's evening, not the server's", () => {
+  it("places Sunday 18:00 in the zone it is given", async () => {
+    const { mostRecentSlot: slotFor, reviewWeekStartFor: weekFor } =
+      await import("@/lib/weekly-review");
+    // Sunday 2026-09-13, 17:30 UTC: already 19:30 in Amsterdam, so the slot
+    // has passed there, and has not yet in UTC.
+    const now = new Date("2026-09-13T17:30:00Z");
+    const amsterdam = slotFor(now, 0, 18, "Europe/Amsterdam");
+    const utc = slotFor(now, 0, 18, "UTC");
+    expect(amsterdam.toISOString()).toBe("2026-09-13T16:00:00.000Z");
+    expect(utc.toISOString()).toBe("2026-09-06T18:00:00.000Z");
+    expect(weekFor(amsterdam, "Europe/Amsterdam")).toBe("2026-09-07");
+    expect(weekFor(utc, "UTC")).toBe("2026-08-31");
+  });
+});
