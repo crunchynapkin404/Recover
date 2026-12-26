@@ -1,6 +1,8 @@
 import { findValidInvite } from "@/lib/invites";
 import { JoinForm } from "./join-form";
 
+export const metadata = { title: "Join" };
+
 export default async function JoinPage({
   params,
 }: {

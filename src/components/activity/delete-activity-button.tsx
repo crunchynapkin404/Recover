@@ -34,7 +34,7 @@ export function DeleteActivityButton({
           });
         }
       }}
-      className="shrink-0 rounded-full p-2 text-ink-muted transition-colors hover:bg-destructive-tint hover:text-destructive-ink disabled:opacity-50"
+      className="tap-target shrink-0 rounded-full p-2 text-ink-muted transition-colors hover:bg-destructive-tint hover:text-destructive-ink disabled:opacity-50"
     >
       <Trash2 aria-hidden className="size-4" />
     </PendingButton>

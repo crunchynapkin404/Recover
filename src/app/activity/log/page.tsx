@@ -6,6 +6,8 @@ import { recordSurfaceView } from "@/lib/telemetry";
 import { ActivityLogForm } from "@/components/activity/activity-log-form";
 import { ActivityLogEmpty } from "@/components/activity/activity-log-empty";
 
+export const metadata = { title: "Log activity" };
+
 export default async function LogActivityPage() {
   const user = await requireUser();
   await recordSurfaceView(user.id, "activity-log");

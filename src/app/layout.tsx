@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Recover",
+  title: { default: "Recover", template: "%s · Recover" },
   description: "Your training and recovery, in one calm place.",
   manifest: "/manifest.webmanifest",
   icons: { apple: "/icons/apple-touch-icon.png" },

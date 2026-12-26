@@ -37,7 +37,7 @@ export function MarkDoneButton({ date }: { date: string }) {
             else setError(friendlyPlanError(result.error));
           });
         }}
-        className="rounded-full bg-accent px-3.5 py-1.5 text-label font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+        className="tap-target rounded-full bg-accent px-3.5 py-1.5 text-label font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
       >
         Mark done
       </PendingButton>
