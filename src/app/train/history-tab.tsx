@@ -128,53 +128,60 @@ export async function HistoryTab({
         }
       />
 
-      <HistoryStatStrip
-        scope={scope}
-        stats={[
-          { value: `${(totalSecs / 3600).toFixed(1)}h` },
-          { value: String(Math.round(totalLoad)), label: m.load },
-          { value: String(activities.length), label: m.sessions },
-          ...(totalMeters > 0
-            ? [{ value: (totalMeters / 1000).toFixed(0), label: "km" }]
-            : []),
-        ]}
-      />
-
-      <div className="mb-4">
-        <ViewTabs active={view} month={month} href={href} locale={locale} />
-      </div>
-
-      {sports.length > 1 && (
-        <SegmentedTabs
-          size="pill"
-          navLabel={m.filterBySport}
-          current="true"
-          className="hide-scrollbar -mx-6 mb-3 overflow-x-auto px-6 py-2"
-          active={sportFilter ?? ""}
-          items={[
-            { key: "", label: m.all, href: href({ sport: "" }) },
-            ...sports.map((s) => ({
-              key: s,
-              label: sportNames[s] ?? s,
-              href: href({ sport: s }),
-            })),
-          ]}
-        />
-      )}
-
-      <div className="pb-10">
-        {groups.length > 0 ? (
-          <HistoryList groups={groups} locale={locale} />
-        ) : (
-          <EmptyState
-            icon={Bike}
-            message={m.empty(
-              sportFilter || null,
-              view,
-              monthLabelFor(month, locale)
-            )}
+      {/* Desktop (xl): the list on the left, the summary and the filters in
+        a column that stays in view on the right. In DOM order, and on
+        anything narrower, the controls still come first. */}
+      <div className="xl:grid xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-start xl:gap-x-6">
+        <div className="xl:sticky xl:top-8 xl:col-start-2 xl:row-start-1">
+          <HistoryStatStrip
+            scope={scope}
+            stats={[
+              { value: `${(totalSecs / 3600).toFixed(1)}h` },
+              { value: String(Math.round(totalLoad)), label: m.load },
+              { value: String(activities.length), label: m.sessions },
+              ...(totalMeters > 0
+                ? [{ value: (totalMeters / 1000).toFixed(0), label: "km" }]
+                : []),
+            ]}
           />
-        )}
+
+          <div className="mb-4">
+            <ViewTabs active={view} month={month} href={href} locale={locale} />
+          </div>
+
+          {sports.length > 1 && (
+            <SegmentedTabs
+              size="pill"
+              navLabel={m.filterBySport}
+              current="true"
+              className="hide-scrollbar -mx-6 mb-3 overflow-x-auto px-6 py-2"
+              active={sportFilter ?? ""}
+              items={[
+                { key: "", label: m.all, href: href({ sport: "" }) },
+                ...sports.map((s) => ({
+                  key: s,
+                  label: sportNames[s] ?? s,
+                  href: href({ sport: s }),
+                })),
+              ]}
+            />
+          )}
+        </div>
+
+        <div className="pb-10 xl:col-start-1 xl:row-start-1">
+          {groups.length > 0 ? (
+            <HistoryList groups={groups} locale={locale} />
+          ) : (
+            <EmptyState
+              icon={Bike}
+              message={m.empty(
+                sportFilter || null,
+                view,
+                monthLabelFor(month, locale)
+              )}
+            />
+          )}
+        </div>
       </div>
     </>
   );

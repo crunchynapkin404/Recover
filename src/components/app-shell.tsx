@@ -14,6 +14,11 @@ interface Props {
   /** When true, page manages its own header — shell adds nothing. */
   noChrome?: boolean;
   /**
+   * A page that lays its content out in columns from `xl` up (Train, Body).
+   * The default stays one reading column.
+   */
+  wide?: boolean;
+  /**
    * Fills the sidebar's pinned user row (3a). Passed by the pages that have
    * already resolved a session, rather than read from headers() here —
    * reading request headers in the shell opts every route into dynamic
@@ -41,7 +46,13 @@ interface Props {
   overlay?: React.ReactNode;
 }
 
-export function AppShell({ children, noChrome = false, user, overlay }: Props) {
+export function AppShell({
+  children,
+  noChrome = false,
+  wide = false,
+  user,
+  overlay,
+}: Props) {
   // The background subtree must leave the tab order and the accessibility
   // tree while a sheet is open, or `aria-modal` is decorative: Tab otherwise
   // walks every page control and BottomNav before reaching the panel.
@@ -72,7 +83,7 @@ export function AppShell({ children, noChrome = false, user, overlay }: Props) {
           ) : (
             <main
               id="main-content"
-              className="mx-auto w-full max-w-lg px-6 lg:max-w-3xl"
+              className={`mx-auto w-full max-w-lg px-6 lg:max-w-3xl ${wide ? "xl:max-w-6xl xl:px-10" : ""}`}
             >
               {children}
             </main>
