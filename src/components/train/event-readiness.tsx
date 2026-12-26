@@ -75,7 +75,7 @@ export function EventReadiness({
           {m.noVerdict}
         </p>
         <p className="text-label leading-relaxed text-ink-secondary">
-          {unavailableMessage(feasibility)}
+          {unavailableMessage(feasibility, locale)}
         </p>
       </div>
     );

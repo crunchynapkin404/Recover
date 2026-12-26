@@ -54,6 +54,7 @@ export const en = {
     nl: "Nederlands",
   },
   today: {
+    sleepDebtWord: "debt",
     greeting: {
       morning: "Good morning",
       afternoon: "Good afternoon",
@@ -1373,6 +1374,12 @@ export const en = {
     importRows: (n: number): string => `Import ${n} row${n !== 1 ? "s" : ""}`,
     choose: "Choose a file above to import",
     empty: "Nothing imported yet. Choose a CSV to map columns.",
+  },
+  unavailable: {
+    calibrating: (have: number, need: number, unit: string) =>
+      `Calibrating — day ${have} of ${need} ${unit}`,
+    units: { days: "days", nights: "nights", sessions: "sessions" },
+    needs: (what: string) => `Needs ${what}`,
   },
 };
 

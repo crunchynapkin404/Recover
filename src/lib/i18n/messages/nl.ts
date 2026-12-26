@@ -46,6 +46,7 @@ export const nl: Messages = {
     nl: "Nederlands",
   },
   today: {
+    sleepDebtWord: "tekort",
     greeting: {
       morning: "Goedemorgen",
       afternoon: "Goedemiddag",
@@ -1341,5 +1342,11 @@ export const nl: Messages = {
     importRows: (n) => `${n} ${n !== 1 ? "rijen" : "rij"} importeren`,
     choose: "Kies hierboven een bestand om te importeren",
     empty: "Nog niets geïmporteerd. Kies een CSV-bestand.",
+  },
+  unavailable: {
+    calibrating: (have, need, unit) =>
+      `Kalibreren: dag ${have} van ${need} ${unit}`,
+    units: { days: "dagen", nights: "nachten", sessions: "sessies" },
+    needs: (what) => `Nodig: ${what}`,
   },
 };

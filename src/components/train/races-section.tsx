@@ -706,7 +706,10 @@ export function RacesSection({ races, hideHeading = false }: Props) {
                       ) : (
                         <>
                           {m.racePacing}{" "}
-                          <Unavailable state={race.pacingResult} />
+                          <Unavailable
+                            state={race.pacingResult}
+                            locale={locale}
+                          />
                         </>
                       )}
                     </p>

@@ -170,10 +170,14 @@ export function DayActions({ day, otherDays, bare = false }: Props) {
         <div className="space-y-2">
           {!preview.available ? (
             <p className="text-label text-ink-muted">
-              {unavailableMessage({
-                kind: "missing_input",
-                needs: preview.needs ?? "more training history to project form",
-              })}
+              {unavailableMessage(
+                {
+                  kind: "missing_input",
+                  needs:
+                    preview.needs ?? "more training history to project form",
+                },
+                locale
+              )}
             </p>
           ) : (
             <>

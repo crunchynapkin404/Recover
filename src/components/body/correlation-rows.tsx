@@ -64,7 +64,7 @@ function CorrelationBadge({
   if (!figure.available) {
     return (
       <span className="shrink-0 text-label text-ink-muted">
-        {unavailableMessage(figure)} · {m.events(c.events)}
+        {unavailableMessage(figure, locale)} · {m.events(c.events)}
       </span>
     );
   }

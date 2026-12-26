@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/i18n/locale";
 import Link from "next/link";
 import type { Confidence, Figure } from "@/lib/uncertainty";
 import { ConfidenceChip } from "@/components/ui/confidence-chip";
@@ -48,7 +49,13 @@ const TONE: Record<"good" | "warn" | "muted", string> = {
  * against real captures, not just this arithmetic (see
  * .screenshots/slice1-fixes).
  */
-export function VitalsGrid({ tiles }: { tiles: VitalTile[] }) {
+export function VitalsGrid({
+  tiles,
+  locale,
+}: {
+  tiles: VitalTile[];
+  locale?: Locale;
+}) {
   return (
     <div className="@container">
       <div className="grid grid-cols-2 gap-2 @min-[700px]:grid-cols-4">
@@ -65,7 +72,9 @@ export function VitalsGrid({ tiles }: { tiles: VitalTile[] }) {
               <div
                 className="mt-0.5 font-numeric text-title font-bold leading-none text-ink-primary"
                 title={
-                  t.value.available ? t.value.why : unavailableMessage(t.value)
+                  t.value.available
+                    ? t.value.why
+                    : unavailableMessage(t.value, locale)
                 }
               >
                 {t.value.available ? t.value.value : "—"}
@@ -75,7 +84,9 @@ export function VitalsGrid({ tiles }: { tiles: VitalTile[] }) {
                   </span>
                 )}
                 {!t.value.available && (
-                  <span className="sr-only">{unavailableMessage(t.value)}</span>
+                  <span className="sr-only">
+                    {unavailableMessage(t.value, locale)}
+                  </span>
                 )}
                 {t.value.available && t.value.why && (
                   <span className="sr-only">{t.value.why}</span>

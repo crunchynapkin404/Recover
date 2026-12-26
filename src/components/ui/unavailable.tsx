@@ -1,16 +1,27 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import { phrase } from "@/lib/i18n/phrases";
+import type { Locale } from "@/lib/i18n/locale";
 import Link from "next/link";
 import { CircleDashed } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { Unavailable as UnavailableState } from "@/lib/uncertainty";
 
-export function unavailableMessage(state: UnavailableState): string {
+/**
+ * The sentence for a figure that cannot be shown. English unless a locale is
+ * given: the coach and the MCP tools call this too, and they stay English.
+ */
+export function unavailableMessage(
+  state: UnavailableState,
+  locale?: Locale
+): string {
+  const m = messagesFor(locale).unavailable;
   switch (state.kind) {
     case "calibrating":
-      return `Calibrating — day ${state.have} of ${state.need} ${state.unit}`;
+      return m.calibrating(state.have, state.need, m.units[state.unit]);
     case "missing_input":
-      return `Needs ${state.needs}`;
+      return m.needs(phrase(state.needs, locale));
     case "not_applicable":
-      return state.why;
+      return phrase(state.why, locale);
   }
 }
 
@@ -18,11 +29,13 @@ export function unavailableMessage(state: UnavailableState): string {
 export function Unavailable({
   state,
   full = false,
+  locale,
 }: {
   state: UnavailableState;
   full?: boolean;
+  locale?: Locale;
 }) {
-  const text = unavailableMessage(state);
+  const text = unavailableMessage(state, locale);
   const fix = state.kind === "missing_input" ? state.fix : undefined;
 
   if (full) {
@@ -46,7 +59,7 @@ export function Unavailable({
           href={fix.href}
           className="inline-flex items-center justify-center gap-2 rounded-2xl bg-accent px-6 py-3 font-bold text-accent-foreground transition-colors hover:bg-accent/90"
         >
-          {fix.label}
+          {phrase(fix.label, locale)}
         </Link>
       </div>
     );
@@ -59,7 +72,7 @@ export function Unavailable({
         <>
           {" "}
           <Link href={fix.href} className="underline">
-            {fix.label}
+            {phrase(fix.label, locale)}
           </Link>
         </>
       )}

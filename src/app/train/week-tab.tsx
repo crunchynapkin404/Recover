@@ -233,6 +233,7 @@ export async function WeekTab({
             >
               <div className="mx-auto max-w-sm space-y-4 text-center">
                 <Unavailable
+                  locale={locale}
                   full
                   state={{
                     kind: "missing_input",
@@ -821,7 +822,7 @@ export async function WeekTab({
             calibrating/missing_input/not_applicable uniformly. */}
         {card.race && card.pacing && !card.pacing.available && (
           <p className="mt-4 text-label text-ink-muted">
-            {m.racePacing} <Unavailable state={card.pacing} />
+            {m.racePacing} <Unavailable locale={locale} state={card.pacing} />
           </p>
         )}
       </WeekSheet>
@@ -877,6 +878,7 @@ export async function WeekTab({
           />
         ) : (
           <Unavailable
+            locale={locale}
             full
             state={{
               kind: "missing_input",

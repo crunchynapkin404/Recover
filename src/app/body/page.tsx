@@ -234,6 +234,7 @@ async function TrendsTab({
       >
         <div className="mx-auto max-w-sm space-y-4 text-center">
           <Unavailable
+            locale={locale}
             full
             state={{
               kind: "missing_input",
