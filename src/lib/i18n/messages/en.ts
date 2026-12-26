@@ -848,6 +848,47 @@ export const en = {
       saveFor: (day: string) => `Save check-in for ${day}`,
     },
   },
+  coach: {
+    title: "Coach",
+    newChat: "New chat",
+    // Shown when the coach's own language is "auto": the starters then follow
+    // the interface language.
+    suggestions: [
+      "How should I train today?",
+      "Why is my HRV low?",
+      "Analyze my week",
+    ],
+    needsKey:
+      "The AI coach needs an LLM key to work. Add your Anthropic API key or configure a local Ollama endpoint in Settings.",
+    configure: "Configure AI Coach",
+    ghostLabel: "Ghost chat — deletes after 24 hours",
+    ghostNote: "Ghost chat — deletes in 24 h, no memories saved",
+    historyLabel: (unread: number): string =>
+      unread > 0 ? `History, ${unread} unread, and inbox` : "History and inbox",
+    history: "History",
+    startNew: "Start new chat",
+    empty:
+      "Ask about your readiness, training load, recovery trends — the coach cites your real numbers.",
+    error: "Coach error:",
+    connectionFailed: "Connection failed. Check LLM settings.",
+    thinkingMode: "Thinking mode",
+    quick: "Quick",
+    deep: "Deep",
+    placeholder: "Message your coach…",
+    stopDictation: "Stop dictation",
+    dictate: "Dictate a message",
+    send: "Send message",
+    dictationHint:
+      "Speech is transcribed by your browser and may be processed on its vendor's servers. Recover never sees or stores audio.",
+    search: "Search chats & reviews",
+    fromCoach: "From your coach",
+    nothingYet: "Nothing from the coach yet.",
+    unread: "Unread",
+    chats: "Chats",
+    noConversations: "No conversations yet.",
+    expand: "expand",
+    collapse: "collapse",
+  },
 };
 
 export type Messages = typeof en;

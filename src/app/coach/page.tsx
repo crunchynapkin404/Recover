@@ -1,3 +1,4 @@
+import { getMessages } from "@/lib/i18n/server";
 import { redirect } from "next/navigation";
 import { and, eq, desc } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
@@ -18,6 +19,7 @@ export default async function CoachPage({
   searchParams: Promise<{ thread?: string; tab?: string; history?: string }>;
 }) {
   const user = await requireUser();
+  const m = (await getMessages()).coach;
   const { thread: initialThreadId, tab, history } = await searchParams;
 
   // The merged History panel covers what the old Inbox tab did.
@@ -54,7 +56,7 @@ export default async function CoachPage({
 
   const threads = threadRows.map((t) => ({
     id: t.id,
-    title: t.title ?? "New chat",
+    title: t.title ?? m.newChat,
     updatedAt: t.updatedAt.toISOString(),
     ephemeral: t.ephemeral,
   }));
