@@ -1,5 +1,7 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
+import { messagesFor, type Messages } from "@/lib/i18n/messages";
 import { useActionState, useState, useTransition } from "react";
 import {
   createWebhookSubscription,
@@ -35,24 +37,27 @@ interface Props {
   webhooks: WebhookRow[];
 }
 
-const EVENT_OPTIONS: { value: string; label: string }[] = [
-  { value: "readiness_computed", label: "Readiness computed (daily)" },
-  { value: "band_changed", label: "Band changed" },
-  { value: "backup_completed", label: "Backup completed" },
+const EVENT_OPTIONS = [
+  "readiness_computed",
+  "band_changed",
+  "backup_completed",
 ];
 
 /** Tiny local relative-time formatter — no existing helper in src/lib, and
  * this is the only place that needs one, so no new dependency. */
-function formatAgo(iso: string): string {
+function formatAgo(
+  iso: string,
+  m: Messages["settings"]["webhooks"] = messagesFor().settings.webhooks
+): string {
   const diffMs = Date.now() - new Date(iso).getTime();
   const diffSec = Math.floor(diffMs / 1000);
-  if (diffSec < 60) return "just now";
+  if (diffSec < 60) return m.justNow;
   const diffMin = Math.floor(diffSec / 60);
-  if (diffMin < 60) return `${diffMin}m ago`;
+  if (diffMin < 60) return m.minutesAgo(diffMin);
   const diffHr = Math.floor(diffMin / 60);
-  if (diffHr < 24) return `${diffHr}h ago`;
+  if (diffHr < 24) return m.hoursAgo(diffHr);
   const diffDay = Math.floor(diffHr / 24);
-  return `${diffDay}d ago`;
+  return m.daysAgo(diffDay);
 }
 
 function DeliveryStatus({
@@ -60,18 +65,17 @@ function DeliveryStatus({
 }: {
   lastDelivery: WebhookRow["lastDelivery"];
 }) {
+  const m = useMessages().settings.webhooks;
   if (!lastDelivery) {
     return (
-      <span className="text-muted-foreground text-label">
-        No deliveries yet
-      </span>
+      <span className="text-muted-foreground text-label">{m.noDeliveries}</span>
     );
   }
 
   if (lastDelivery.status === "success") {
     return (
       <span className="text-muted-foreground text-label">
-        ✓ Delivered · {formatAgo(lastDelivery.at)}
+        {m.delivered(formatAgo(lastDelivery.at, m))}
       </span>
     );
   }
@@ -79,8 +83,7 @@ function DeliveryStatus({
   return (
     <div className="flex flex-col gap-0.5">
       <span className="text-destructive text-label">
-        Failed after {lastDelivery.attempts} attempt
-        {lastDelivery.attempts === 1 ? "" : "s"} · {formatAgo(lastDelivery.at)}
+        {m.failed(lastDelivery.attempts, formatAgo(lastDelivery.at, m))}
       </span>
       {lastDelivery.lastError && (
         <span
@@ -95,6 +98,7 @@ function DeliveryStatus({
 }
 
 export function WebhooksCard({ webhooks }: Props) {
+  const m = useMessages().settings.webhooks;
   const [createState, createAction, creating] = useActionState<
     WebhookActionResult | null,
     FormData
@@ -119,14 +123,10 @@ export function WebhooksCard({ webhooks }: Props) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Outbound Webhooks</CardTitle>
+        <CardTitle>{m.title}</CardTitle>
         <CardDescription>
-          Signed HTTP POSTs to a URL of your choice on readiness, band, and
-          backup events — wire this into Home Assistant, ntfy, or anything else
-          listening. Each request carries an{" "}
-          <code className="text-label">x-recover-signature</code> header (HMAC-
-          SHA256 of the body, using the secret shown once below) so your
-          receiver can verify it came from this server.
+          {m.introBefore}{" "}
+          <code className="text-label">x-recover-signature</code> {m.introAfter}
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
@@ -159,7 +159,7 @@ export function WebhooksCard({ webhooks }: Props) {
                   pending={revoking && revokingId === w.id}
                   className="text-destructive shrink-0"
                 >
-                  Revoke
+                  {m.revoke}
                 </Button>
               </div>
             ))}
@@ -176,7 +176,7 @@ export function WebhooksCard({ webhooks }: Props) {
         {revealSecret && (
           <div className="rounded-md border border-hairline bg-success-tint p-3">
             <p className="mb-1 text-caption font-medium text-success-ink">
-              Copy this secret now — it won&apos;t be shown again:
+              {m.copyNow}
             </p>
             <code className="block break-all rounded bg-surface-base px-2 py-1 text-label text-ink-secondary">
               {revealSecret}
@@ -197,27 +197,27 @@ export function WebhooksCard({ webhooks }: Props) {
             />
           </div>
           <div className="grid gap-2">
-            <Label>Events</Label>
+            <Label>{m.eventsLabel}</Label>
             <div className="grid gap-1.5">
               {EVENT_OPTIONS.map((opt) => (
                 <label
-                  key={opt.value}
+                  key={opt}
                   className="flex items-center gap-2 text-caption"
                 >
                   <input
                     type="checkbox"
                     name="events"
-                    value={opt.value}
-                    defaultChecked={opt.value === "readiness_computed"}
+                    value={opt}
+                    defaultChecked={opt === "readiness_computed"}
                     className="border-input size-4 rounded"
                   />
-                  {opt.label}
+                  {m.events[opt] ?? opt}
                 </label>
               ))}
             </div>
           </div>
-          <Button type="submit" pending={creating} pendingLabel="Creating…">
-            Add webhook
+          <Button type="submit" pending={creating} pendingLabel={m.creating}>
+            {m.add}
           </Button>
         </form>
 
