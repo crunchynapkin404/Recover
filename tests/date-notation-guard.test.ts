@@ -25,8 +25,13 @@ const IN_PLACE =
  * `toLocaleDateString("en-CA")` is not display: it is the idiom for a LOCAL
  * `YYYY-MM-DD` value (an `<input type="date">` value, a form field). It never
  * reaches the athlete's eyes as text, so it is not notation.
+ *
+ * `new Intl.DateTimeFormat("en-CA", …)` is the same idiom with a time zone:
+ * src/lib/timezone.ts uses it to work out WHICH calendar day an instant falls
+ * on in a zone. Its output is a `YYYY-MM-DD` key, never text on screen.
  */
-const ISO_VALUE_IDIOM = /\.toLocaleDateString\("en-CA"\)/;
+const ISO_VALUE_IDIOM =
+  /\.toLocaleDateString\("en-CA"\)|new Intl\.DateTimeFormat\("en-CA"/;
 
 function sources(dir: string): string[] {
   const out: string[] = [];
