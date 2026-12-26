@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import { setBodyPrefs } from "@/app/settings/body-actions";
@@ -32,6 +33,7 @@ export function BodyPrefsCard({
   deadliftOneRmKg,
   overheadPressOneRmKg,
 }: Props) {
+  const m = useMessages().settings.baselines;
   const [wake, setWake] = useState(wakeTime ?? "");
   const [hours, setHours] = useState((sleepNeedSecs / 3600).toString());
   const [hrMax, setHrMax] = useState(maxHr?.toString() ?? "");
@@ -63,25 +65,21 @@ export function BodyPrefsCard({
         deadliftOneRmKg: deadlift.trim() ? Number(deadlift) : null,
         overheadPressOneRmKg: ohp.trim() ? Number(ohp) : null,
       });
-      setMessage(result.ok ? "Saved." : (result.message ?? "Failed."));
+      setMessage(result.ok ? m.saved : (result.message ?? m.failed));
     });
   }
 
   return (
     <section className="glass rounded-[2rem] p-6 space-y-4">
       <div>
-        <h2 className="text-caption font-bold">Sleep &amp; Energy</h2>
-        <p className="mt-1 text-label text-ink-muted">
-          Your wake time is the only way Recover can suggest a bedtime — it
-          isn&apos;t in any connected data source. Leave it blank and no bedtime
-          is shown.
-        </p>
+        <h2 className="text-caption font-bold">{m.sleepTitle}</h2>
+        <p className="mt-1 text-label text-ink-muted">{m.sleepIntro}</p>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div className="block">
           <label htmlFor="wake-time" className="label-micro mb-1 block">
-            Usual wake time
+            {m.wakeTime}
           </label>
           <input
             id="wake-time"
@@ -93,7 +91,7 @@ export function BodyPrefsCard({
         </div>
         <div className="block">
           <label htmlFor="sleep-target" className="label-micro mb-1 block">
-            Sleep target (hours)
+            {m.sleepTarget}
           </label>
           <input
             id="sleep-target"
@@ -109,21 +107,14 @@ export function BodyPrefsCard({
       </div>
 
       <div>
-        <h2 className="text-caption font-bold">Training thresholds</h2>
-        <p className="mt-1 text-label text-ink-muted">
-          Max HR and FTP compute training load from heart rate or power when an
-          activity has no provider load. Threshold pace does something different
-          — it anchors race-demand estimates for running. Leave any of these
-          blank and you still get a result: unlabeled sessions count as easy
-          time, and running demand estimates fall back to a less confident
-          figure built from your history.
-        </p>
+        <h2 className="text-caption font-bold">{m.thresholdsTitle}</h2>
+        <p className="mt-1 text-label text-ink-muted">{m.thresholdsIntro}</p>
       </div>
 
       <div className="grid grid-cols-3 gap-4">
         <div className="block">
           <label htmlFor="max-hr" className="label-micro mb-1 block">
-            Max HR (bpm)
+            {m.maxHr}
           </label>
           <input
             id="max-hr"
@@ -132,13 +123,13 @@ export function BodyPrefsCard({
             max={230}
             value={hrMax}
             onChange={(e) => setHrMax(e.target.value)}
-            placeholder="e.g. 185"
+            placeholder={m.eg("185")}
             className={inputClass}
           />
         </div>
         <div className="block">
           <label htmlFor="ftp-outdoor" className="label-micro mb-1 block">
-            FTP (watts) — outdoor
+            {m.ftpOutdoor}
           </label>
           <input
             id="ftp-outdoor"
@@ -147,13 +138,13 @@ export function BodyPrefsCard({
             max={600}
             value={ftp}
             onChange={(e) => setFtp(e.target.value)}
-            placeholder="e.g. 250"
+            placeholder={m.eg("250")}
             className={inputClass}
           />
         </div>
         <div className="block">
           <label htmlFor="ftp-indoor" className="label-micro mb-1 block">
-            FTP (watts) — indoor (optional)
+            {m.ftpIndoor}
           </label>
           <input
             id="ftp-indoor"
@@ -162,13 +153,13 @@ export function BodyPrefsCard({
             max={600}
             value={ftpIndoor}
             onChange={(e) => setFtpIndoor(e.target.value)}
-            placeholder="e.g. 235"
+            placeholder={m.eg("235")}
             className={inputClass}
           />
         </div>
         <div className="block">
           <label htmlFor="threshold-pace" className="label-micro mb-1 block">
-            Threshold pace (sec/km)
+            {m.thresholdPace}
           </label>
           <input
             id="threshold-pace"
@@ -177,23 +168,19 @@ export function BodyPrefsCard({
             max={600}
             value={thresholdPace}
             onChange={(e) => setThresholdPace(e.target.value)}
-            placeholder="e.g. 285"
+            placeholder={m.eg("285")}
             className={inputClass}
           />
         </div>
       </div>
 
       <div className="mt-6">
-        <span className="label-micro mb-1 block">Strength maxes</span>
-        <p className="mb-3 text-caption text-ink-muted">
-          Your one-rep max per lift, in kilograms. Setting these turns on
-          planned strength sessions; a lift you leave blank still gets sets and
-          reps, just no weight target.
-        </p>
+        <span className="label-micro mb-1 block">{m.strengthTitle}</span>
+        <p className="mb-3 text-caption text-ink-muted">{m.strengthIntro}</p>
         <div className="grid grid-cols-3 gap-4">
           <div className="block">
             <label htmlFor="squat-1rm" className="label-micro mb-1 block">
-              Squat 1RM (kg)
+              {m.squat}
             </label>
             <input
               id="squat-1rm"
@@ -202,13 +189,13 @@ export function BodyPrefsCard({
               max={400}
               value={squat}
               onChange={(e) => setSquat(e.target.value)}
-              placeholder="e.g. 120"
+              placeholder={m.eg("120")}
               className={inputClass}
             />
           </div>
           <div className="block">
             <label htmlFor="bench-1rm" className="label-micro mb-1 block">
-              Bench 1RM (kg)
+              {m.bench}
             </label>
             <input
               id="bench-1rm"
@@ -217,13 +204,13 @@ export function BodyPrefsCard({
               max={400}
               value={bench}
               onChange={(e) => setBench(e.target.value)}
-              placeholder="e.g. 80"
+              placeholder={m.eg("80")}
               className={inputClass}
             />
           </div>
           <div className="block">
             <label htmlFor="deadlift-1rm" className="label-micro mb-1 block">
-              Deadlift 1RM (kg)
+              {m.deadlift}
             </label>
             <input
               id="deadlift-1rm"
@@ -232,13 +219,13 @@ export function BodyPrefsCard({
               max={400}
               value={deadlift}
               onChange={(e) => setDeadlift(e.target.value)}
-              placeholder="e.g. 150"
+              placeholder={m.eg("150")}
               className={inputClass}
             />
           </div>
           <div className="block">
             <label htmlFor="ohp-1rm" className="label-micro mb-1 block">
-              Overhead press 1RM (kg)
+              {m.ohp}
             </label>
             <input
               id="ohp-1rm"
@@ -247,7 +234,7 @@ export function BodyPrefsCard({
               max={400}
               value={ohp}
               onChange={(e) => setOhp(e.target.value)}
-              placeholder="e.g. 50"
+              placeholder={m.eg("50")}
               className={inputClass}
             />
           </div>
@@ -258,7 +245,7 @@ export function BodyPrefsCard({
         <PendingButton
           onClick={save}
           pending={pending}
-          pendingLabel="Saving…"
+          pendingLabel={m.saving}
           // bg-accent text-accent-foreground (whole-branch review fix wave,
           // 2026-08-17) — same fix, same reason, as notifications-card.tsx's
           // Enable button: was `bg-emerald-500 ... text-black`, a raw
@@ -269,7 +256,7 @@ export function BodyPrefsCard({
           // ships emerald-500 as oklch(69.6% 0.17 162.48), not #10b981.
           className="rounded-xl bg-accent px-4 py-2 text-caption font-bold text-accent-foreground transition-colors hover:opacity-90 disabled:opacity-50"
         >
-          Save
+          {m.save}
         </PendingButton>
         {message && (
           <span className="text-label text-ink-muted">{message}</span>

@@ -1,3 +1,4 @@
+import { messagesFor } from "@/lib/i18n/messages";
 import { formatNumber } from "@/lib/i18n/datetime";
 import { getLocale } from "@/lib/i18n/server";
 import { requireUser } from "@/lib/session";
@@ -19,26 +20,26 @@ export async function LlmUsageCard() {
     );
   const t = total(thisMonth);
   const p = total(prevMonth);
+  const m = messagesFor(locale).settings.usage;
   return (
     <section className="glass rounded-[2rem] p-6">
-      <h3 className="label-micro">Coach usage</h3>
-      <p className="mt-2 text-caption text-ink-muted">
-        Tokens your own LLM endpoints processed. Tokens, not cost — pricing
-        depends on your provider. Calls whose provider reports no usage
-        aren&apos;t counted.
-      </p>
+      <h3 className="label-micro">{m.title}</h3>
+      <p className="mt-2 text-caption text-ink-muted">{m.intro}</p>
       {thisMonth.length === 0 && prevMonth.length === 0 ? (
-        <p className="mt-4 text-label text-ink-muted">No usage recorded yet.</p>
+        <p className="mt-4 text-label text-ink-muted">{m.none}</p>
       ) : (
         <div className="mt-4 space-y-3 text-label">
           <p className="text-ink-secondary">
-            This month: {formatNumber(t.in, locale)} in /{" "}
-            {formatNumber(t.out, locale)} out
+            {m.thisMonth(
+              formatNumber(t.in, locale),
+              formatNumber(t.out, locale)
+            )}
             {p.in + p.out > 0 && (
               <span className="text-ink-muted">
-                {" "}
-                · last month {formatNumber(p.in, locale)} /{" "}
-                {formatNumber(p.out, locale)}
+                {m.lastMonth(
+                  formatNumber(p.in, locale),
+                  formatNumber(p.out, locale)
+                )}
               </span>
             )}
           </p>

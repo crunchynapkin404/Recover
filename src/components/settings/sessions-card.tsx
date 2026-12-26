@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "@/lib/i18n/client";
+import { useLocale, useMessages } from "@/lib/i18n/client";
 import { formatDateTimeFull } from "@/lib/i18n/datetime";
 import { useState, useTransition } from "react";
 import {
@@ -32,6 +32,7 @@ interface Props {
 
 export function SessionsCard({ sessions }: Props) {
   const locale = useLocale();
+  const m = useMessages().settings.sessions;
   const formatWhen = (iso: string) => formatDateTimeFull(iso, locale);
   const [pending, startTransition] = useTransition();
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -60,11 +61,8 @@ export function SessionsCard({ sessions }: Props) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Active Sessions</CardTitle>
-        <CardDescription>
-          Devices currently signed in to your account. If you don&apos;t
-          recognize one, revoke it.
-        </CardDescription>
+        <CardTitle>{m.title}</CardTitle>
+        <CardDescription>{m.intro}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
         <div className="grid gap-2">
@@ -77,13 +75,12 @@ export function SessionsCard({ sessions }: Props) {
                 <span className="flex items-center gap-2 text-caption font-medium">
                   {s.device}
                   {s.isCurrent && (
-                    <Badge variant="secondary">This device</Badge>
+                    <Badge variant="secondary">{m.thisDevice}</Badge>
                   )}
                 </span>
                 <span className="text-muted-foreground text-label">
                   {s.ipAddress ? `${s.ipAddress} · ` : ""}
-                  Last active {formatWhen(s.updatedAt)} · Signed in{" "}
-                  {formatWhen(s.createdAt)}
+                  {m.activity(formatWhen(s.updatedAt), formatWhen(s.createdAt))}
                 </span>
               </div>
               {!s.isCurrent && (
@@ -93,18 +90,16 @@ export function SessionsCard({ sessions }: Props) {
                   onClick={() => handleRevoke(s.id)}
                   disabled={pending}
                   pending={pending && pendingId === s.id}
-                  pendingLabel="Revoking…"
+                  pendingLabel={m.revoking}
                   className="text-destructive shrink-0"
                 >
-                  Revoke
+                  {m.revoke}
                 </Button>
               )}
             </div>
           ))}
           {sessions.length === 0 && (
-            <p className="text-muted-foreground text-caption">
-              No active sessions found.
-            </p>
+            <p className="text-muted-foreground text-caption">{m.none}</p>
           )}
         </div>
 
@@ -116,13 +111,13 @@ export function SessionsCard({ sessions }: Props) {
               onClick={handleSignOutOthers}
               disabled={pending}
               pending={pending && pendingId === "__others__"}
-              pendingLabel="Signing out…"
+              pendingLabel={m.signingOut}
               className="text-destructive"
             >
-              {`Sign out everywhere else (${otherCount})`}
+              {m.signOutOthers(otherCount)}
             </Button>
             <p className="text-muted-foreground mt-1 text-label">
-              Ends every session except this one — this device stays signed in.
+              {m.signOutOthersNote}
             </p>
           </div>
         )}
