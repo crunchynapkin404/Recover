@@ -172,9 +172,35 @@ three kinds — `calibrating`, `missing_input`, `not_supported` — rendered by
 `<Unavailable>`. `src/lib/uncertainty.ts`, guarded by
 `tests/uncertainty-dialects-guard.test.ts`.
 
+## Dates, times and numbers
+
+One file decides how they are written: `src/lib/i18n/datetime.ts`. Every
+function takes the locale last (`"en"` or `"nl"`, English by default).
+
+| Use                | English       | Dutch         |
+| ------------------ | ------------- | ------------- |
+| `formatDay`        | Dec 26        | 26 dec        |
+| `formatDate`       | Dec 26, 2026  | 26 dec 2026   |
+| `formatWeekdayDay` | Sat, Dec 26   | za 26 dec     |
+| `formatMonthYear`  | December 2026 | december 2026 |
+| `formatTime`       | 13:18         | 13:18         |
+| `formatDateTime`   | Dec 26, 13:18 | 26 dec 13:18  |
+| `formatDayRange`   | Dec 21–27     | 21–27 dec     |
+| `formatNumber`     | 1,640         | 1.640         |
+
+- **The clock is 24-hour in both languages.** One notation, no AM/PM.
+- **No raw ISO dates in the interface.** `2026-12-26` is a storage format.
+- **Where the locale comes from.** A server component calls
+  `await getLocale()` (`src/lib/i18n/server.ts`); a client component calls
+  `useLocale()` (`src/lib/i18n/client.tsx`); a plain presentational component
+  takes a `locale` prop.
+- **Not covered:** the admin screens keep UTC timestamps on purpose, and
+  `toLocaleDateString("en-CA")` stays where it builds a `YYYY-MM-DD` form
+  value rather than text.
+
 ## The guards, and what each is for
 
-Fourteen. The design-system ones:
+Fifteen. The design-system ones:
 
 | Guard                  | Holds                                               |
 | ---------------------- | --------------------------------------------------- |
@@ -184,6 +210,7 @@ Fourteen. The design-system ones:
 | `glass-contrast-guard` | text over translucent surfaces                      |
 | `theme-color-guard`    | the browser chrome colour per theme                 |
 | `viewport-zoom-guard`  | pinch-zoom is never disabled                        |
+| `date-notation-guard`  | dates and numbers are formatted in one place        |
 
 **A guard you can trip by writing prose is a guard people work around.** Four
 scans in `motion-scale-guard` strip comments before matching, each after being

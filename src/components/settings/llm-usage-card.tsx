@@ -1,7 +1,10 @@
+import { formatNumber } from "@/lib/i18n/datetime";
+import { getLocale } from "@/lib/i18n/server";
 import { requireUser } from "@/lib/session";
 import { getUsageSummary } from "@/lib/llm-usage";
 
 export async function LlmUsageCard() {
+  const locale = await getLocale();
   const user = await requireUser();
   const now = new Date();
   const thisMonth = await getUsageSummary(user.id, now);
@@ -29,12 +32,13 @@ export async function LlmUsageCard() {
       ) : (
         <div className="mt-4 space-y-3 text-label">
           <p className="text-ink-secondary">
-            This month: {t.in.toLocaleString()} in / {t.out.toLocaleString()}{" "}
-            out
+            This month: {formatNumber(t.in, locale)} in /{" "}
+            {formatNumber(t.out, locale)} out
             {p.in + p.out > 0 && (
               <span className="text-ink-muted">
                 {" "}
-                · last month {p.in.toLocaleString()} / {p.out.toLocaleString()}
+                · last month {formatNumber(p.in, locale)} /{" "}
+                {formatNumber(p.out, locale)}
               </span>
             )}
           </p>
@@ -50,8 +54,8 @@ export async function LlmUsageCard() {
                     {r.model} · {r.purpose} ({r.calls}×)
                   </span>
                   <span>
-                    {r.inputTokens.toLocaleString()} /{" "}
-                    {r.outputTokens.toLocaleString()}
+                    {formatNumber(r.inputTokens, locale)} /{" "}
+                    {formatNumber(r.outputTokens, locale)}
                   </span>
                 </div>
               ))}

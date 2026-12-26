@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@/lib/i18n/client";
+import { formatDate } from "@/lib/i18n/datetime";
 /**
  * The card on `/train` that shows a proposed plan before it becomes the
  * athlete's (v0.43, Task 8). `previewTrainingPlan` writes an inert `draft`
@@ -79,6 +81,7 @@ export function PlanPreviewCard({
   preview: PlanPreview;
   variant?: "page" | "sheet";
 }) {
+  const locale = useLocale();
   // Review finding 3, task 5's fix pass: dismissing the "plan-review"
   // sheet (Escape, backdrop, swipe) unmounts this component and drops
   // whatever days/hours the athlete had adjusted but not yet applied via
@@ -182,8 +185,9 @@ export function PlanPreviewCard({
         {SPORT_LABEL[preview.sport]} plan for {preview.race.name}
       </h2>
       <p className="mb-4 text-label text-ink-muted">
-        {preview.weeksTotal} weeks · starting {preview.startDate} · race{" "}
-        {preview.race.date}
+        {preview.weeksTotal} weeks · starting{" "}
+        {formatDate(preview.startDate, locale)} · race{" "}
+        {formatDate(preview.race.date, locale)}
       </p>
 
       {/* The arithmetic, visible. `periodize` substitutes recovery weeks

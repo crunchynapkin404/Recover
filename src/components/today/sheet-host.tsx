@@ -1,3 +1,5 @@
+import { getLocale } from "@/lib/i18n/server";
+import { formatWeekdayDay } from "@/lib/i18n/datetime";
 import { and, eq, gte } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import {
@@ -63,6 +65,7 @@ export async function SheetHost({
   todayYmd: string;
 }) {
   if (sheet === "checkin") {
+    const locale = await getLocale();
     // Today's row if the overnight sync has landed; otherwise the most
     // recent one that carries vitals, labelled with its own date. Showing
     // yesterday's HRV under a bare "Synced" would misdate it.
@@ -85,14 +88,7 @@ export async function SheetHost({
     return (
       <CheckinSheet
         date={todayYmd}
-        dateLabel={new Date(todayYmd + "T00:00:00").toLocaleDateString(
-          "en-US",
-          {
-            weekday: "short",
-            month: "short",
-            day: "numeric",
-          }
-        )}
+        dateLabel={formatWeekdayDay(todayYmd, locale)}
         synced={{
           hrv: latest?.hrvMs ?? null,
           rhr: latest?.restingHr ?? null,

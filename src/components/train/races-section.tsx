@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@/lib/i18n/client";
+import { formatDate } from "@/lib/i18n/datetime";
 import { Fragment, useRef, useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import { Pencil, Trash2 } from "lucide-react";
@@ -454,6 +456,7 @@ function RaceDemandEditor({
 }
 
 export function RacesSection({ races, hideHeading = false }: Props) {
+  const locale = useLocale();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const detailsRef = useRef<HTMLDetailsElement>(null);
@@ -623,7 +626,7 @@ export function RacesSection({ races, hideHeading = false }: Props) {
                         </p>
                       </div>
                       <p className="mt-1 text-label text-ink-muted">
-                        {`${race.raceType} · ${race.date}`}
+                        {`${race.raceType} · ${formatDate(race.date, locale)}`}
                         {race.goalNote && ` · ${race.goalNote}`}
                       </p>
                       <p className="mt-0.5 text-label text-ink-muted">

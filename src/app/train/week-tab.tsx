@@ -1,3 +1,5 @@
+import { formatDateTime } from "@/lib/i18n/datetime";
+import { getLocale } from "@/lib/i18n/server";
 import Link from "next/link";
 
 import { and, asc, desc, eq, gte, ne } from "drizzle-orm";
@@ -114,6 +116,7 @@ export async function WeekTab({
   /** Already validated against TRAIN_SHEETS by the caller; `undefined` means no sheet is open. */
   sheetParam: TrainSheetName | undefined;
 }): Promise<{ content: React.ReactNode; overlay: React.ReactNode }> {
+  const locale = await getLocale();
   const plan = await getActivePlan(userId);
 
   // A plan the coach proposed but the athlete hasn't confirmed yet (v0.43).
@@ -762,12 +765,7 @@ export async function WeekTab({
                     {a.reason}
                   </p>
                   <p className="mt-0.5 pl-4 text-label text-ink-muted">
-                    {a.createdAt.toLocaleString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
+                    {formatDateTime(a.createdAt, locale)}
                   </p>
                 </li>
               ))}
@@ -1282,7 +1280,11 @@ export async function WeekTab({
           subtitle={subtitle}
           weekDates={
             week
-              ? formatDayRange(week.weekStart, addDaysYmd(week.weekStart, 6))
+              ? formatDayRange(
+                  week.weekStart,
+                  addDaysYmd(week.weekStart, 6),
+                  locale
+                )
               : undefined
           }
           action={chip}

@@ -1,5 +1,7 @@
 "use client";
 
+import { useLocale } from "@/lib/i18n/client";
+import { formatMonth, formatWeekdayDay } from "@/lib/i18n/datetime";
 import { useActionState, useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import { CheckCircle, Star } from "lucide-react";
@@ -87,6 +89,7 @@ export function JournalForm({
   hasActiveConnection,
   usualTags,
 }: Props) {
+  const locale = useLocale();
   const [state, action, pending] = useActionState<
     ActionResult | null,
     FormData
@@ -219,8 +222,7 @@ export function JournalForm({
       ymd: localYmd(d),
       // The month, not "Oct 24": the day number sits in the circle below,
       // and repeating it made the button read "Oct 24 24".
-      label:
-        i === 4 ? "Today" : d.toLocaleDateString("en-US", { month: "short" }),
+      label: i === 4 ? "Today" : formatMonth(d, locale),
       day: d.getDate(),
     };
   });
@@ -707,7 +709,9 @@ export function JournalForm({
           disabled={pending}
           className="w-full rounded-2xl bg-accent py-4 font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
         >
-          {pending ? "Saving…" : `Save check-in for ${selectedDate}`}
+          {pending
+            ? "Saving…"
+            : `Save check-in for ${formatWeekdayDay(selectedDate, locale)}`}
         </button>
       </form>
     </div>

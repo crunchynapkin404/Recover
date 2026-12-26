@@ -1,3 +1,5 @@
+import { formatDate } from "@/lib/i18n/datetime";
+import type { Locale } from "@/lib/i18n/locale";
 import Link from "next/link";
 import { WEEKDAY_INITIAL, weekdayIndex } from "@/lib/weekdays";
 
@@ -13,6 +15,7 @@ interface Props {
   nights: StripNight[];
   selectedDate: string | null;
   href: (night: string) => string;
+  locale?: Locale;
 }
 
 /** "31" from "2026-07-31" — the strip is dense, so day-of-month only. */
@@ -43,7 +46,12 @@ const SEGMENTS = [
  * routinely stage-less while the ones behind it are complete, and the old
  * single-night view made that look like the provider sent no stages at all.
  */
-export function SleepHistoryStrip({ nights, selectedDate, href }: Props) {
+export function SleepHistoryStrip({
+  nights,
+  selectedDate,
+  href,
+  locale,
+}: Props) {
   if (nights.length === 0) return null;
 
   // Newest first. `nights` arrives oldest → newest because the arrows step
@@ -77,7 +85,7 @@ export function SleepHistoryStrip({ nights, selectedDate, href }: Props) {
                 aria-current={isSelected ? "date" : undefined}
                 // Starts with what the cell shows ("S 01"), WCAG 2.5.3 Label in
                 // Name, so a speech user can say what they see.
-                aria-label={`${weekdayLabel(n.date)} ${dayLabel(n.date)}, ${n.date}${hasStages ? "" : ", no stage data"}`}
+                aria-label={`${weekdayLabel(n.date)} ${dayLabel(n.date)}, ${formatDate(n.date, locale)}${hasStages ? "" : ", no stage data"}`}
                 className={`flex w-9 flex-col items-center gap-1 rounded-[9px] border px-1 py-1.5 transition-colors ${
                   isSelected
                     ? "border-ink-muted bg-surface-overlay"

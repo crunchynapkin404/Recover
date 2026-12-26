@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocale } from "@/lib/i18n/client";
+import { formatDay, formatTime, formatWeekday } from "@/lib/i18n/datetime";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locale";
 import Link from "next/link";
 import { Ghost, Search } from "lucide-react";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
@@ -47,18 +50,16 @@ export const KIND_STYLE: Record<
 };
 
 /** "07:02" today, "Mon" this week, "Jul 14" beyond it. */
-export function stamp(d: Date, now: Date): string {
+export function stamp(
+  d: Date,
+  now: Date,
+  locale: Locale = DEFAULT_LOCALE
+): string {
   const sameDay = d.toDateString() === now.toDateString();
-  if (sameDay) {
-    return d.toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    });
-  }
+  if (sameDay) return formatTime(d, locale);
   const days = (now.getTime() - d.getTime()) / 86_400_000;
-  if (days < 7) return d.toLocaleDateString("en-US", { weekday: "short" });
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (days < 7) return formatWeekday(d, locale);
+  return formatDay(d, locale);
 }
 
 export interface HistoryThread {
@@ -90,6 +91,7 @@ export function HistoryPanel({
   unread,
   now = new Date(),
 }: HistoryPanelProps) {
+  const locale = useLocale();
   const chats = threads.filter((t) => !t.ephemeral);
   const ghosts = threads.filter((t) => t.ephemeral);
 
@@ -111,7 +113,7 @@ export function HistoryPanel({
    * "keeps the truncating title able to shrink" test).
    */
   const hydrated = useIsHydrated();
-  const at = (d: Date) => (hydrated ? stamp(d, now) : "");
+  const at = (d: Date) => (hydrated ? stamp(d, now, locale) : "");
 
   return (
     <div className="flex flex-col gap-3">

@@ -1,3 +1,4 @@
+import { getLocale } from "@/lib/i18n/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -29,6 +30,7 @@ export default async function ActivityPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const locale = await getLocale();
   const user = await requireUser();
   await recordSurfaceView(user.id, "activity");
   const { id } = await params;
@@ -69,7 +71,7 @@ export default async function ActivityPage({
           />
         </div>
         <p className="mt-1 text-label font-bold uppercase tracking-[0.15em] text-ink-secondary">
-          {activityMeta(activity)}
+          {activityMeta(activity, locale)}
         </p>
       </header>
 

@@ -1,3 +1,5 @@
+import { formatMonthYear } from "@/lib/i18n/datetime";
+import type { Locale } from "@/lib/i18n/locale";
 import { and, eq, inArray } from "drizzle-orm";
 
 import { db, schema } from "@/lib/db";
@@ -25,12 +27,8 @@ export function daysAgo(n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-export function monthLabelFor(ym: string): string {
-  const [y, m] = ym.split("-").map(Number);
-  return new Date(y, m - 1, 1).toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-  });
+export function monthLabelFor(ym: string, locale?: Locale): string {
+  return formatMonthYear(`${ym}-01`, locale);
 }
 
 /** The activity's own sub-line: what the athlete said about it, or nothing. */

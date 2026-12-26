@@ -1,13 +1,10 @@
+import { formatDay } from "@/lib/i18n/datetime";
+import type { Locale } from "@/lib/i18n/locale";
 import {
   type SeasonTimelinePoint,
   formatChartValue,
   localYmd,
 } from "@/lib/charts";
-
-function weekLabel(weekStart: string): string {
-  const d = new Date(`${weekStart}T00:00:00`);
-  return `${d.toLocaleDateString("en-US", { month: "short" })} ${d.getDate()}`;
-}
 
 function latestAdherencePct(points: SeasonTimelinePoint[]): number | null {
   // Pairwise, not zero-fill: a week with no known target contributes to
@@ -32,7 +29,13 @@ function mondayYmdNow(): string {
   return localYmd(out);
 }
 
-export function SeasonTimelineCard({ data }: { data: SeasonTimelinePoint[] }) {
+export function SeasonTimelineCard({
+  data,
+  locale,
+}: {
+  data: SeasonTimelinePoint[];
+  locale?: Locale;
+}) {
   if (data.length === 0) {
     return (
       <section className="glass rounded-[18px] p-4">
@@ -140,7 +143,7 @@ export function SeasonTimelineCard({ data }: { data: SeasonTimelinePoint[] }) {
             <div key={point.weekStart} className="w-8 text-center">
               {(i % 3 === 0 || i === data.length - 1) && (
                 <span data-axis-tick className="text-label text-ink-muted">
-                  {weekLabel(point.weekStart)}
+                  {formatDay(point.weekStart, locale)}
                 </span>
               )}
             </div>
@@ -163,7 +166,7 @@ export function SeasonTimelineCard({ data }: { data: SeasonTimelinePoint[] }) {
         className="mt-3 text-caption text-ink-secondary"
       >
         <span className="font-bold text-ink-primary">
-          {weekLabel(latest.weekStart)}
+          {formatDay(latest.weekStart, locale)}
         </span>
         {` · ${latest.sessions} session${latest.sessions === 1 ? "" : "s"}`}
       </p>
