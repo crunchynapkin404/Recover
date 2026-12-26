@@ -22,6 +22,29 @@ export const en = {
     skipToContent: "Skip to content",
     signOut: "Sign out",
   },
+  /** Monday first, like every week in the app. */
+  weekdays: {
+    names: [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday",
+    ],
+    short: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    narrow: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
+  },
+  dayStatus: {
+    completed: "Completed",
+    adapted: "Adapted",
+    moved: "Moved",
+    missed: "Missed",
+    planned: "Planned",
+    rest: "Rest",
+    race: "Race day",
+  },
   language: {
     title: "Language",
     description:
@@ -176,6 +199,96 @@ export const en = {
       history: "History",
       season: "Season",
       fitness: "Fitness",
+    },
+    week: {
+      calibrating: "calibrating",
+      band: {
+        green: "green",
+        amber: "amber",
+        red: "red",
+        calibrating: "calibrating",
+      },
+      weekOf: (week: number, total: number) => `week ${week} of ${total}`,
+      phase: (phase: string) => `${phase} phase`,
+      sheets: {
+        whyWeek: "Why this week",
+        fuelling: "Session fuelling",
+        planSetup: "Plan setup",
+        races: "Races",
+        planReview: "Plan review",
+        addRide: "Add a ride",
+        availability: "Availability",
+      },
+      changes: (n: number) => `What changed & why · ${n}`,
+      changeCount: (n: number) => (n === 1 ? "1 change" : `${n} changes`),
+      pacingWatts: (target: number, low: number, high: number) =>
+        `Target ${target} W · hold ${low}–${high} W`,
+      pacingPace: (target: string, low: string, high: string) =>
+        `Target ${target} · hold ${low}–${high}`,
+      confidence: (level: string) => `(${level} confidence)`,
+      racePacing: "Race pacing:",
+      appliesNextWeek: "Applies from next week — this week is already planned.",
+      remainingSkeleton: (n: number) => `Remaining skeleton · ${n}`,
+      colWeek: "Week",
+      colPhase: "Phase",
+      colTargetLoad: "Target load",
+      warnPreRace:
+        "This day was left clear to freshen you for your race. You can still add a session — Recover will record that it disagreed.",
+      warnRed:
+        "Today's readiness is red. You can still add a session — Recover will record that it disagreed.",
+      nextWeekAvailability: "Next week's availability",
+      setThisWeek: "Set this week's availability",
+      setNextWeek: "Set next week's availability",
+      planReady: (weeks: number) => `A ${weeks}-week plan is ready`,
+      review: "Review →",
+      notPlanned:
+        "This week hasn't been planned yet. Start it now and it materializes from your skeleton — you can adjust your availability right after.",
+      planThisWeek: "Plan this week",
+      progress: "Progress",
+      weeksToRace: "Weeks to race",
+      weeksLeft: "Weeks left",
+      noPlan:
+        "No plan yet — generate one from a race goal, or plan just this week.",
+      talkToCoach: "Talk to the coach",
+      strip: {
+        raceDay: (weekday: string, race: string | null) =>
+          race ? `${weekday}, race day: ${race}` : `${weekday}, race day`,
+        rest: (weekday: string, status: string) =>
+          `${weekday}, ${status.toLowerCase()}`,
+        session: (
+          weekday: string,
+          mins: number,
+          hard: boolean,
+          status: string
+        ) =>
+          `${weekday}, ${mins} minutes${hard ? ", hard session" : ""}, ${status.toLowerCase()}`,
+      },
+      day: {
+        workout: (type: string, mins: string) => `${type} · ${mins} min`,
+        stale: "This no longer fits today’s session — re-send to update it.",
+        download: "Download .zwo",
+        downloadFor: (name: string, date: string) => ` — ${name} for ${date}`,
+        raceDay: "Race day",
+        rest: "Rest",
+        minFree: (mins: string) => `${mins} min free`,
+        addRide: "Add a ride",
+        credit: (count: number, clock: string) =>
+          `${count} session${count === 1 ? "" : "s"} · ${clock}`,
+        load: (load: number) => ` · ${load} load`,
+        movedFrom: (weekday: string) => `moved from ${weekday}`,
+        badge: { provisional: "provisional", pinned: "pinned" },
+      },
+      next: {
+        title: "Next week",
+        noAvailability: "No availability set for next week",
+        assumes: "Assumes this week goes to plan. Firms up Monday.",
+        provisional: "Provisional: ",
+        summary: (sessions: number, open: number, hours: string) =>
+          `${sessions} session${sessions === 1 ? "" : "s"} planned, ${open} open · ${hours}h planned`,
+        ofTarget: (target: string) => ` of ${target} target`,
+        showAll: (days: number, provisional: boolean) =>
+          `Show all ${days} days${provisional ? " (provisional)" : ""} →`,
+      },
     },
     fitness: {
       fitness: "Fitness",

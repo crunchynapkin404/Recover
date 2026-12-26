@@ -1,4 +1,5 @@
-import { formatDateTime } from "@/lib/i18n/datetime";
+import { messagesFor } from "@/lib/i18n/messages";
+import { formatDate, formatDateTime } from "@/lib/i18n/datetime";
 import { getLocale } from "@/lib/i18n/server";
 import Link from "next/link";
 
@@ -117,6 +118,7 @@ export async function WeekTab({
   sheetParam: TrainSheetName | undefined;
 }): Promise<{ content: React.ReactNode; overlay: React.ReactNode }> {
   const locale = await getLocale();
+  const m = messagesFor(locale).train.week;
   const plan = await getActivePlan(userId);
 
   // A plan the coach proposed but the athlete hasn't confirmed yet (v0.43).
@@ -189,7 +191,7 @@ export async function WeekTab({
         aria-hidden
         className={`mr-1.5 inline-block size-1.5 rounded-full align-middle ${BAND_DOT[band]}`}
       />
-      {readiness != null ? `${readiness} · ${band}` : "calibrating"}
+      {readiness != null ? `${readiness} · ${m.band[band]}` : m.calibrating}
     </span>
   );
 
@@ -244,7 +246,7 @@ export async function WeekTab({
               </div>
             </div>
           ) : (
-            <PlanEmpty />
+            <PlanEmpty locale={locale} />
           )}
         </>
       ),
@@ -706,10 +708,10 @@ export async function WeekTab({
   const planTargets = planRaceTargets(plan);
   const subtitle = [
     plan.title,
-    `week ${Math.min(plan.currentWeek, plan.weeksTotal)} of ${plan.weeksTotal}`,
-    openBlock?.phase ? `${openBlock.phase} phase` : null,
+    m.weekOf(Math.min(plan.currentWeek, plan.weeksTotal), plan.weeksTotal),
+    openBlock?.phase ? m.phase(openBlock.phase) : null,
     planTargets.first
-      ? `${planTargets.first.raceType} ${planTargets.first.date} → ${planTargets.final.raceType} ${planTargets.final.date}`
+      ? `${planTargets.first.raceType} ${formatDate(planTargets.first.date, locale)} → ${planTargets.final.raceType} ${formatDate(planTargets.final.date, locale)}`
       : null,
   ]
     .filter(Boolean)
@@ -731,7 +733,10 @@ export async function WeekTab({
   // would be reachable only by typing the URL directly.
   const whyWeekSheet =
     sheetParam === "why-week" && week ? (
-      <WeekSheet title="Why this week" closeHref={resolvedHref({ sheet: "" })}>
+      <WeekSheet
+        title={m.sheets.whyWeek}
+        closeHref={resolvedHref({ sheet: "" })}
+      >
         {rationale && (
           <WeekRationale
             reasons={rationale.reasons}
@@ -749,9 +754,7 @@ export async function WeekTab({
 
         {adjustments.length > 0 && (
           <div className="mt-4">
-            <p className="label-micro mb-2">
-              What changed &amp; why · {adjustments.length}
-            </p>
+            <p className="label-micro mb-2">{m.changes(adjustments.length)}</p>
             <ul>
               {adjustments.map((a) => (
                 <li
@@ -795,10 +798,18 @@ export async function WeekTab({
           >
             <span className="font-bold text-ink-secondary">
               {card.pacing.value.sport === "Bike"
-                ? `Target ${card.pacing.value.targetWatts} W · hold ${card.pacing.value.lowWatts}–${card.pacing.value.highWatts} W`
-                : `Target ${fmtPace(card.pacing.value.targetSecPerKm)} · hold ${fmtPace(card.pacing.value.lowSecPerKm)}–${fmtPace(card.pacing.value.highSecPerKm)}`}
+                ? m.pacingWatts(
+                    card.pacing.value.targetWatts,
+                    card.pacing.value.lowWatts,
+                    card.pacing.value.highWatts
+                  )
+                : m.pacingPace(
+                    fmtPace(card.pacing.value.targetSecPerKm),
+                    fmtPace(card.pacing.value.lowSecPerKm),
+                    fmtPace(card.pacing.value.highSecPerKm)
+                  )}
             </span>{" "}
-            {card.pacing.why} ({card.pacing.confidence} confidence)
+            {card.pacing.why} {m.confidence(card.pacing.confidence)}
           </p>
         )}
         {/* Every non-available kind, not just not_applicable. The seeded
@@ -809,7 +820,7 @@ export async function WeekTab({
             calibrating/missing_input/not_applicable uniformly. */}
         {card.race && card.pacing && !card.pacing.available && (
           <p className="mt-4 text-label text-ink-muted">
-            Race pacing: <Unavailable state={card.pacing} />
+            {m.racePacing} <Unavailable state={card.pacing} />
           </p>
         )}
       </WeekSheet>
@@ -847,14 +858,14 @@ export async function WeekTab({
   const fuellingFix =
     openDaySlot && canAddWorkout(openDaySlot, todayYmd).ok
       ? {
-          label: "Add a ride",
+          label: m.sheets.addRide,
           href: resolvedHref({ sheet: "pick-workout", day: openDate }),
         }
       : undefined;
   const fuellingSheet =
     sheetParam === "fuelling" && openDaySlot ? (
       <WeekSheet
-        title="Session fuelling"
+        title={m.sheets.fuelling}
         closeHref={resolvedHref({ sheet: "" })}
       >
         {openDaySlot.workouts.length > 0 ? (
@@ -891,7 +902,10 @@ export async function WeekTab({
   // engine still knows.
   const planSetupSheet =
     sheetParam === "plan-setup" ? (
-      <WeekSheet title="Plan setup" closeHref={resolvedHref({ sheet: "" })}>
+      <WeekSheet
+        title={m.sheets.planSetup}
+        closeHref={resolvedHref({ sheet: "" })}
+      >
         <div className="flex flex-wrap items-center gap-2">
           <PlanStyleSwitch
             effectiveStyle={constraints.planStyle}
@@ -961,7 +975,7 @@ export async function WeekTab({
           just isn't where they might look first. Saying so is cheaper than
           the alternative reading, which is that the control is broken. */}
         <p className="mt-1.5 text-label font-medium text-ink-muted">
-          Applies from next week — this week is already planned.
+          {m.appliesNextWeek}
         </p>
 
         {/* Same `week &&` gate the Standard week Collapsible carried before
@@ -976,16 +990,18 @@ export async function WeekTab({
         {remaining.length > 0 && (
           <div className="mt-4">
             <p className="label-micro mb-2">
-              Remaining skeleton · {remaining.length}
+              {m.remainingSkeleton(remaining.length)}
             </p>
             <div className="hide-scrollbar overflow-x-auto">
               <table className="w-full text-left">
                 <thead>
                   <tr className="text-label font-bold uppercase tracking-[0.15em] text-ink-muted">
-                    <th className="whitespace-nowrap px-4 py-2">Week</th>
-                    <th className="whitespace-nowrap px-4 py-2">Phase</th>
+                    <th className="whitespace-nowrap px-4 py-2">{m.colWeek}</th>
+                    <th className="whitespace-nowrap px-4 py-2">
+                      {m.colPhase}
+                    </th>
                     <th className="whitespace-nowrap px-4 py-2 text-right">
-                      Target load
+                      {m.colTargetLoad}
                     </th>
                   </tr>
                 </thead>
@@ -1052,7 +1068,7 @@ export async function WeekTab({
   // `if (!plan) return` fork), open week or not.
   const racesSheet =
     sheetParam === "races" ? (
-      <WeekSheet title="Races" closeHref={resolvedHref({ sheet: "" })}>
+      <WeekSheet title={m.sheets.races} closeHref={resolvedHref({ sheet: "" })}>
         <RacesSection races={raceListItems} hideHeading />
       </WeekSheet>
     ) : null;
@@ -1090,7 +1106,10 @@ export async function WeekTab({
   // pointing at an empty sheet.
   const planReviewSheet =
     sheetParam === "plan-review" && draftPreview ? (
-      <WeekSheet title="Plan review" closeHref={resolvedHref({ sheet: "" })}>
+      <WeekSheet
+        title={m.sheets.planReview}
+        closeHref={resolvedHref({ sheet: "" })}
+      >
         <PlanPreviewCard preview={draftPreview} variant="sheet" />
       </WeekSheet>
     ) : null;
@@ -1121,7 +1140,10 @@ export async function WeekTab({
   const pickEligible = pickDay ? canAddWorkout(pickDay, todayYmd) : null;
   const pickWorkoutSheet =
     pickDay && pickEligible?.ok ? (
-      <WeekSheet title="Add a ride" closeHref={resolvedHref({ sheet: "" })}>
+      <WeekSheet
+        title={m.sheets.addRide}
+        closeHref={resolvedHref({ sheet: "" })}
+      >
         <WorkoutPicker
           date={pickDay.date}
           today={todayYmd}
@@ -1136,9 +1158,9 @@ export async function WeekTab({
           ftpWatts={pickFtpWatts}
           warning={
             pickDay.restIntent === "pre_race"
-              ? "This day was left clear to freshen you for your race. You can still add a session — Recover will record that it disagreed."
+              ? m.warnPreRace
               : band === "red"
-                ? "Today's readiness is red. You can still add a session — Recover will record that it disagreed."
+                ? m.warnRed
                 : null
           }
         />
@@ -1148,7 +1170,7 @@ export async function WeekTab({
   const availabilitySheet =
     sheetParam === "availability" && intake ? (
       <WeekSheet
-        title="Availability"
+        title={m.sheets.availability}
         closeHref={resolvedHref({ sheet: "", availability: "" })}
       >
         {intake.thisWeek && intake.nextWeek ? (
@@ -1169,7 +1191,7 @@ export async function WeekTab({
           />
         ) : intake.nextWeek ? (
           <IntakeForm
-            heading="Next week's availability"
+            heading={m.nextWeekAvailability}
             resolved={intake.nextWeek.resolved}
             dates={intake.nextWeek.dates}
             overrideDates={intake.nextWeek.overrideDates}
@@ -1263,9 +1285,9 @@ export async function WeekTab({
   const pinnedAvailabilityThisWeek =
     !week?.availabilityConfirmedAt && !!intake?.thisWeek;
   const pinnedAvailabilityLabel = pinnedAvailabilityThisWeek
-    ? "Set this week's availability"
+    ? m.setThisWeek
     : intake?.nextWeek
-      ? "Set next week's availability"
+      ? m.setNextWeek
       : null;
   const pinnedAvailabilityHref = pinnedAvailabilityThisWeek
     ? resolvedHref({ sheet: "availability" })
@@ -1301,6 +1323,7 @@ export async function WeekTab({
           </p>
         )}
         <SeasonProgress
+          locale={locale}
           progressPct={progressPct}
           weeksToRace={weeksToRace}
           raceName={raceName}
@@ -1336,9 +1359,9 @@ export async function WeekTab({
             href={resolvedHref({ sheet: "plan-review" })}
             className="mb-4 flex items-center justify-between gap-3 rounded-[14px] glass px-3.5 py-2.5 text-caption text-ink-secondary"
           >
-            <span>A {draftPreview.weeksTotal}-week plan is ready</span>
+            <span>{m.planReady(draftPreview.weeksTotal)}</span>
             <span className="shrink-0 text-label font-bold text-accent">
-              Review →
+              {m.review}
             </span>
           </Link>
         )}
@@ -1347,6 +1370,7 @@ export async function WeekTab({
           <>
             <section className="mb-4">
               <WeekStrip
+                locale={locale}
                 days={week.days}
                 marks="bars"
                 selectedDate={openDate}
@@ -1355,6 +1379,7 @@ export async function WeekTab({
             </section>
 
             <WeekDayList
+              locale={locale}
               days={week.days}
               today={todayYmd}
               addRideHref={Object.fromEntries(
@@ -1412,12 +1437,10 @@ export async function WeekTab({
             {rationale && (
               <div className="mb-4">
                 <SummaryRow
-                  label="Why this week"
+                  label={m.sheets.whyWeek}
                   badge={
                     adjustments.length > 0
-                      ? adjustments.length === 1
-                        ? "1 change"
-                        : `${adjustments.length} changes`
+                      ? m.changeCount(adjustments.length)
                       : undefined
                   }
                   href={resolvedHref({ sheet: "why-week" })}
@@ -1432,7 +1455,7 @@ export async function WeekTab({
                   slice, and the goalNote below is tuned to collapse against
                   this 24px — without it the note is pulled onto the chip. */}
                 <div className="mb-6">
-                  <RaceChip {...card} />
+                  <RaceChip {...card} locale={locale} />
                 </div>
                 {card.race.goalNote && (
                   <p className="-mt-5 mb-6 px-1 text-label text-ink-muted">
@@ -1469,7 +1492,7 @@ export async function WeekTab({
             {intake && !pinnedAvailabilityThisWeek && (
               <div className="mb-6">
                 <SummaryRow
-                  label="Availability"
+                  label={m.sheets.availability}
                   badge={availabilityBadge}
                   href={resolvedHref({ sheet: "availability" })}
                 />
@@ -1480,12 +1503,10 @@ export async function WeekTab({
           <section className="mb-6">
             <form className="glass rounded-[18px] p-5">
               <p className="text-caption leading-relaxed text-ink-secondary">
-                This week hasn&apos;t been planned yet. Start it now and it
-                materializes from your skeleton — you can adjust your
-                availability right after.
+                {m.notPlanned}
               </p>
               <div className="mt-4">
-                <PinnedAction label="Plan this week" formAction={startWeek} />
+                <PinnedAction label={m.planThisWeek} formAction={startWeek} />
               </div>
             </form>
           </section>
@@ -1501,7 +1522,7 @@ export async function WeekTab({
           this row preserves unchanged. */}
         <div className="mb-5">
           <SummaryRow
-            label="Plan setup"
+            label={m.sheets.planSetup}
             href={resolvedHref({ sheet: "plan-setup" })}
           />
         </div>
@@ -1516,7 +1537,7 @@ export async function WeekTab({
           empty-state UI RacesSection already provides, unchanged. */}
         <div className="mb-5">
           <SummaryRow
-            label="Races"
+            label={m.sheets.races}
             badge={races.length > 0 ? String(races.length) : undefined}
             href={resolvedHref({ sheet: "races" })}
           />

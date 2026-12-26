@@ -1,7 +1,9 @@
+import { messagesFor, type Messages } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
 import Link from "next/link";
 import type { DaySlot } from "@/lib/week-plan/types";
-import { STATUS_DOT, STATUS_LABEL } from "@/lib/status-color";
-import { WEEKDAY_NAMES, WEEKDAY_NARROW, weekdayIndex } from "@/lib/weekdays";
+import { STATUS_DOT } from "@/lib/status-color";
+import { weekdayIndex } from "@/lib/weekdays";
 import {
   dayShape,
   weekMaxMins,
@@ -46,6 +48,7 @@ interface Props {
    * accident.
    */
   marks?: "dots" | "bars";
+  locale?: Locale;
 }
 
 function localYmd(d: Date): string {
@@ -62,17 +65,17 @@ function localYmd(d: Date): string {
  * name (see WeekStrip's `role="group"` comment below) — the visual mark is
  * the only thing that varies by mode, not what a screen reader announces.
  */
-function accessibleLabel(weekday: string, d: DaySlot, shape: DayShape): string {
-  if (d.status === "race") {
-    return d.raceName
-      ? `${weekday}, race day: ${d.raceName}`
-      : `${weekday}, race day`;
-  }
-  if (shape.rest) {
-    return `${weekday}, ${STATUS_LABEL[d.status].toLowerCase()}`;
-  }
-  const hard = shape.hard ? ", hard session" : "";
-  return `${weekday}, ${shape.mins} minutes${hard}, ${STATUS_LABEL[d.status].toLowerCase()}`;
+function accessibleLabel(
+  weekday: string,
+  d: DaySlot,
+  shape: DayShape,
+  all: Messages
+): string {
+  const m = all.train.week.strip;
+  const status = all.dayStatus[d.status];
+  if (d.status === "race") return m.raceDay(weekday, d.raceName ?? null);
+  if (shape.rest) return m.rest(weekday, status);
+  return m.session(weekday, shape.mins, shape.hard, status);
 }
 
 /**
@@ -203,8 +206,10 @@ export function WeekStrip({
   selectedDate,
   hrefForDay,
   marks = "dots",
+  locale,
 }: Props) {
   if (!days || days.length === 0) return null;
+  const all = messagesFor(locale);
   const today = localYmd(new Date());
   const maxMins = weekMaxMins(days);
 
@@ -223,14 +228,14 @@ export function WeekStrip({
     // silently drawing the bubble through its own contents.
     <div className="flex min-w-fit items-center justify-between gap-x-2 rounded-[2rem] border border-hairline bg-surface-raised px-5 py-4">
       {days.map((d, i) => {
-        const weekday = WEEKDAY_NAMES[weekdayIndex(d.date)] ?? "";
+        const weekday = all.weekdays.names[weekdayIndex(d.date)] ?? "";
         const shape = dayShape(d, maxMins);
-        const label = accessibleLabel(weekday, d, shape);
+        const label = accessibleLabel(weekday, d, shape, all);
         // A link takes its name from what it says (WCAG 2.5.3, Label in Name):
         // the column shows "Mo", so the name starts with "Mo" and a speech
         // user can say what they see. The group variant below is named by
         // its author, not its content, so it keeps the plain sentence.
-        const linkLabel = `${WEEKDAY_NARROW[i] ?? weekday}, ${label}`;
+        const linkLabel = `${all.weekdays.narrow[i] ?? weekday}, ${label}`;
         // I2, final whole-branch review: these used to collapse onto one
         // `highlightDate` (selectedDate ?? today), so on Train — which
         // always passes selectedDate — the ring meant "open" and never
@@ -248,7 +253,7 @@ export function WeekStrip({
         const content = (
           <>
             <span className="text-label font-bold uppercase text-ink-muted">
-              {WEEKDAY_NARROW[i] ?? ""}
+              {all.weekdays.narrow[i] ?? ""}
             </span>
             {marks === "bars" ? (
               <BarMark day={d} shape={shape} ringed={isToday} />

@@ -75,7 +75,7 @@ export function WeekRow({
         </span>
       </div>
 
-      <WeekStrip days={days} />
+      <WeekStrip days={days} locale={locale} />
     </section>
   );
 }
