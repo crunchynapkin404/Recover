@@ -1,3 +1,4 @@
+import { phrase } from "@/lib/i18n/phrases";
 import { messagesFor } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/locale";
 import type { TagInsight } from "@/lib/insights/correlations";
@@ -18,6 +19,12 @@ export function CorrelationRows({
   locale?: Locale;
 }) {
   const m = messagesFor(locale).body.correlations;
+  const tags: Record<string, string> = messagesFor(locale).log.tags;
+  // A tag is stored as "☕ Caffeine"; the journal's own table has its name,
+  // and the tags the app derives itself have a phrase.
+  const name = (c: TagInsight) =>
+    tags[`${c.emoji} ${c.behavior}`]?.replace(`${c.emoji} `, "") ??
+    phrase(c.behavior, locale);
   if (insights.length === 0) return null;
   return (
     <section className="glass mb-3 rounded-[18px] p-4">
@@ -36,7 +43,7 @@ export function CorrelationRows({
                 on the <li> drops the badge to its own line instead. */}
             <span className="text-caption text-ink-secondary">
               <span aria-hidden>{c.emoji}</span>{" "}
-              <span className="capitalize">{c.behavior}</span>
+              <span className="capitalize">{name(c)}</span>
               {c.auto && (
                 <span className="ml-1.5 text-label font-bold uppercase tracking-wider text-ink-muted">
                   {m.auto}

@@ -22,7 +22,18 @@ export interface ResolvedProvider {
   model: string;
   providerType: "anthropic" | "openai_compatible";
   personality: "analytical" | "encouraging" | "direct";
+  /**
+   * The language the coach writes in: the pinned one, or with "auto" the
+   * interface language this athlete last used, or "auto" when neither is
+   * known.
+   */
   language: string;
+  /**
+   * True when the setting is "auto". A chat then still answers in the
+   * language the athlete writes in, and `language` is only what it falls
+   * back on; writing with no message to mirror uses `language` outright.
+   */
+  mirror: boolean;
   defaultMode: ChatMode;
   slot: ChatMode;
 }
@@ -66,6 +77,10 @@ export async function resolveProvider(
   // The slot pickModel actually chose (same precedence: explicit mode →
   // user default) — hoisted so both return branches can report it.
   const slot: ChatMode = mode ?? settings.defaultMode;
+  const mirror = settings.coachLanguage === "auto";
+  const language = mirror
+    ? (settings.uiLocale ?? "auto")
+    : settings.coachLanguage;
 
   if (settings.providerType === "anthropic") {
     if (!apiKey) return null;
@@ -75,7 +90,8 @@ export async function resolveProvider(
       model: pickModel(settings, mode),
       providerType: "anthropic",
       personality: settings.coachPersonality,
-      language: settings.coachLanguage,
+      language,
+      mirror,
       defaultMode: settings.defaultMode,
       slot,
     };
@@ -96,7 +112,8 @@ export async function resolveProvider(
     model: pickModel(settings, mode),
     providerType: "openai_compatible",
     personality: settings.coachPersonality,
-    language: settings.coachLanguage,
+    language,
+    mirror,
     defaultMode: settings.defaultMode,
     slot,
   };

@@ -6,13 +6,16 @@
  * arithmetic and named which input is missing when it can't; this just
  * renders whichever one comes back.
  */
+import { phrase, phraseSentences } from "@/lib/i18n/phrases";
 import { messagesFor } from "@/lib/i18n/messages";
+import { formatNumber } from "@/lib/i18n/datetime";
 import type { Locale } from "@/lib/i18n/locale";
 import type { Feasibility } from "@/lib/race/feasibility";
 import type { PlanSport } from "@/lib/plan-sport";
 import type { Figure } from "@/lib/uncertainty";
 import { unavailableMessage } from "@/components/ui/unavailable";
 import {
+  DEMAND_SENTENCES,
   DEMAND_UNAVAILABLE_COPY,
   type EventDemandResult,
 } from "@/lib/race/demand";
@@ -34,8 +37,9 @@ const VERDICT_TONE: Record<Feasibility["verdict"], string> = {
   not_realistic: "text-chart-5",
 };
 
-function fmt(hours: number): string {
-  return Number.isInteger(hours) ? `${hours}h` : `${hours.toFixed(1)}h`;
+function fmt(hours: number, locale?: Locale): string {
+  const n = formatNumber(hours, locale, { maximumFractionDigits: 1 });
+  return locale === "nl" ? `${n} u` : `${n}h`;
 }
 
 export function EventReadiness({
@@ -62,7 +66,7 @@ export function EventReadiness({
         <p className="label-micro mb-1">{raceName}</p>
         <p className="mb-2 text-caption font-bold text-chart-3">{m.noDemand}</p>
         <p className="text-label leading-relaxed text-ink-secondary">
-          {DEMAND_UNAVAILABLE_COPY[demand.reason]}
+          {phrase(DEMAND_UNAVAILABLE_COPY[demand.reason], locale)}
         </p>
       </div>
     );
@@ -96,9 +100,9 @@ export function EventReadiness({
       </p>
       <p className="text-label leading-relaxed text-ink-secondary">
         {m.asks(
-          fmt(demand.weeklyHours),
+          fmt(demand.weeklyHours, locale),
           m.longest[sport],
-          fmt(requiredLongestSessionHours),
+          fmt(requiredLongestSessionHours, locale),
           weeks(weeksUntilEvent)
         )}
       </p>
@@ -117,7 +121,7 @@ export function EventReadiness({
         <p className="mt-2 text-label text-ink-muted">{m.averageDay}</p>
       )}
       <p className="mt-2 text-label text-ink-muted">
-        {demand.confidenceReason}
+        {phraseSentences(demand.confidenceReason, DEMAND_SENTENCES, locale)}
       </p>
     </div>
   );

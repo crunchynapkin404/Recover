@@ -47,8 +47,9 @@ interface Props {
  * does — both now read from the same assembleWeeklyTarget producer
  * (final-review Finding I5), and a display mismatch would look like the
  * two surfaces disagreeing again even though the underlying number agrees. */
-export function fmt(hours: number): string {
-  return Number.isInteger(hours) ? `${hours}h` : `${hours.toFixed(1)}h`;
+export function fmt(hours: number, locale?: Locale): string {
+  const n = Number.isInteger(hours) ? `${hours}` : hours.toFixed(1);
+  return locale === "nl" ? `${n.replace(".", ",")} u` : `${n}h`;
 }
 
 /**
@@ -88,9 +89,10 @@ function shortfallLead(
   source: Props["source"],
   raceName: string | null,
   wantedHours: number,
-  m: Messages["train"]["rationale"]["lead"]
+  m: Messages["train"]["rationale"]["lead"],
+  locale?: Locale
 ): string {
-  const hours = fmt(wantedHours);
+  const hours = fmt(wantedHours, locale);
   switch (source) {
     case "race":
       return m.race(raceName, hours);
@@ -134,20 +136,20 @@ export function WeekRationale({
       {plannedHours != null && targetHours != null && (
         <p className="mb-2 text-caption text-ink-secondary">
           {m.plannedAgainst(
-            fmt(plannedHours),
+            fmt(plannedHours, locale),
             article(targetHours),
-            fmt(targetHours)
+            fmt(targetHours, locale)
           )}
         </p>
       )}
       {shortfall && (
         <p className="mb-2 text-caption text-ink-secondary">
-          {`${shortfallLead(source, raceName, shortfall.wantedHours, m.lead)} ${
+          {`${shortfallLead(source, raceName, shortfall.wantedHours, m.lead, locale)} ${
             shortfall.offeredHours < NO_AVAILABILITY_EPSILON
               ? m.noTime
               : source === "race"
-                ? m.offersRace(fmt(shortfall.offeredHours))
-                : m.offersInstead(fmt(shortfall.offeredHours))
+                ? m.offersRace(fmt(shortfall.offeredHours, locale))
+                : m.offersInstead(fmt(shortfall.offeredHours, locale))
           }`}
         </p>
       )}

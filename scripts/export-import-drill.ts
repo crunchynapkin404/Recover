@@ -250,6 +250,7 @@ async function seed() {
     defaultMode: "quick",
     coachPersonality: "direct",
     coachLanguage: "nl",
+    uiLocale: "nl",
     updatedAt: new Date("2026-01-02T10:00:00Z"),
     encryptedApiKey: "SECRET-SHOULD-NOT-SURVIVE-ROUNDTRIP",
   };

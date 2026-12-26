@@ -339,6 +339,7 @@ export async function exportUserData(
       defaultMode: s.defaultMode,
       coachPersonality: s.coachPersonality,
       coachLanguage: s.coachLanguage,
+      uiLocale: s.uiLocale,
       updatedAt: s.updatedAt,
     })),
     races,

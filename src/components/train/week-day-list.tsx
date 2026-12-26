@@ -1,3 +1,4 @@
+import { descriptionText } from "@/lib/i18n/reasons";
 import { workoutName } from "@/lib/i18n/workouts";
 import { messagesFor } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/locale";
@@ -167,11 +168,14 @@ function DayRow({
                       {workoutName(structured[i]!.workout.name, locale)}
                     </p>
                     <p className="mt-0.5 text-label text-ink-muted">
-                      {structured[i]!.description}
+                      {descriptionText(structured[i]!.description, locale)}
                     </p>
                     <WorkoutProfile
                       bars={structured[i]!.profile}
-                      label={structured[i]!.description}
+                      label={descriptionText(
+                        structured[i]!.description,
+                        locale
+                      )}
                     />
                     {/* A plain link, not a button: the file is a pure GET
                         derived from the planned day, so there is nothing to

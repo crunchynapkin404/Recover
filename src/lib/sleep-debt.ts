@@ -113,10 +113,12 @@ function formatHhMm(minutes: number): string {
 export function formatSleepDebt(
   debtSecs: number,
   // "debt" in the athlete's language; English for the coach and the tools.
-  word = "debt"
+  word = "debt",
+  // Dutch writes "8,5u" and "45 min"; the default is the English form.
+  dutch = false
 ): string {
   const mins = Math.round(debtSecs / 60);
-  if (mins < 90) return `${word} ${mins}m`;
+  if (mins < 90) return dutch ? `${word} ${mins} min` : `${word} ${mins}m`;
   // Round to tenths-of-an-hour as an integer before dividing back to a
   // decimal string. `(mins / 60).toFixed(1)` looks equivalent but isn't:
   // for mins=1359, mins/60 is the double 22.649999999999998… (not exactly
@@ -124,7 +126,10 @@ export function formatSleepDebt(
   // mathematically correct "22.7". mins/6 lands exactly on the .5 boundary
   // when it matters, so Math.round resolves it correctly every time.
   const tenths = Math.round(mins / 6);
-  return `${word} ${(tenths / 10).toFixed(1)}h · ${DEBT_WINDOW_DAYS}d`;
+  const hours = (tenths / 10).toFixed(1);
+  return dutch
+    ? `${word} ${hours.replace(".", ",")}u · ${DEBT_WINDOW_DAYS}d`
+    : `${word} ${hours}h · ${DEBT_WINDOW_DAYS}d`;
 }
 
 /**

@@ -1,3 +1,4 @@
+import { descriptionText } from "@/lib/i18n/reasons";
 import { messagesFor } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/locale";
 import type { Figure } from "@/lib/uncertainty";
@@ -146,7 +147,7 @@ export function SessionCard({
             </div>
             {w.description && (
               <p className="mt-1 text-caption text-ink-secondary">
-                {w.description}
+                {descriptionText(w.description, locale)}
               </p>
             )}
           </div>

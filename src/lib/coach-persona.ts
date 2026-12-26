@@ -39,6 +39,12 @@ export interface CoachPromptContext {
   personality?: CoachPersonality;
   /** Pinned reply language (code from SUPPORTED_COACH_LANGUAGES); absent or "auto" = match the athlete's own language. */
   language?: string;
+  /**
+   * A conversation with "auto": answer in the language the athlete writes
+   * in, and use `language` (the interface language) only when a message
+   * gives nothing to go by. Without it a known `language` is binding.
+   */
+  mirror?: boolean;
   /** Pre-built coach memory block (v0.4a); empty string = no memories. */
   memoryBlock?: string;
 }
@@ -110,11 +116,14 @@ export function buildSystemPrompt(ctx: CoachPromptContext): string {
   return sections.join("\n\n");
 }
 
-function languageRule(language: string | undefined): string {
+function languageRule(language: string | undefined, mirror = false): string {
   const pinned =
     language && language !== "auto"
       ? SUPPORTED_COACH_LANGUAGES.find((l) => l.code === language)
       : undefined;
+  if (pinned && mirror) {
+    return `## LANGUAGE RULE (HIGHEST PRIORITY)\nYou MUST reply in the SAME language the athlete writes in. If they write Dutch, reply ONLY in Dutch. If English, reply ONLY in English. When their message gives nothing to go by (a number, a name, a single word, or no message at all), reply in ${pinned.label}, the language they use the app in. NEVER reply in a language the athlete did not use. This rule overrides everything else.`;
+  }
   if (pinned) {
     return `## LANGUAGE RULE (HIGHEST PRIORITY)\nYou MUST reply in ${pinned.label}, regardless of what language the athlete writes in or explicitly asks for. Never switch to another language. This rule overrides everything else.`;
   }
@@ -146,7 +155,7 @@ export function languageDirective(
 }
 
 function buildBasePrompt(ctx: CoachPromptContext): string {
-  return `${languageRule(ctx.language)}
+  return `${languageRule(ctx.language, ctx.mirror)}
 
 You are Coach — a world-class endurance performance advisor for ${ctx.userName}. Today is ${ctx.todayDate}.
 

@@ -1,3 +1,6 @@
+import { phraseSentences } from "@/lib/i18n/phrases";
+import { PACING_SENTENCES } from "@/lib/race/pacing";
+import { reasonText } from "@/lib/i18n/reasons";
 import { messagesFor } from "@/lib/i18n/messages";
 import { formatDate, formatDateTime } from "@/lib/i18n/datetime";
 import { getLocale } from "@/lib/i18n/server";
@@ -355,7 +358,7 @@ export async function WeekTab({
         (a) =>
           a.trigger === "weekly_rollover" || a.trigger === "availability_change"
       )
-      .map((a) => a.reason);
+      .map((a) => reasonText(a.reason, locale));
 
     const availabilityHours = availableMins(week.days) / 60;
     // fallbackHours must be the active plan's own hoursPerWeek — exactly what
@@ -768,7 +771,7 @@ export async function WeekTab({
                     <span aria-hidden className="mr-1.5 text-ink-muted">
                       ↻
                     </span>
-                    {a.reason}
+                    {reasonText(a.reason, locale)}
                   </p>
                   <p className="mt-0.5 pl-4 text-label text-ink-muted">
                     {formatDateTime(a.createdAt, locale)}
@@ -785,6 +788,7 @@ export async function WeekTab({
             sport={eventReadiness.sport}
             feasibility={eventReadiness.feasibility}
             demand={eventReadiness.demand}
+            locale={locale}
           />
         )}
 
@@ -812,7 +816,9 @@ export async function WeekTab({
                     fmtPace(card.pacing.value.highSecPerKm)
                   )}
             </span>{" "}
-            {card.pacing.why} {m.confidence(card.pacing.confidence)}
+            {card.pacing.why != null &&
+              phraseSentences(card.pacing.why, PACING_SENTENCES, locale)}{" "}
+            {m.confidence(card.pacing.confidence)}
           </p>
         )}
         {/* Every non-available kind, not just not_applicable. The seeded

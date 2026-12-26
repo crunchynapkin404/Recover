@@ -330,6 +330,7 @@ export async function importUserData(
             defaultMode: r.defaultMode,
             coachPersonality: r.coachPersonality,
             coachLanguage: r.coachLanguage,
+            uiLocale: r.uiLocale,
             updatedAt: toDate(r.updatedAt),
           })
         )
