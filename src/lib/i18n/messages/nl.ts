@@ -15,6 +15,28 @@ export const nl: Messages = {
     skipToContent: "Naar de inhoud",
     signOut: "Uitloggen",
   },
+  weekdays: {
+    names: [
+      "maandag",
+      "dinsdag",
+      "woensdag",
+      "donderdag",
+      "vrijdag",
+      "zaterdag",
+      "zondag",
+    ],
+    short: ["ma", "di", "wo", "do", "vr", "za", "zo"],
+    narrow: ["ma", "di", "wo", "do", "vr", "za", "zo"],
+  },
+  dayStatus: {
+    completed: "Gedaan",
+    adapted: "Aangepast",
+    moved: "Verplaatst",
+    missed: "Gemist",
+    planned: "Gepland",
+    rest: "Rust",
+    race: "Wedstrijddag",
+  },
   language: {
     title: "Taal",
     description:
@@ -163,6 +185,167 @@ export const nl: Messages = {
       syncNow: "nu synchroniseren",
       requested: "Er is net al gesynchroniseerd. Geef het een minuutje.",
       failed: "Synchroniseren mislukt.",
+    },
+  },
+  train: {
+    title: "Training",
+    sections: "Onderdelen van Training",
+    tabs: {
+      week: "Week",
+      history: "Historie",
+      season: "Seizoen",
+      fitness: "Fitheid",
+    },
+    week: {
+      calibrating: "afstellen",
+      band: {
+        green: "groen",
+        amber: "oranje",
+        red: "rood",
+        calibrating: "afstellen",
+      },
+      weekOf: (week, total) => `week ${week} van ${total}`,
+      phase: (phase) => `${phase}-fase`,
+      sheets: {
+        whyWeek: "Waarom deze week",
+        fuelling: "Voeding bij de training",
+        planSetup: "Planinstellingen",
+        races: "Wedstrijden",
+        planReview: "Plan bekijken",
+        addRide: "Training toevoegen",
+        availability: "Beschikbaarheid",
+      },
+      changes: (n) => `Wat is er veranderd en waarom · ${n}`,
+      changeCount: (n) => (n === 1 ? "1 wijziging" : `${n} wijzigingen`),
+      pacingWatts: (target, low, high) =>
+        `Doel ${target} W · houd ${low}–${high} W`,
+      pacingPace: (target, low, high) => `Doel ${target} · houd ${low}–${high}`,
+      confidence: (level) => `(zekerheid: ${level})`,
+      racePacing: "Wedstrijdtempo:",
+      appliesNextWeek: "Geldt vanaf volgende week. Deze week is al gepland.",
+      remainingSkeleton: (n) => `Resterend schema · ${n}`,
+      colWeek: "Week",
+      colPhase: "Fase",
+      colTargetLoad: "Doelbelasting",
+      warnPreRace:
+        "Deze dag is vrijgehouden om fris aan je wedstrijd te beginnen. Je kunt toch een training toevoegen. Recover legt dan vast dat het het er niet mee eens was.",
+      warnRed:
+        "Je readiness is vandaag rood. Je kunt toch een training toevoegen. Recover legt dan vast dat het het er niet mee eens was.",
+      nextWeekAvailability: "Beschikbaarheid volgende week",
+      setThisWeek: "Vul je beschikbaarheid voor deze week in",
+      setNextWeek: "Vul je beschikbaarheid voor volgende week in",
+      planReady: (weeks) => `Er staat een plan van ${weeks} weken klaar`,
+      review: "Bekijken →",
+      notPlanned:
+        "Deze week is nog niet gepland. Start hem nu, dan wordt hij uit je schema opgebouwd. Je beschikbaarheid kun je daarna meteen aanpassen.",
+      planThisWeek: "Plan deze week",
+      progress: "Voortgang",
+      weeksToRace: "Weken tot wedstrijd",
+      weeksLeft: "Weken te gaan",
+      noPlan:
+        "Nog geen plan. Maak er een vanuit een wedstrijddoel, of plan alleen deze week.",
+      talkToCoach: "Praat met de coach",
+      strip: {
+        raceDay: (weekday, race) =>
+          race
+            ? `${weekday}, wedstrijddag: ${race}`
+            : `${weekday}, wedstrijddag`,
+        rest: (weekday, status) => `${weekday}, ${status.toLowerCase()}`,
+        session: (weekday, mins, hard, status) =>
+          `${weekday}, ${mins} minuten${hard ? ", zware training" : ""}, ${status.toLowerCase()}`,
+      },
+      day: {
+        workout: (type, mins) => `${type} · ${mins} min`,
+        stale:
+          "Dit past niet meer bij de training van vandaag. Stuur hem opnieuw om hem bij te werken.",
+        download: "Download .zwo",
+        downloadFor: (name, date) => ` — ${name} voor ${date}`,
+        raceDay: "Wedstrijddag",
+        rest: "Rust",
+        minFree: (mins) => `${mins} min vrij`,
+        addRide: "Training toevoegen",
+        credit: (count, clock) =>
+          `${count === 1 ? "1 training" : `${count} trainingen`} · ${clock}`,
+        load: (load) => ` · belasting ${load}`,
+        movedFrom: (weekday) => `verplaatst van ${weekday}`,
+        badge: { provisional: "voorlopig", pinned: "vast" },
+      },
+      next: {
+        title: "Volgende week",
+        noAvailability: "Nog geen beschikbaarheid voor volgende week",
+        assumes:
+          "Gaat ervan uit dat deze week volgens plan loopt. Maandag staat het vast.",
+        provisional: "Voorlopig: ",
+        summary: (sessions, open, hours) =>
+          `${sessions === 1 ? "1 training" : `${sessions} trainingen`} gepland, ${open} open · ${hours} u gepland`,
+        ofTarget: (target) => ` van ${target} doel`,
+        showAll: (days, provisional) =>
+          `Toon alle ${days} dagen${provisional ? " (voorlopig)" : ""} →`,
+      },
+    },
+    fitness: {
+      fitness: "Fitheid",
+      fatigue: "Vermoeidheid",
+      form: "Vorm",
+      levelOver28d: "gelijk over 28 d",
+      changeIn28d: (delta) =>
+        `${delta > 0 ? "▲ +" : "▼ −"}${Math.abs(delta)} in 28 d`,
+      load7d: (load) => `belasting 7 d ${load}`,
+      fresh: "fris",
+      deepFatigue: "diep vermoeid",
+      neutralZone: "neutrale zone",
+      maxPower: "Max. vermogen",
+      ramp: "Opbouw",
+      ramping: "Opbouwen ↑",
+      tapering: "Afbouwen ↓",
+      steady: "Stabiel",
+      noLoadData: "Nog geen gegevens over trainingsbelasting.",
+      connectSource:
+        "Koppel een trainingsbron in Instellingen om een beeld van je fitheid op te bouwen.",
+      pmcChart: "Grafiek van fitheid, vermoeidheid en vorm door de tijd",
+      weeklyLoad: "Weekbelasting",
+      lastWeeks: (n) => `Laatste ${n} weken`,
+      weeklyLoadChart: (n) =>
+        `Trainingsbelasting per week over de laatste ${n} weken`,
+      season: {
+        title: "Seizoensvoortgang",
+        empty:
+          "Nog geen weekoverzicht. Maak een week van je plan aan om doel en werkelijkheid te volgen.",
+        subtitle: "Doel en gedaan",
+        latestTarget: "Laatste doel",
+        latestActual: "Laatst gedaan",
+        adherence: "Plan gevolgd",
+        chart: "Seizoensgrafiek met per week het doel en de gedane belasting",
+        targetTitle: (week, load) => `Doel ${week}: ${load ?? "onbekend"}`,
+        actualTitle: (week, load) => `Gedaan ${week}: ${load}`,
+        sessions: (n) => (n === 1 ? "1 training" : `${n} trainingen`),
+        upcoming: "De laatste week moet nog beginnen.",
+        inProgress: "De laatste week is bezig.",
+        complete: "De laatste week is afgerond.",
+        targetNote:
+          "Het doel blijft onbekend als die week geen geldig doel heeft.",
+      },
+    },
+    history: {
+      logActivity: "Activiteit loggen",
+      scopeToday: "Vandaag",
+      scopeWeek: "7 dagen",
+      load: "belasting",
+      sessions: "trainingen",
+      views: { today: "Vandaag", week: "Week", month: "Maand" },
+      filterBySport: "Filter op sport",
+      all: "Alles",
+      empty: (sport, view, month) => {
+        const when =
+          view === "today"
+            ? "vandaag"
+            : view === "week"
+              ? "in 7 dagen"
+              : `in ${month.toLowerCase()}`;
+        return sport
+          ? `Geen ${sport}-activiteiten ${when}.`
+          : `Geen activiteiten ${when}.`;
+      },
     },
   },
 };

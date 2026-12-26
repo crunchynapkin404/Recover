@@ -1,6 +1,9 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
+import { formatDay } from "@/lib/i18n/datetime";
 import type { DayActuals, DaySlot } from "@/lib/week-plan/types";
-import { STATUS_DOT, STATUS_LABEL } from "@/lib/status-color";
-import { WEEKDAY_SHORT, weekdayIndex } from "@/lib/weekdays";
+import { STATUS_DOT } from "@/lib/status-color";
+import { weekdayIndex } from "@/lib/weekdays";
 import {
   DayActions,
   type DayActionsOtherDay,
@@ -15,9 +18,9 @@ import { ExportWorkout } from "@/components/train/export-workout";
 import { isPinStale } from "@/lib/interval/pin";
 import type { DayWorkout } from "@/lib/interval/for-day";
 
-function weekdayOf(ymd: string): string {
+function weekdayOf(ymd: string, locale?: Locale): string {
   // The slot dates are already local Ymd strings; weekdayIndex is Monday-first.
-  return WEEKDAY_SHORT[weekdayIndex(ymd)];
+  return messagesFor(locale).weekdays.short[weekdayIndex(ymd)];
 }
 
 /**
@@ -81,6 +84,7 @@ interface DayRowProps {
    * prop is moot there and defaults true.
    */
   actionable?: boolean;
+  locale?: Locale;
 }
 
 function DayRow({
@@ -92,7 +96,10 @@ function DayRow({
   actual,
   actionable = true,
   addRideHref,
+  locale,
 }: DayRowProps) {
+  const all = messagesFor(locale);
+  const m = all.train.week.day;
   // Only for days the plan left empty. A planned session that happened
   // already says so through its own "completed" chip, and repeating the
   // ride underneath it would be the same duplicated-data problem this
@@ -116,15 +123,15 @@ function DayRow({
             isOpen ? "text-ink-secondary" : "text-ink-muted"
           }`}
         >
-          {weekdayOf(d.date)}
+          {weekdayOf(d.date, locale)}
         </span>
 
         <span
           data-status={d.status}
-          title={STATUS_LABEL[d.status]}
+          title={all.dayStatus[d.status]}
           className={`size-2.5 shrink-0 rounded-full ${STATUS_DOT[d.status]}`}
         >
-          <span className="sr-only">{STATUS_LABEL[d.status]}</span>
+          <span className="sr-only">{all.dayStatus[d.status]}</span>
         </span>
 
         <div className="min-w-0 flex-1">
@@ -134,7 +141,10 @@ function DayRow({
                 <p
                   className={`truncate text-caption ${isOpen ? "font-bold text-ink-primary" : "text-ink-secondary"}`}
                 >
-                  {`${w.type} · ${provisional ? "~" : ""}${w.durationMins} min`}
+                  {m.workout(
+                    w.type,
+                    `${provisional ? "~" : ""}${w.durationMins}`
+                  )}
                   {/* The structured workout's reconciled band when there is
                       one, the planner's own label otherwise. Before this the
                       card could read "Long · 95 min Z1-Z2" above "3 × 10 min
@@ -171,8 +181,7 @@ function DayRow({
                         data-workout-stale
                         className="mt-0.5 text-label font-bold text-chart-3"
                       >
-                        This no longer fits today&rsquo;s session — re-send to
-                        update it.
+                        {m.stale}
                       </p>
                     )}
                     {/* One row, because the open day already carries four
@@ -183,8 +192,13 @@ function DayRow({
                         href={`/api/workout/zwo?date=${d.date}&i=${i}`}
                         className="text-label font-bold text-accent underline underline-offset-2"
                       >
-                        Download .zwo
-                        <span className="sr-only">{` — ${structured[i]!.workout.name} for ${d.date}`}</span>
+                        {m.download}
+                        <span className="sr-only">
+                          {m.downloadFor(
+                            structured[i]!.workout.name,
+                            formatDay(d.date, locale)
+                          )}
+                        </span>
                       </a>
                       <ExportWorkout
                         date={d.date}
@@ -200,13 +214,13 @@ function DayRow({
           ) : d.status === "race" ? (
             <p className="truncate text-caption font-bold text-ink-race">
               <span aria-hidden>🏁 </span>
-              {d.raceName ?? "Race day"}
+              {d.raceName ?? m.raceDay}
             </p>
           ) : (
             <p className="text-caption text-ink-muted">
-              Rest
+              {m.rest}
               <span className="ml-1.5 text-ink-muted">
-                {`${provisional ? "~" : ""}${d.availableMins} min free`}
+                {m.minFree(`${provisional ? "~" : ""}${d.availableMins}`)}
               </span>
               {addRideHref && (
                 <>
@@ -215,7 +229,7 @@ function DayRow({
                     className="font-bold text-ink-primary underline"
                     href={addRideHref}
                   >
-                    Add a ride
+                    {m.addRide}
                   </a>
                 </>
               )}
@@ -224,22 +238,20 @@ function DayRow({
           {credit && (
             <p className="mt-0.5 text-label text-chart-2">
               <span aria-hidden>✓ </span>
-              {`${credit.count} session${credit.count === 1 ? "" : "s"} · ${clock(
-                credit.secs
-              )}`}
-              {credit.load > 0 && ` · ${Math.round(credit.load)} load`}
+              {m.credit(credit.count, clock(credit.secs))}
+              {credit.load > 0 && m.load(Math.round(credit.load))}
             </p>
           )}
           {d.movedFrom && (
             <p className="mt-0.5 text-label text-chart-3">
-              {`moved from ${weekdayOf(d.movedFrom)}`}
+              {m.movedFrom(weekdayOf(d.movedFrom, locale))}
             </p>
           )}
         </div>
 
         {badge && (
           <span className="shrink-0 rounded-full border border-hairline px-2 py-0.5 text-label font-bold uppercase tracking-wider text-ink-muted">
-            {badge}
+            {m.badge[badge]}
           </span>
         )}
       </div>
@@ -292,6 +304,7 @@ export function WeekDayList({
   actuals,
   structured,
   addRideHref,
+  locale,
 }: {
   days: DaySlot[];
   today: string;
@@ -334,7 +347,9 @@ export function WeekDayList({
    * the one the athlete opened.
    */
   structured?: (DayWorkout | null)[];
+  locale?: Locale;
 }) {
+  const m = messagesFor(locale).train.week.next;
   const openDay = days.find((d) => d.date === openDate);
 
   // Ymd strings compare lexicographically the same as chronologically —
@@ -362,6 +377,7 @@ export function WeekDayList({
     <section className="glass mb-5 overflow-hidden rounded-[18px]">
       {openDay && (
         <DayRow
+          locale={locale}
           key={openDay.date}
           day={openDay}
           isOpen
@@ -385,6 +401,7 @@ export function WeekDayList({
       {nextWeek &&
         (nextWeekHasAvailability ? (
           <NextWeekSummary
+            locale={locale}
             days={nextWeek.days}
             pinned={nextWeek.pinned}
             targetHours={nextWeek.targetHours}
@@ -392,6 +409,7 @@ export function WeekDayList({
           >
             {nextWeek.days.map((d) => (
               <DayRow
+                locale={locale}
                 key={d.date}
                 day={d}
                 isOpen={false}
@@ -402,14 +420,15 @@ export function WeekDayList({
           </NextWeekSummary>
         ) : (
           <>
-            <NextWeekDivider />
+            <NextWeekDivider locale={locale} />
             <div className="px-4 py-3 text-caption text-ink-muted">
-              No availability set for next week
+              {m.noAvailability}
             </div>
             {/* This is the branch the link matters most in — the athlete
                 has nothing set yet, so this is the one dead end that would
                 actually strand them (Finding 1, Task 12 fix pass). */}
             <NextWeekAvailabilityNote
+              locale={locale}
               availabilityHref={nextWeek.availabilityHref}
             />
           </>

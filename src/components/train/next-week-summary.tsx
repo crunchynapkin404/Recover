@@ -1,3 +1,5 @@
+import { messagesFor } from "@/lib/i18n/messages";
+import type { Locale } from "@/lib/i18n/locale";
 import Link from "next/link";
 import type { DaySlot } from "@/lib/week-plan/types";
 import { weekAheadFigures } from "@/lib/week-plan/week-ahead";
@@ -7,10 +9,10 @@ import { fmt } from "@/components/week/week-rationale";
  * The "Next week" label row — shared by the collapsed summary below and
  * week-day-list.tsx's no-availability branch, so the two cannot drift.
  */
-export function NextWeekDivider() {
+export function NextWeekDivider({ locale }: { locale?: Locale }) {
   return (
     <div className="border-b border-hairline bg-surface-overlay px-4 py-2 text-center text-label font-bold uppercase tracking-[0.2em] text-ink-muted last:border-0">
-      Next week
+      {messagesFor(locale).train.week.next.title}
     </div>
   );
 }
@@ -25,15 +27,18 @@ export function NextWeekDivider() {
  */
 export function NextWeekAvailabilityNote({
   availabilityHref,
+  locale,
 }: {
   /** Where "Set next week's availability" goes. See NextWeekSummary. */
   availabilityHref: string;
+  locale?: Locale;
 }) {
+  const m = messagesFor(locale).train.week;
   return (
     <p className="border-t border-hairline px-4 py-2.5 text-label text-ink-muted">
-      Assumes this week goes to plan. Firms up Monday.{" "}
+      {m.next.assumes}{" "}
       <Link href={availabilityHref} className="text-accent underline">
-        Set next week&apos;s availability
+        {m.setNextWeek}
       </Link>
     </p>
   );
@@ -61,6 +66,7 @@ export function NextWeekSummary({
   targetHours,
   availabilityHref,
   children,
+  locale,
 }: {
   days: DaySlot[];
   pinned: Record<string, boolean>;
@@ -75,7 +81,9 @@ export function NextWeekSummary({
    */
   availabilityHref: string;
   children: React.ReactNode;
+  locale?: Locale;
 }) {
+  const m = messagesFor(locale).train.week.next;
   // Derived by week-ahead.ts, not here: the Sunday review says this same
   // sentence in plain text, and two derivations of one figure is how two
   // surfaces come to disagree about the athlete's own week.
@@ -85,7 +93,7 @@ export function NextWeekSummary({
 
   return (
     <>
-      <NextWeekDivider />
+      <NextWeekDivider locale={locale} />
       <details>
         <summary className="cursor-pointer list-none px-4 py-3 text-caption text-ink-secondary">
           {provisional && (
@@ -93,16 +101,16 @@ export function NextWeekSummary({
               ~
             </span>
           )}
-          <span className="sr-only">{provisional ? "Provisional: " : ""}</span>
-          {`${sessions} session${sessions === 1 ? "" : "s"} planned, ${open} open · ${plannedHours.toFixed(1)}h planned`}
+          <span className="sr-only">{provisional ? m.provisional : ""}</span>
+          {m.summary(sessions, open, plannedHours.toFixed(1))}
           {/* `> 0`, not just non-null: a zero target is the absence of one,
               and "of 0h target" reads as a claim about the plan rather than
               as a missing value. */}
           {targetHours != null &&
             targetHours > 0 &&
-            ` of ${fmt(targetHours)} target`}
+            m.ofTarget(fmt(targetHours))}
           <span className="mt-1 block text-label font-bold text-accent">
-            {`Show all ${days.length} days${provisional ? " (provisional)" : ""} →`}
+            {m.showAll(days.length, provisional)}
           </span>
         </summary>
         {children}
@@ -112,7 +120,10 @@ export function NextWeekSummary({
         the disclosure when clicked, and this has to stay reachable in both
         states. It carries what the deleted prose note said that this
         component does not: the forecast's caveat, and the way to act on it. */}
-      <NextWeekAvailabilityNote availabilityHref={availabilityHref} />
+      <NextWeekAvailabilityNote
+        availabilityHref={availabilityHref}
+        locale={locale}
+      />
     </>
   );
 }

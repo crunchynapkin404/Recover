@@ -1,3 +1,4 @@
+import { messagesFor } from "@/lib/i18n/messages";
 import { formatMonthYear } from "@/lib/i18n/datetime";
 import type { Locale } from "@/lib/i18n/locale";
 import Link from "next/link";
@@ -31,10 +32,11 @@ export function ViewTabs({
   href: LogHref;
   locale?: Locale;
 }) {
+  const m = messagesFor(locale).train.history.views;
   const views = [
-    ["today", "Today"],
-    ["week", "Week"],
-    ["month", "Month"],
+    ["today", m.today],
+    ["week", m.week],
+    ["month", m.month],
   ] as const;
 
   return (

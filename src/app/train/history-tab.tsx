@@ -1,3 +1,4 @@
+import { messagesFor } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import Link from "next/link";
 
@@ -40,6 +41,7 @@ export async function HistoryTab({
   sportFilter: string | undefined;
 }) {
   const locale = await getLocale();
+  const m = messagesFor(locale).train.history;
   const allActivities = await db.query.activities.findMany({
     where: and(
       eq(schema.activities.userId, userId),
@@ -102,9 +104,9 @@ export async function HistoryTab({
   const totalMeters = activities.reduce((s, a) => s + (a.distanceM ?? 0), 0);
   const scope =
     view === "today"
-      ? "Today"
+      ? m.scopeToday
       : view === "week"
-        ? "7 days"
+        ? m.scopeWeek
         : monthLabelFor(month, locale);
 
   return (
@@ -112,13 +114,14 @@ export async function HistoryTab({
       <TrainHeader
         tab="history"
         href={href}
+        locale={locale}
         action={
           <Link
             href="/activity/log"
             className="flex shrink-0 items-center gap-1 rounded-full bg-accent/10 px-3 py-1.5 text-label font-bold text-accent transition-colors hover:bg-accent/20"
           >
             <Plus aria-hidden className="size-3" />
-            Log activity
+            {m.logActivity}
           </Link>
         }
       />
@@ -127,8 +130,8 @@ export async function HistoryTab({
         scope={scope}
         stats={[
           { value: `${(totalSecs / 3600).toFixed(1)}h` },
-          { value: String(Math.round(totalLoad)), label: "load" },
-          { value: String(activities.length), label: "sessions" },
+          { value: String(Math.round(totalLoad)), label: m.load },
+          { value: String(activities.length), label: m.sessions },
           ...(totalMeters > 0
             ? [{ value: (totalMeters / 1000).toFixed(0), label: "km" }]
             : []),
@@ -141,7 +144,7 @@ export async function HistoryTab({
 
       {sports.length > 1 && (
         <nav
-          aria-label="Filter by sport"
+          aria-label={m.filterBySport}
           className="hide-scrollbar -mx-6 mb-4 flex gap-1.5 overflow-x-auto px-6"
         >
           <Link
@@ -153,7 +156,7 @@ export async function HistoryTab({
                 : "bg-surface-raised text-ink-muted hover:text-ink-secondary"
             }`}
           >
-            All
+            {m.all}
           </Link>
           {sports.map((s) => (
             <Link
@@ -178,11 +181,11 @@ export async function HistoryTab({
         ) : (
           <EmptyState
             icon={Bike}
-            message={
-              sportFilter
-                ? `No ${sportFilter} activities ${scope === "Today" ? "today" : `in ${scope.toLowerCase()}`}.`
-                : `No activities ${scope === "Today" ? "today" : `in ${scope.toLowerCase()}`}.`
-            }
+            message={m.empty(
+              sportFilter || null,
+              view,
+              monthLabelFor(month, locale)
+            )}
           />
         )}
       </div>
