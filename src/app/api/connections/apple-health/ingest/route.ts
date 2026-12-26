@@ -62,6 +62,18 @@ export async function POST(req: Request) {
     new URL(req.url).searchParams.get("token");
   if (!token) return json({ error: "Ingest token required" }, 401);
 
+  // Resolve the token BEFORE reading the body. This route has no session and
+  // accepts up to 50 MB, so reading first let anyone on the network make the
+  // app buffer 50 MB per request without holding a token.
+  const connection = await db.query.connections.findFirst({
+    where: and(
+      eq(schema.connections.provider, "apple_health"),
+      eq(schema.connections.externalAthleteId, hashToken(token))
+    ),
+    columns: { userId: true },
+  });
+  if (!connection) return json({ error: "Invalid ingest token" }, 401);
+
   let bodyText: string | null;
   try {
     bodyText = await readCappedText(req);
@@ -78,15 +90,6 @@ export async function POST(req: Request) {
     return json({ error: "Payload too large (max 50 MB)" }, 413);
   }
 
-  const connection = await db.query.connections.findFirst({
-    where: and(
-      eq(schema.connections.provider, "apple_health"),
-      eq(schema.connections.externalAthleteId, hashToken(token))
-    ),
-    columns: { userId: true },
-  });
-  if (!connection) return json({ error: "Invalid ingest token" }, 401);
-
   let payload: unknown;
   try {
     payload = bodyText.trim() === "" ? {} : JSON.parse(bodyText);
@@ -95,19 +98,6 @@ export async function POST(req: Request) {
   }
 
   try {
-    // TEMPORARY diagnostic (remove once vo2max/wrist-temp/BMI/lean-mass/
-    // waist-circumference metric-name guesses are confirmed against a real
-    // payload — see docs/specs/2026-07-26-apple-health-hybrid-vitals-design.md).
-    // Logs metric type identifiers only, never values.
-    const metricNames = Array.isArray(
-      (payload as { data?: { metrics?: unknown } })?.data?.metrics
-    )
-      ? (
-          payload as { data: { metrics: Array<{ name?: unknown }> } }
-        ).data.metrics.map((m) => m.name)
-      : [];
-    logger.info("apple health ingest: metric names", { metricNames });
-
     const result = await ingestAppleHealth(connection.userId, payload ?? {});
     logger.info("apple health ingest", {
       userId: connection.userId,

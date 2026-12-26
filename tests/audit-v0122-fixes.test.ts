@@ -205,26 +205,27 @@ describe.skipIf(!hasDb)("refreshDailyDecay", () => {
   });
 });
 
-describe("apple health ingest payload cap", () => {
-  it("rejects an oversized payload before touching auth or the db", async () => {
+// The ordering this pins was reversed on 2026-12-26. It used to assert 413
+// for an oversized body with a bogus token — the byte cap ran before the token
+// lookup, so the route buffered up to 50 MB for a caller holding no token at
+// all. The token is now resolved first: one indexed read is the cheaper thing
+// to give an unauthenticated caller. The cap itself, for a caller WITH a
+// token, is pinned in tests/apple-ingest-hardening.test.ts.
+describe.skipIf(!hasDb)("apple health ingest payload cap", () => {
+  it("rejects an unknown token without reading an oversized body", async () => {
     const { POST } =
       await import("@/app/api/connections/apple-health/ingest/route");
-    // A spoofed content-length header on a bodyless Request is unreliable
-    // across Node/undici versions (some overwrite it to match the real
-    // body), and a real body never gets an auto content-length either —
-    // Request.headers only carries it once a request actually goes over
-    // the wire. Send a real oversized body plus a (bogus) token so the
-    // route gets past the token-presence check and reaches the streamed
-    // byte-count cap (MAX_BODY_BYTES), which rejects deterministically
-    // without ever reaching the DB-backed token lookup.
     const big = "x".repeat(51 * 1024 * 1024);
-    const res = await POST(
-      new Request("http://localhost/api/connections/apple-health/ingest", {
+    const req = new Request(
+      "http://localhost/api/connections/apple-health/ingest",
+      {
         method: "POST",
         headers: { "x-recover-token": "no-such-token" },
         body: big,
-      })
+      }
     );
-    expect(res.status).toBe(413);
+    const res = await POST(req);
+    expect(res.status).toBe(401);
+    expect(req.bodyUsed).toBe(false);
   });
 });

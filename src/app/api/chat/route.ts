@@ -10,9 +10,13 @@ import { buildSystemPrompt } from "@/lib/coach-persona";
 import { buildAiSdkTools } from "@/lib/tools/registry";
 import { fetchAthleteContext } from "@/lib/coach-context";
 import { memoryPromptBlock } from "@/lib/coach-memory";
+import { parseChatRequest } from "@/lib/chat-request";
+import { checkRateLimit } from "@/lib/mcp/rate-limit";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
+
+const CHAT_MAX_PER_MINUTE = 30;
 
 export async function POST(req: Request) {
   // Auth check
@@ -22,45 +26,32 @@ export async function POST(req: Request) {
   }
   const userId = session.user.id;
 
-  // Parse request body
-  const body = await req.json();
-  const {
-    messages: rawMessages,
-    threadId,
-    mode,
-    ephemeral,
-  } = body as {
-    messages: Array<{
-      role: string;
-      content?: string;
-      parts?: Array<{ type: string; text?: string }>;
-    }>;
-    threadId?: string;
-    mode?: "quick" | "deep";
-    ephemeral?: boolean;
-  };
-
-  if (!rawMessages || !Array.isArray(rawMessages) || rawMessages.length === 0) {
-    return new Response("messages required", { status: 400 });
+  // Per-user limit. Every turn is a paid LLM call on the caller's own key, and
+  // nothing else bounds how fast a client can make them. In-memory like the
+  // MCP limiter it shares, which is enough for a single-instance deploy.
+  const rate = checkRateLimit(`chat:${userId}`, CHAT_MAX_PER_MINUTE);
+  if (!rate.allowed) {
+    return new Response("Too many messages — wait a moment.", {
+      status: 429,
+      headers: { "Retry-After": String(Math.ceil(rate.resetMs / 1000)) },
+    });
   }
 
-  // Normalize: AI SDK v7 sends parts[], older format sends content
-  const messages = rawMessages.map((m) => ({
-    role: m.role,
-    content:
-      m.content ??
-      m.parts
-        ?.filter((p) => p.type === "text")
-        .map((p) => p.text)
-        .join("") ??
-      "",
-  }));
+  // Parse and validate the request body (see parseChatRequest's header).
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return new Response("Body must be JSON", { status: 400 });
+  }
+  const parsed = parseChatRequest(body);
+  if (!parsed.ok) {
+    return new Response(parsed.error, { status: 400 });
+  }
+  const { messages, threadId, mode, ephemeral } = parsed;
 
   // Resolve LLM provider (thinking mode picks the quick/deep model slot)
-  const resolved = await resolveProvider(
-    userId,
-    mode === "quick" || mode === "deep" ? mode : undefined
-  );
+  const resolved = await resolveProvider(userId, mode);
   if (!resolved) {
     return Response.json(
       {
@@ -74,7 +65,7 @@ export async function POST(req: Request) {
   // Thread management — create or verify ownership. Ghost (ephemeral)
   // threads suppress memory writes and are purged by the scheduler.
   let activeThreadId = threadId;
-  let isGhost = ephemeral === true;
+  let isGhost = ephemeral;
   if (activeThreadId) {
     const thread = await db.query.chatThreads.findFirst({
       where: eq(schema.chatThreads.id, activeThreadId),
@@ -138,10 +129,7 @@ export async function POST(req: Request) {
   const result = streamText({
     model: resolved.provider(resolved.model),
     system: systemPrompt,
-    messages: messages.map((m) => ({
-      role: m.role as "user" | "assistant",
-      content: m.content,
-    })),
+    messages,
     tools,
     ...generationParams,
     stopWhen: stepCountIs(6),

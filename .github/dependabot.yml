@@ -8,6 +8,14 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
+      # The AI SDK on its own, ahead of the catch-all (a dependency joins the
+      # first group it matches). Its minors change types: `ai` 7.1 made seven
+      # call sites uncompilable, and because it rode in the one big group, that
+      # single red pull request also held back Next.js and Better Auth security
+      # fixes for two months.
+      ai-sdk:
+        patterns: ["ai", "@ai-sdk/*"]
+        update-types: ["minor", "patch"]
       npm:
         patterns: ["*"]
         update-types: ["minor", "patch"]

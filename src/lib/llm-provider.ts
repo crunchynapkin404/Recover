@@ -6,13 +6,19 @@
 
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { createOpenAI } from "@ai-sdk/openai";
+import type { LanguageModel } from "ai";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { decrypt } from "@/lib/crypto";
 
 export interface ResolvedProvider {
-  provider:
-    ReturnType<typeof createAnthropic> | ReturnType<typeof createOpenAI>;
+  /**
+   * Turns a model id into a model. A plain function rather than the union of
+   * the two provider types: their call signatures stopped overlapping in
+   * AI SDK 7.1 (each narrows the model id to its own literals), so the union
+   * is not callable. Every caller only ever did `provider(model)`.
+   */
+  provider: (modelId: string) => LanguageModel;
   model: string;
   providerType: "anthropic" | "openai_compatible";
   personality: "analytical" | "encouraging" | "direct";
@@ -63,9 +69,9 @@ export async function resolveProvider(
 
   if (settings.providerType === "anthropic") {
     if (!apiKey) return null;
-    const provider = createAnthropic({ apiKey });
+    const anthropic = createAnthropic({ apiKey });
     return {
-      provider,
+      provider: (modelId) => anthropic(modelId),
       model: pickModel(settings, mode),
       providerType: "anthropic",
       personality: settings.coachPersonality,
@@ -81,12 +87,12 @@ export async function resolveProvider(
   if (!baseURL.endsWith("/v1") && !baseURL.endsWith("/v1/")) {
     baseURL = baseURL.replace(/\/$/, "") + "/v1";
   }
-  const provider = createOpenAI({
+  const openai = createOpenAI({
     apiKey: apiKey ?? "ollama", // Ollama doesn't need a real key
     baseURL,
   });
   return {
-    provider,
+    provider: (modelId) => openai(modelId),
     model: pickModel(settings, mode),
     providerType: "openai_compatible",
     personality: settings.coachPersonality,
