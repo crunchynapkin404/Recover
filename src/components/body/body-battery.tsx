@@ -1,6 +1,6 @@
 "use client";
 
-import { useMessages } from "@/lib/i18n/client";
+import { useLocale, useMessages } from "@/lib/i18n/client";
 import type { BatteryPoint, BodyBatteryCheckpoint } from "@/lib/body-battery";
 import type { Figure } from "@/lib/uncertainty";
 import { unavailableMessage } from "@/components/ui/unavailable";
@@ -58,12 +58,15 @@ export function BodyBatteryCurve({
   checkpoints,
 }: Props) {
   const m = useMessages().body.energy;
+  const locale = useLocale();
   if (!current.available || points.length === 0) {
     return (
       <div className="glass rounded-[2rem] p-7">
         <span className="label-micro">{m.title}</span>
         <p className="mt-4 text-caption text-ink-muted">
-          {current.available ? m.notEnough : unavailableMessage(current)}
+          {current.available
+            ? m.notEnough
+            : unavailableMessage(current, locale)}
         </p>
         <BatteryTags tags={tags} />
       </div>

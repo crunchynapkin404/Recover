@@ -32,7 +32,7 @@ export function BioAgeCard({ result, hideHeadline = false, locale }: Props) {
         <span className="label-micro">{m.title}</span>
         <p className="mt-3 text-caption text-ink-secondary">{m.notEnough}</p>
         <p className="mt-2 text-caption text-ink-muted">
-          {unavailableMessage(result)}
+          {unavailableMessage(result, locale)}
         </p>
       </div>
     );

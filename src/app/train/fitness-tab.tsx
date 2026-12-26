@@ -268,7 +268,7 @@ export async function FitnessTab({
         action={<RangeTabs active={range} view="training" href={href} />}
       />
 
-      <FitnessTiles tiles={tiles} />
+      <FitnessTiles tiles={tiles} locale={locale} />
 
       <div className="mb-8">
         <SeasonTimelineCard data={seasonPoints} locale={locale} />

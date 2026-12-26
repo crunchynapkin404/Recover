@@ -480,7 +480,10 @@ export default async function DashboardPage({
       delta:
         sleepDebt.debtSecs != null && sleepDebt.debtSecs > 0
           ? {
-              text: formatSleepDebt(sleepDebt.debtSecs),
+              text: formatSleepDebt(
+                sleepDebt.debtSecs,
+                messagesFor(locale).today.sleepDebtWord
+              ),
               tone: "warn",
               confidence: sleepDebt.confidence === "low" ? "low" : undefined,
             }
@@ -740,7 +743,7 @@ export default async function DashboardPage({
                     prompt={calibration.prompt}
                   />
                 ) : null,
-              vitals: <VitalsGrid tiles={vitals} />,
+              vitals: <VitalsGrid tiles={vitals} locale={locale} />,
               week: (
                 <WeekRow
                   locale={locale}

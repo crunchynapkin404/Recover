@@ -52,12 +52,15 @@ export function PmcChart({
   if (nums.length < MIN_POINTS) {
     return (
       <p className="py-8 text-center text-caption text-ink-muted">
-        {unavailableMessage({
-          kind: "calibrating",
-          have: nums.length,
-          need: MIN_POINTS,
-          unit: "days",
-        })}
+        {unavailableMessage(
+          {
+            kind: "calibrating",
+            have: nums.length,
+            need: MIN_POINTS,
+            unit: "days",
+          },
+          locale
+        )}
       </p>
     );
   }

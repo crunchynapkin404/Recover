@@ -1,3 +1,4 @@
+import { phrase } from "@/lib/i18n/phrases";
 import { messagesFor } from "@/lib/i18n/messages";
 import { formatWeekdayDay } from "@/lib/i18n/datetime";
 import type { Locale } from "@/lib/i18n/locale";
@@ -94,6 +95,6 @@ export function activityMeta(a: StatSourceActivity, locale?: Locale): string {
   return [
     messagesFor(locale).activity.sports[a.sport] ?? a.sport,
     formatWeekdayDay(a.startDateLocal ?? a.startDate, locale),
-    PROVIDER_LABEL[a.provider] ?? a.provider,
+    phrase(PROVIDER_LABEL[a.provider] ?? a.provider, locale),
   ].join(" · ");
 }

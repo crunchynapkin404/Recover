@@ -225,10 +225,17 @@ error.
   text in the database; `log.tags`, `log.moods`, `log.dayFlags`,
   `activity.sports` and `activity.debrief.feels` map them for display, and an
   unknown value shows as stored.
-- **Still English:** the admin screens, and text written by the engine, the
-  coach or a server action (reasons, verdicts, "Needs …" sentences, save
-  results). Those need codes instead of stored sentences and are a change of
-  their own.
+- **Short phrases from the engine** ("Needs your FTP", why a figure does not
+  apply, a fix link's label) are English in the engine, because the coach and
+  the MCP tools read the same values. The interface translates them when it
+  shows them: `unavailableMessage(state, locale)` and `<Unavailable locale>`
+  look the phrase up in `src/lib/i18n/phrases.ts`. An unknown phrase is shown
+  as written. `tests/phrases-guard.test.ts` fails when a phrase in the source
+  has no Dutch line.
+- **Still English:** the admin screens, and sentences the engine or the coach
+  stores or builds with numbers in them (the reasons under "What changed &
+  why", the verdict line, fuelling notes, save results). Those need codes
+  instead of sentences and are a change of their own.
 
 ## The guards, and what each is for
 

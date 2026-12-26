@@ -17,10 +17,11 @@ const signed = (n: number) => (n >= 0 ? `+${n}` : `${n}`);
  */
 function formLabel(
   outlook: RaceCard["outlook"],
-  m: Messages["today"]["race"]
+  m: Messages["today"]["race"],
+  locale?: Locale
 ): string | null {
   if (!outlook) return null;
-  if (!outlook.available) return unavailableMessage(outlook);
+  if (!outlook.available) return unavailableMessage(outlook, locale);
 
   const { full, adherence, capped } = outlook.value;
   const f = Math.round(full.tsb);
@@ -42,7 +43,10 @@ export function RaceChip({
 }: RaceCard & { locale?: Locale }) {
   if (!race) return null;
   const m = messagesFor(locale).today.race;
-  const meta = [daysOut != null ? m.days(daysOut) : null, formLabel(outlook, m)]
+  const meta = [
+    daysOut != null ? m.days(daysOut) : null,
+    formLabel(outlook, m, locale),
+  ]
     .filter(Boolean)
     .join(" · ");
   return (

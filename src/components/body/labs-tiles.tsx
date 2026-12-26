@@ -30,7 +30,7 @@ export function LabsTiles({ bioAge, biomarkerCount, lastDraw, locale }: Props) {
         <p className="label-micro">{body.bioAge.tile}</p>
         {!bioAge.available ? (
           <p className="mt-2 text-caption text-ink-muted">
-            {unavailableMessage(bioAge)}
+            {unavailableMessage(bioAge, locale)}
           </p>
         ) : (
           <p className="mt-1.5 flex items-baseline gap-2">
