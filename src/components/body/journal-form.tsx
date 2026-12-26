@@ -1,10 +1,12 @@
 "use client";
 
+import type { DayEntry } from "@/lib/daily-log";
 import { useLocale, useMessages } from "@/lib/i18n/client";
 import { formatMonth, formatWeekdayDay } from "@/lib/i18n/datetime";
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
+import { useDictation } from "@/lib/use-dictation";
 import { PendingButton } from "@/components/ui/pending-button";
-import { CheckCircle, Star } from "lucide-react";
+import { CheckCircle, Mic, Star } from "lucide-react";
 import { logWellness, type ActionResult } from "@/app/wellness/actions";
 import { setUsualBehaviorTags } from "@/app/journal/actions";
 import { ALL_DAY_FLAGS, type DayFlag } from "@/lib/day-flags";
@@ -18,15 +20,7 @@ function localYmd(d: Date): string {
   return d.toLocaleDateString("en-CA");
 }
 
-interface DayEntry {
-  energy: number | null;
-  soreness: number | null;
-  stress: number | null;
-  mood: string | null;
-  tags: string[] | null;
-  dayFlags: DayFlag[] | null;
-  notes: string | null;
-}
+export type { DayEntry };
 
 interface Props {
   syncedHrv: number | null;
@@ -45,6 +39,15 @@ interface Props {
    * regression guard.
    */
   usualTags: string[];
+  /**
+   * Set when the form is the check-in sheet on Today. There is one daily log
+   * and this is it: the sheet used to be a second, shorter form that saved
+   * the same row without reading it first, so a morning check-in after an
+   * evening journal entry started from blank sliders. In the sheet the form
+   * is for `date` only (no day strip), opens on the sliders, and closes the
+   * sheet once saved.
+   */
+  sheet?: { date: string; onSaved: () => void };
 }
 
 const MOODS = [
@@ -88,6 +91,7 @@ export function JournalForm({
   entriesByDate,
   hasActiveConnection,
   usualTags,
+  sheet,
 }: Props) {
   const locale = useLocale();
   const log = useMessages().log;
@@ -97,7 +101,8 @@ export function JournalForm({
     FormData
   >(logWellness, null);
 
-  const todayYmd = localYmd(new Date());
+  // The sheet's day is the server's "today", the one the entry was read for.
+  const todayYmd = sheet?.date ?? localYmd(new Date());
   const todayEntry = entriesByDate[todayYmd];
 
   const [selectedMood, setSelectedMood] = useState<number | null>(() => {
@@ -146,7 +151,19 @@ export function JournalForm({
   const [manualWeight, setManualWeight] = useState<string>("");
   const [activeStep, setActiveStep] = useState<
     "feeling" | "sliders" | "vitals"
-  >("feeling");
+  >(sheet ? "sliders" : "feeling");
+  const dictation = useDictation((chunk) =>
+    setNotes((prev) => (prev ? `${prev} ${chunk}` : chunk))
+  );
+
+  // The sheet owns what "saved" means (it closes itself); the form on Body
+  // just shows the action's message. Keyed on `state` alone: a new result
+  // object arrives once per save.
+  const onSaved = sheet?.onSaved;
+  useEffect(() => {
+    if (state?.ok) onSaved?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
 
   const toggleDayFlag = (flag: DayFlag) => {
     setDayFlags((prev) => {
@@ -232,48 +249,50 @@ export function JournalForm({
   return (
     <div className="space-y-6 pt-2">
       {/* Calendar strip — selects which date the entry is for */}
-      <section
-        aria-label={m.chooseDay}
-        className="hide-scrollbar -mx-6 flex gap-4 overflow-x-auto px-6 py-2"
-      >
-        {days.map((d) => {
-          const active = selectedDate === d.ymd;
-          const hasEntry = !!entriesByDate[d.ymd];
-          return (
-            <button
-              key={d.ymd}
-              type="button"
-              onClick={() => switchDay(d.ymd)}
-              aria-pressed={active}
-              // Contains what the button shows ("Oct" over "24"), WCAG 2.5.3
-              // Label in Name, so a speech user can say what they see.
-              aria-label={m.logFor(d.label, d.day, hasEntry)}
-              className="flex min-w-[48px] flex-col items-center gap-2"
-            >
-              <span
-                className={`text-label font-bold uppercase ${active ? "text-chart-2" : "text-ink-muted"}`}
+      {!sheet && (
+        <section
+          aria-label={m.chooseDay}
+          className="hide-scrollbar -mx-6 flex gap-4 overflow-x-auto px-6 py-2"
+        >
+          {days.map((d) => {
+            const active = selectedDate === d.ymd;
+            const hasEntry = !!entriesByDate[d.ymd];
+            return (
+              <button
+                key={d.ymd}
+                type="button"
+                onClick={() => switchDay(d.ymd)}
+                aria-pressed={active}
+                // Contains what the button shows ("Oct" over "24"), WCAG 2.5.3
+                // Label in Name, so a speech user can say what they see.
+                aria-label={m.logFor(d.label, d.day, hasEntry)}
+                className="flex min-w-[48px] flex-col items-center gap-2"
               >
-                {d.label}
-              </span>
-              {/* A real space between label and number: invisible in the
+                <span
+                  className={`text-label font-bold uppercase ${active ? "text-chart-2" : "text-ink-muted"}`}
+                >
+                  {d.label}
+                </span>
+                {/* A real space between label and number: invisible in the
                   column layout, but without it the visible text reads as one
                   word ("Oct24") to checks of the name against it. */}{" "}
-              <div
-                className={`glass relative flex h-10 w-10 items-center justify-center rounded-full text-label font-bold ${
-                  active
-                    ? "text-ink-primary ring-2 ring-accent ring-offset-2 ring-offset-surface-base"
-                    : "text-ink-muted"
-                }`}
-              >
-                {d.day}
-                {hasEntry && (
-                  <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-accent" />
-                )}
-              </div>
-            </button>
-          );
-        })}
-      </section>
+                <div
+                  className={`glass relative flex h-10 w-10 items-center justify-center rounded-full text-label font-bold ${
+                    active
+                      ? "text-ink-primary ring-2 ring-accent ring-offset-2 ring-offset-surface-base"
+                      : "text-ink-muted"
+                  }`}
+                >
+                  {d.day}
+                  {hasEntry && (
+                    <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-accent" />
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </section>
+      )}
 
       <form action={action} className="space-y-3">
         <input type="hidden" name="date" value={selectedDate} />
@@ -681,6 +700,21 @@ export function JournalForm({
             <label htmlFor="journal-notes" className="label-micro">
               {m.notesTitle}
             </label>
+            {dictation.supported && (
+              <button
+                type="button"
+                onClick={dictation.toggle}
+                aria-pressed={dictation.dictating}
+                aria-label={log.checkin.dictate}
+                className={`tap-target ml-auto shrink-0 rounded-full p-1.5 transition-colors ${
+                  dictation.dictating
+                    ? "bg-success-tint text-success-ink"
+                    : "text-ink-muted"
+                }`}
+              >
+                <Mic aria-hidden className="size-4" />
+              </button>
+            )}
           </div>
           <textarea
             id="journal-notes"
@@ -702,15 +736,24 @@ export function JournalForm({
             {state.message}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={pending}
-          className="w-full rounded-2xl bg-accent py-4 font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+        {/* In the sheet the form is three screens long and the sliders are
+            all a quick check-in needs, so Save stays in reach at the bottom
+            of the sheet instead of waiting below the last card. */}
+        <div
+          className={
+            sheet ? "sticky bottom-0 z-10 bg-surface-overlay pt-2 pb-1" : ""
+          }
         >
-          {pending
-            ? log.saving
-            : m.saveFor(formatWeekdayDay(selectedDate, locale))}
-        </button>
+          <button
+            type="submit"
+            disabled={pending}
+            className="w-full rounded-2xl bg-accent py-4 font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+          >
+            {pending
+              ? log.saving
+              : m.saveFor(formatWeekdayDay(selectedDate, locale))}
+          </button>
+        </div>
       </form>
     </div>
   );
