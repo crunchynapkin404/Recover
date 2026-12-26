@@ -1,6 +1,6 @@
 "use client";
 
-import { useMessages } from "@/lib/i18n/client";
+import { useMessages, useSay } from "@/lib/i18n/client";
 import { startTransition, useActionState, useState } from "react";
 import {
   deleteMemoryAction,
@@ -41,6 +41,7 @@ export function CoachCard({
   language,
   memories,
 }: Props) {
+  const say = useSay();
   const t = useMessages().settings.coachCard;
   const [saveState, saveAction, saving] = useActionState<
     LlmActionResult | null,
@@ -58,7 +59,7 @@ export function CoachCard({
   const [draft, setDraft] = useState("");
   const [rowMessage, setRowMessage] = useState<LlmActionResult | null>(null);
 
-  const message = rowMessage?.message ?? saveState?.message;
+  const message = say(rowMessage?.message ?? saveState?.message);
   const messageOk = rowMessage?.ok ?? saveState?.ok;
 
   async function handleDelete(id: string) {

@@ -193,6 +193,18 @@ export const en = {
     },
   },
   train: {
+    /** The planner's session types, as stored on a planned workout. */
+    sessionTypes: {
+      Endurance: "Endurance",
+      Intervals: "Intervals",
+      Tempo: "Tempo",
+      Long: "Long",
+      Strength: "Strength",
+      Ride: "Ride",
+      Run: "Run",
+      Recovery: "Recovery",
+      Brick: "Brick",
+    } as Record<string, string>,
     /** The one-line verdict over the week: what the open day is, and whether today's readiness agrees. */
     verdict: {
       race: (day: string, past: boolean): string =>

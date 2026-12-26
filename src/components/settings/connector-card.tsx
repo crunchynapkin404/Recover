@@ -1,4 +1,4 @@
-import { useMessages } from "@/lib/i18n/client";
+import { useMessages, useSay } from "@/lib/i18n/client";
 import type { Messages } from "@/lib/i18n/messages";
 import type { ReactNode } from "react";
 
@@ -163,6 +163,7 @@ export function ConnectorCard({
   status,
   children,
 }: ConnectorCardProps) {
+  const say = useSay();
   const m = useMessages().settings.connectors;
   return (
     <div className="glass rounded-[2rem] p-5">
@@ -219,7 +220,9 @@ export function ConnectorCard({
             status.ok ? "text-ink-secondary" : "text-destructive-ink"
           }`}
         >
-          {status.message}
+          {typeof status.message === "string"
+            ? say(status.message)
+            : status.message}
         </p>
       )}
 

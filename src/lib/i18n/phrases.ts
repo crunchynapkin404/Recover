@@ -109,9 +109,170 @@ const NL: Record<string, string> = {
     "Dit plan richt zich op hooguit twee A-wedstrijden. Kies de twee die tellen en maak van de andere een B of C.",
   "Both target races must be A-priority and still upcoming. Change the second race's priority, or pick a different one.":
     "Beide doelwedstrijden moeten prioriteit A hebben en nog komen. Pas de prioriteit van de tweede wedstrijd aan of kies een andere.",
+
+  // What a server action answers after a form is sent (src/app/**/actions.ts).
+  "AI coach settings removed.": "Instellingen van de AI-coach verwijderd.",
+  "AI coach settings saved.": "Instellingen van de AI-coach opgeslagen.",
+  "Added to your week.": "Toegevoegd aan je week.",
+  "Anthropic API key is required.":
+    "Een API-sleutel van Anthropic is verplicht.",
+  "Apple Health disabled. Synced data is kept.":
+    "Apple Health is uitgeschakeld. Gesynchroniseerde gegevens blijven bewaard.",
+  "Apple Health enabled. Paste this URL into Health Auto Export.":
+    "Apple Health is ingeschakeld. Plak deze URL in Health Auto Export.",
+  "At least one scope is required.": "Kies minstens één bereik.",
+  "Backfill queued. It runs in the background and can take several minutes.":
+    "Aanvulling staat in de wachtrij. Die loopt op de achtergrond en kan enkele minuten duren.",
+  "Both model fields are required.": "Beide modelvelden zijn verplicht.",
+  "Choose a Health Auto Export JSON file.":
+    "Kies een JSON-bestand van Health Auto Export.",
+  "Coach settings saved.": "Coachinstellingen opgeslagen.",
+  "Configure the AI coach first.": "Stel eerst de AI-coach in.",
+  "Could not reach Oura. Try again.":
+    "Oura is niet bereikbaar. Probeer het opnieuw.",
+  "Could not update memory (max 280 chars).":
+    "De herinnering is niet bijgewerkt (max. 280 tekens).",
+  "FTP must be between 50 and 600 watts.":
+    "FTP moet tussen 50 en 600 watt liggen.",
+  "File too large (max 25 MB).": "Het bestand is te groot (max. 25 MB).",
+  "Indoor FTP must be between 50 and 600 watts.":
+    "FTP binnen moet tussen 50 en 600 watt liggen.",
+  "Invalid language.": "Ongeldige taal.",
+  "Invalid personality.": "Ongeldige persoonlijkheid.",
+  "Invalid provider type.": "Ongeldig type aanbieder.",
+  "Label is required.": "Een label is verplicht.",
+  "Max HR must be between 100 and 230 bpm.":
+    "Max. hartslag moet tussen 100 en 230 bpm liggen.",
+  "Memory deleted.": "Herinnering verwijderd.",
+  "Memory not found.": "Herinnering niet gevonden.",
+  "Memory updated.": "Herinnering bijgewerkt.",
+  "No recognized health metrics found in that file.":
+    "In dat bestand staan geen herkende gezondheidsgegevens.",
+  "Oura disconnected. Synced data is kept.":
+    "Oura is ontkoppeld. Gesynchroniseerde gegevens blijven bewaard.",
+  "Oura rejected that token.": "Oura heeft dat token geweigerd.",
+  "Paste your Oura personal access token.":
+    "Plak je persoonlijke toegangstoken van Oura.",
+  "Pick at least one event.": "Kies minstens één gebeurtenis.",
+  "Removed.": "Verwijderd.",
+  "Session not found.": "Sessie niet gevonden.",
+  "Session revoked.": "Sessie ingetrokken.",
+  "Signed out of all other devices.": "Uitgelogd op alle andere apparaten.",
+  "Sleep target must be between 4 and 12 hours.":
+    "Het slaapdoel moet tussen 4 en 12 uur liggen.",
+  "Strava disconnected. Synced data is kept.":
+    "Strava is ontkoppeld. Gesynchroniseerde gegevens blijven bewaard.",
+  "That doesn't look like a valid URL.": "Dat is geen geldige URL.",
+  "That file isn't valid JSON.": "Dat bestand is geen geldige JSON.",
+  "That length is not a number of minutes.": "Die duur is geen aantal minuten.",
+  "That session could not be identified.": "Die sessie is niet gevonden.",
+  "That workout could not be identified.": "Die workout is niet gevonden.",
+  "Threshold pace must be between 150 and 600 seconds per km.":
+    "Drempeltempo moet tussen 150 en 600 seconden per km liggen.",
+  "Token created. Copy it now — it won't be shown again.":
+    "Token gemaakt. Kopieer het nu, het wordt niet opnieuw getoond.",
+  "Token not found.": "Token niet gevonden.",
+  "Token revoked.": "Token ingetrokken.",
+  "URL is required.": "Een URL is verplicht.",
+  "URL must be http:// or https://.":
+    "De URL moet beginnen met http:// of https://.",
+  "Wake time must look like 07:00.": "Schrijf de wektijd als 07:00.",
+  "Webhook created. Copy the secret now — it won't be shown again.":
+    "Webhook gemaakt. Kopieer het geheim nu, het wordt niet opnieuw getoond.",
+  "Webhook not found.": "Webhook niet gevonden.",
+  "Webhook revoked.": "Webhook ingetrokken.",
+  "Whoop disconnected. Synced data is kept.":
+    "Whoop is ontkoppeld. Gesynchroniseerde gegevens blijven bewaard.",
+  "Withings disconnected. Synced data is kept.":
+    "Withings is ontkoppeld. Gesynchroniseerde gegevens blijven bewaard.",
+  "A backfill is already queued or running.":
+    "Er staat al een aanvulling in de wachtrij of er loopt er een.",
+  "Account created — signing you in…": "Account gemaakt. Je wordt ingelogd…",
+  "Activity logged!": "Activiteit opgeslagen!",
+  "Blood pressure saved.": "Bloeddruk opgeslagen.",
+  "Connect intervals.icu first.": "Koppel eerst intervals.icu.",
+  "Could not reach intervals.icu. Try again.":
+    "intervals.icu is niet bereikbaar. Probeer het opnieuw.",
+  "Enter a plausible reading (e.g. 118 / 76).":
+    "Vul een aannemelijke meting in (bijv. 118 / 76).",
+  "Enter a realistic birth year.": "Vul een realistisch geboortejaar in.",
+  "Failed to save activity.": "De activiteit is niet opgeslagen.",
+  "File too large (max 15 MB).": "Het bestand is te groot (max. 15 MB).",
+  "File too large (max 5 MB).": "Het bestand is te groot (max. 5 MB).",
+  "Fill in at least one field.": "Vul minstens één veld in.",
+  "Invite revoked.": "Uitnodiging ingetrokken.",
+  "Job reset — picked up by the next scheduler tick.":
+    "Taak teruggezet. De planner pakt hem bij de volgende ronde op.",
+  "Next week updated around your availability.":
+    "Volgende week is aangepast aan je beschikbaarheid.",
+  "No biomarkers found. Try pasting the values as text.":
+    "Geen biomarkers gevonden. Plak de waarden als tekst.",
+  "No file selected.": "Geen bestand gekozen.",
+  "No intervals.icu connection to configure.":
+    "Er is geen koppeling met intervals.icu om in te stellen.",
+  "No valid rows found.": "Geen geldige rijen gevonden.",
+  "Nothing to save.": "Niets om op te slaan.",
+  "Paste lab text or choose a file.": "Plak labtekst of kies een bestand.",
+  "Paste your intervals.icu API key first.":
+    "Plak eerst je API-sleutel van intervals.icu.",
+  "Pick a valid date.": "Kies een geldige datum.",
+  "Pick a valid measurement date.": "Kies een geldige meetdatum.",
+  "Some of that week didn't come through. Nothing was changed.":
+    "Een deel van die week is niet aangekomen. Er is niets gewijzigd.",
+  "Sync requested — picked up by the next scheduler tick.":
+    "Synchronisatie aangevraagd. De planner pakt hem bij de volgende ronde op.",
+  "That doesn't look like a Monday. Nothing was changed.":
+    "Dat is geen maandag. Er is niets gewijzigd.",
+  "That week has already passed. Nothing was changed.":
+    "Die week is al voorbij. Er is niets gewijzigd.",
+  "Unsupported sync interval.":
+    "Dit synchronisatie-interval wordt niet ondersteund.",
+  "intervals.icu disconnected. Synced data is kept.":
+    "intervals.icu is ontkoppeld. Gesynchroniseerde gegevens blijven bewaard.",
+  "intervals.icu rejected that API key.":
+    "intervals.icu heeft die API-sleutel geweigerd.",
 };
 
 /** Whether the Dutch table has a line for this English phrase. */
+/**
+ * Server-action answers that carry a figure. The action writes the English
+ * sentence; each pattern here reads the figures back out of it.
+ */
+const NL_PATTERNS: readonly [RegExp, (m: RegExpExecArray) => string][] = [
+  [
+    /^Saved (\d{4}-\d{2}-\d{2})\. Readiness recomputed\.$/,
+    (m) => `${m[1]} opgeslagen. Readiness is opnieuw berekend.`,
+  ],
+  [/^Saved (\d+) biomarkers\.$/, (m) => `${m[1]} biomarkers opgeslagen.`],
+  [
+    /^Imported (\d+) of (\d+) activities\.$/,
+    (m) => `${m[1]} van ${m[2]} activiteiten geïmporteerd.`,
+  ],
+  [
+    /^Imported (\d+) of (\d+) wellness entries\.$/,
+    (m) => `${m[1]} van ${m[2]} wellnessregels geïmporteerd.`,
+  ],
+  [
+    /^Invite created — expires (\d{4}-\d{2}-\d{2})\.$/,
+    (m) => `Uitnodiging gemaakt. Verloopt op ${m[1]}.`,
+  ],
+  [
+    /^Synced (\d+) wellness days and (\d+) activities \((.+) → (.+)\)\.$/,
+    (m) =>
+      `${m[1]} wellnessdagen en ${m[2]} activiteiten gesynchroniseerd (${m[3]} → ${m[4]}).`,
+  ],
+  [
+    /^Connected as (.+)\. Synced (\d+) wellness days and (\d+) activities\.$/,
+    (m) =>
+      `Gekoppeld als ${m[1]}. ${m[2]} wellnessdagen en ${m[3]} activiteiten gesynchroniseerd.`,
+  ],
+  [
+    /^Connected as (.+), but the first sync failed — use "Sync now" to retry\.$/,
+    (m) =>
+      `Gekoppeld als ${m[1]}, maar de eerste synchronisatie is mislukt. Probeer het opnieuw met "Nu synchroniseren".`,
+  ],
+];
+
 export function hasPhrase(text: string): boolean {
   return Object.hasOwn(NL, text);
 }
@@ -124,6 +285,10 @@ export function hasPhrase(text: string): boolean {
 export function phrase(text: string, locale: Locale = DEFAULT_LOCALE): string {
   if (locale !== "nl") return text;
   if (hasPhrase(text)) return NL[text];
+  for (const [pattern, dutch] of NL_PATTERNS) {
+    const match = pattern.exec(text);
+    if (match) return dutch(match);
+  }
   if (text.includes(", ")) {
     return text
       .split(", ")

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMessages } from "@/lib/i18n/client";
+import { useMessages, useSay } from "@/lib/i18n/client";
 import { messagesFor, type Messages } from "@/lib/i18n/messages";
 import { useActionState, useState, useTransition } from "react";
 import {
@@ -98,6 +98,7 @@ function DeliveryStatus({
 }
 
 export function WebhooksCard({ webhooks }: Props) {
+  const say = useSay();
   const m = useMessages().settings.webhooks;
   const [createState, createAction, creating] = useActionState<
     WebhookActionResult | null,
@@ -115,7 +116,7 @@ export function WebhooksCard({ webhooks }: Props) {
     setRevokingId(id);
     startRevoke(async () => {
       const result = await revokeWebhookSubscription(id);
-      setRevokeResult(result.message);
+      setRevokeResult(say(result.message));
       setRevokingId(null);
     });
   }
@@ -223,7 +224,9 @@ export function WebhooksCard({ webhooks }: Props) {
 
         {/* Status messages */}
         {createState && !createState.ok && (
-          <p className="text-destructive text-caption">{createState.message}</p>
+          <p className="text-destructive text-caption">
+            {say(createState.message)}
+          </p>
         )}
         {revokeResult && (
           <p className="text-muted-foreground text-caption">{revokeResult}</p>

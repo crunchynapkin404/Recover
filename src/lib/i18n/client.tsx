@@ -1,4 +1,5 @@
 "use client";
+import { phrase } from "./phrases";
 
 import { createContext, useContext } from "react";
 import { DEFAULT_LOCALE, type Locale } from "./locale";
@@ -31,4 +32,16 @@ export function useLocale(): Locale {
 /** The interface text in the request's locale, for client components. */
 export function useMessages(): Messages {
   return messagesFor(useContext(LocaleContext));
+}
+
+/**
+ * Translates what a server action answered. Actions write English sentences
+ * (`src/lib/i18n/phrases.ts` holds the Dutch); a form passes the answer
+ * through this where it shows it. Anything that is not a known sentence, and
+ * anything that is not a string, comes back unchanged.
+ */
+export function useSay(): <T extends string | null | undefined>(text: T) => T {
+  const locale = useLocale();
+  return <T extends string | null | undefined>(text: T): T =>
+    typeof text === "string" ? (phrase(text, locale) as T) : text;
 }

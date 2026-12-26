@@ -1,6 +1,6 @@
 "use client";
 
-import { useMessages } from "@/lib/i18n/client";
+import { useMessages, useSay } from "@/lib/i18n/client";
 import { useActionState, useState } from "react";
 import { CheckCircle } from "lucide-react";
 import { logActivity, type ActionResult } from "@/app/activity/log/actions";
@@ -23,6 +23,7 @@ const INPUT_CLS =
   "w-full rounded-xl border border-hairline bg-surface-raised px-3 py-2 text-caption text-ink-primary outline-none placeholder:text-ink-muted focus:border-accent";
 
 export function ActivityLogForm() {
+  const say = useSay();
   const all = useMessages().activity;
   const m = all.log;
   const [state, action, pending] = useActionState<
@@ -215,7 +216,7 @@ export function ActivityLogForm() {
             }`}
           >
             {state.ok && <CheckCircle className="size-4" />}
-            {state.message}
+            {say(state.message)}
           </div>
         )}
 

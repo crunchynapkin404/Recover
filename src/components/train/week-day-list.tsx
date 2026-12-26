@@ -143,7 +143,7 @@ function DayRow({
                   className={`truncate text-caption ${isOpen ? "font-bold text-ink-primary" : "text-ink-secondary"}`}
                 >
                   {m.workout(
-                    w.type,
+                    all.train.sessionTypes[w.type] ?? w.type,
                     `${provisional ? "~" : ""}${w.durationMins}`
                   )}
                   {/* The structured workout's reconciled band when there is

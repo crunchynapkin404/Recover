@@ -1,6 +1,6 @@
 "use client";
 
-import { useMessages } from "@/lib/i18n/client";
+import { useMessages, useSay } from "@/lib/i18n/client";
 import { useActionState } from "react";
 import {
   exportWorkoutAction,
@@ -32,6 +32,7 @@ export function ExportWorkout({
   stale: boolean;
   exportedAt?: string;
 }) {
+  const say = useSay();
   const [state, action, pending] = useActionState<
     ExportActionResult | null,
     FormData
@@ -54,7 +55,7 @@ export function ExportWorkout({
           role="status"
           className={`w-full text-label ${state.ok ? "text-chart-2" : "text-chart-3"}`}
         >
-          {state.message}
+          {say(state.message)}
         </p>
       )}
     </form>

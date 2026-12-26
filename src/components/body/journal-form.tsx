@@ -1,7 +1,7 @@
 "use client";
 
 import type { DayEntry } from "@/lib/daily-log";
-import { useLocale, useMessages } from "@/lib/i18n/client";
+import { useLocale, useMessages, useSay } from "@/lib/i18n/client";
 import { formatMonth, formatWeekdayDay } from "@/lib/i18n/datetime";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { useDictation } from "@/lib/use-dictation";
@@ -93,6 +93,7 @@ export function JournalForm({
   usualTags,
   sheet,
 }: Props) {
+  const say = useSay();
   const locale = useLocale();
   const log = useMessages().log;
   const m = log.journal;
@@ -733,7 +734,7 @@ export function JournalForm({
             role="status"
             className={`text-center text-caption ${state.ok ? "text-chart-2" : "text-chart-5"}`}
           >
-            {state.message}
+            {say(state.message)}
           </p>
         )}
         {/* In the sheet the form is three screens long and the sliders are

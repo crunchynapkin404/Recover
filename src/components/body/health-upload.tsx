@@ -1,6 +1,6 @@
 "use client";
 
-import { useMessages } from "@/lib/i18n/client";
+import { useMessages, useSay } from "@/lib/i18n/client";
 import { useActionState, useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import {
@@ -26,6 +26,7 @@ function todayYmd(): string {
  * low-confidence extractions get a second look.
  */
 export function HealthUpload() {
+  const say = useSay();
   const m = useMessages().body.upload;
   const [state, action, extracting] = useActionState<
     ExtractResult | null,
@@ -65,7 +66,7 @@ export function HealthUpload() {
     if (!rows) return;
     startSave(async () => {
       const res = await saveBiomarkers(rows, measuredAt);
-      setSaveMsg(res.message);
+      setSaveMsg(say(res.message));
       if (res.ok) setRows(null);
     });
   }
@@ -121,7 +122,7 @@ export function HealthUpload() {
               </div>
               {state && !state.ok && (
                 <p role="status" className="text-label text-chart-5">
-                  {state.message}
+                  {say(state.message)}
                 </p>
               )}
             </form>

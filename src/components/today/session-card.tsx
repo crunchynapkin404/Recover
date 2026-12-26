@@ -86,7 +86,7 @@ export function SessionCard({
       <section className="flex items-center justify-between gap-3 rounded-[20px] glass glass-no-hover p-4">
         <div className="min-w-0">
           <span className="block truncate text-body font-bold text-ink-primary">
-            {`${w.type} · ${w.durationMins} min`}
+            {`${messagesFor(locale).train.sessionTypes[w.type] ?? w.type} · ${w.durationMins} min`}
           </span>
           {/* Shown, not dropped (I5): a session that was shortened or moved
               before it happened is still information about what "done"
@@ -138,7 +138,7 @@ export function SessionCard({
           <div key={i} className={i > 0 ? "mt-3" : undefined}>
             <div className="flex items-center justify-between gap-3">
               <p className="text-title font-bold text-ink-primary">
-                {`${w.type} · ${w.durationMins} min`}
+                {`${messagesFor(locale).train.sessionTypes[w.type] ?? w.type} · ${w.durationMins} min`}
               </p>
               {workouts.length > 1 && (
                 <span className={pill}>{w.intensity}</span>

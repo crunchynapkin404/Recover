@@ -1,6 +1,6 @@
 "use client";
 
-import { useMessages } from "@/lib/i18n/client";
+import { useMessages, useSay } from "@/lib/i18n/client";
 import { useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import { useRouter } from "next/navigation";
@@ -46,6 +46,7 @@ export function DebriefSheet({
   hasPlannedSession = false,
   closeHref,
 }: DebriefSheetProps) {
+  const say = useSay();
   const router = useRouter();
   const m = useMessages().activity.debrief;
   const [pending, startTransition] = useTransition();
@@ -66,7 +67,7 @@ export function DebriefSheet({
     startTransition(async () => {
       const res = await action();
       if (!res.ok) {
-        setError(res.message ?? "Something went wrong.");
+        setError(say(res.message) ?? "Something went wrong.");
         return;
       }
       router.push(closeHref);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMessages } from "@/lib/i18n/client";
+import { useMessages, useSay } from "@/lib/i18n/client";
 import { useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import { saveBloodPressure, setBirthYear } from "@/app/health/actions";
@@ -21,6 +21,7 @@ interface Props {
 
 /** Birth year (unlocks bio-age) + manual blood-pressure entry. */
 export function HealthManualEntry({ birthYear }: Props) {
+  const say = useSay();
   const m = useMessages().body.manual;
   const [year, setYear] = useState(birthYear?.toString() ?? "");
   const [date, setDate] = useState(todayYmd());
@@ -65,7 +66,7 @@ export function HealthManualEntry({ birthYear }: Props) {
                     const res = await setBirthYear(
                       year.trim() ? Number(year) : null
                     );
-                    setMsg(res.message);
+                    setMsg(say(res.message));
                     setBusy(null);
                   });
                 }}
@@ -123,7 +124,7 @@ export function HealthManualEntry({ birthYear }: Props) {
                       Number(sys),
                       Number(dia)
                     );
-                    setMsg(res.message);
+                    setMsg(say(res.message));
                     if (res.ok) {
                       setSys("");
                       setDia("");

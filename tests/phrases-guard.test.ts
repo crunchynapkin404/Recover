@@ -106,4 +106,31 @@ describe("engine phrases", () => {
     ].filter((text) => !hasPhrase(text));
     expect(missing).toEqual([]);
   });
+
+  it("has Dutch for every fixed sentence a server action answers with", () => {
+    const missing: string[] = [];
+    for (const file of sourceFiles(join("src", "app"))) {
+      if (!file.endsWith("actions.ts")) continue;
+      const source = readFileSync(file, "utf8");
+      for (const match of source.matchAll(
+        /\bmessage:\s*"((?:[^"\\]|\\.)*)"/g
+      )) {
+        const text = match[1].replace(/\\(.)/g, "$1");
+        if (!hasPhrase(text)) missing.push(`${file}: ${text}`);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("translates the answers that carry a figure", () => {
+    expect(phrase("Saved 2026-12-26. Readiness recomputed.", "nl")).toBe(
+      "2026-12-26 opgeslagen. Readiness is opnieuw berekend."
+    );
+    expect(phrase("Imported 3 of 5 activities.", "nl")).toBe(
+      "3 van 5 activiteiten geïmporteerd."
+    );
+    expect(phrase("Saved 2026-12-26. Readiness recomputed.", "en")).toBe(
+      "Saved 2026-12-26. Readiness recomputed."
+    );
+  });
 });
