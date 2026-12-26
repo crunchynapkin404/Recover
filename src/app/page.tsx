@@ -534,7 +534,7 @@ export default async function DashboardPage({
     const a = detail?.activity ?? recentActivity;
 
     // One owner, shared with /activity/[id] — see src/lib/activity-stats.ts.
-    const stats = activityStats(a);
+    const stats = activityStats(a, locale);
 
     // The plan's own ask for today, when there was one. Never a judgement
     // on the gap — that claim would have no owner.

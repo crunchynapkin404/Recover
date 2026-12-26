@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import { useRouter } from "next/navigation";
@@ -14,12 +15,13 @@ export function DeleteActivityButton({
   activityName: string;
 }) {
   const router = useRouter();
+  const m = useMessages().activity;
   const [pending, startTransition] = useTransition();
 
   return (
     <PendingButton
       type="button"
-      aria-label={`Delete ${activityName}`}
+      aria-label={m.delete(activityName)}
       pending={pending}
       // An icon-only button cannot grow an ellipsis, so the mark stays put and
       // the win here is `aria-busy` alongside the aria-label that already
@@ -27,7 +29,7 @@ export function DeleteActivityButton({
       // letting the button silently say nothing.
       pendingLabel={<Trash2 aria-hidden className="size-4" />}
       onClick={() => {
-        if (confirm(`Delete ${activityName}? This can't be undone.`)) {
+        if (confirm(m.confirmDelete(activityName))) {
           startTransition(async () => {
             await deleteActivity(activityId);
             router.push("/train?tab=history");

@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/i18n/locale";
+import { messagesFor } from "@/lib/i18n/messages";
 import type { ActivityLap } from "@/lib/activity-streams";
 
 /** "20:00" — laps are compared against each other, so they stay in clock form. */
@@ -7,7 +9,14 @@ function clock(secs: number): string {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-export function LapsTable({ laps }: { laps: ActivityLap[] }) {
+export function LapsTable({
+  laps,
+  locale,
+}: {
+  laps: ActivityLap[];
+  locale?: Locale;
+}) {
+  const m = messagesFor(locale).activity.laps;
   if (laps.length === 0) return null;
   return (
     // A phone viewport leaves about 310px inside the page's px-6 and this
@@ -25,19 +34,19 @@ export function LapsTable({ laps }: { laps: ActivityLap[] }) {
     <div
       tabIndex={0}
       role="region"
-      aria-label="Laps and intervals"
+      aria-label={m.region}
       className="overflow-x-auto rounded-[18px] border border-hairline bg-surface-raised p-4"
     >
-      <h3 className="mb-2 text-label font-bold">Laps &amp; intervals</h3>
+      <h3 className="mb-2 text-label font-bold">{m.title}</h3>
       <table className="w-full min-w-[310px] text-left">
         <thead>
           <tr className="text-label font-bold uppercase text-ink-muted">
             <th className="w-[22px] py-1.5">#</th>
-            <th className="py-1.5">Label</th>
-            <th className="w-14 py-1.5 text-right">Time</th>
-            <th className="w-14 py-1.5 text-right">Dist</th>
-            <th className="w-12 py-1.5 text-right">HR</th>
-            <th className="w-14 py-1.5 text-right">Power</th>
+            <th className="py-1.5">{m.label}</th>
+            <th className="w-14 py-1.5 text-right">{m.time}</th>
+            <th className="w-14 py-1.5 text-right">{m.dist}</th>
+            <th className="w-12 py-1.5 text-right">{m.hr}</th>
+            <th className="w-14 py-1.5 text-right">{m.power}</th>
           </tr>
         </thead>
         <tbody className="font-mono text-label">

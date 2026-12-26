@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useActionState, useState } from "react";
 import { CheckCircle } from "lucide-react";
 import { logActivity, type ActionResult } from "@/app/activity/log/actions";
@@ -22,6 +23,8 @@ const INPUT_CLS =
   "w-full rounded-xl border border-hairline bg-surface-raised px-3 py-2 text-caption text-ink-primary outline-none placeholder:text-ink-muted focus:border-accent";
 
 export function ActivityLogForm() {
+  const all = useMessages().activity;
+  const m = all.log;
   const [state, action, pending] = useActionState<
     ActionResult | null,
     FormData
@@ -32,12 +35,8 @@ export function ActivityLogForm() {
   return (
     <div className="space-y-6">
       <header className="mb-6 pt-8">
-        <h2 className="text-heading font-bold tracking-tighter">
-          Log Activity
-        </h2>
-        <p className="mt-1 text-label text-ink-secondary">
-          Manually record a training session
-        </p>
+        <h2 className="text-heading font-bold tracking-tighter">{m.title}</h2>
+        <p className="mt-1 text-label text-ink-secondary">{m.intro}</p>
       </header>
 
       <form action={action} className="space-y-3">
@@ -45,11 +44,11 @@ export function ActivityLogForm() {
 
         {/* Sport selector */}
         <div className="glass rounded-[2rem] p-6">
-          <h3 className="label-micro mb-4">Sport</h3>
+          <h3 className="label-micro mb-4">{m.sport}</h3>
           <div
             className="flex flex-wrap gap-2"
             role="radiogroup"
-            aria-label="Sport"
+            aria-label={m.sport}
           >
             {SPORTS.map((s) => (
               <button
@@ -67,7 +66,7 @@ export function ActivityLogForm() {
                 }`}
               >
                 <span aria-hidden>{s.emoji}</span>
-                <span>{s.label}</span>
+                <span>{all.sports[s.label] ?? s.label}</span>
               </button>
             ))}
           </div>
@@ -75,7 +74,7 @@ export function ActivityLogForm() {
 
         {/* Details */}
         <div className="glass rounded-[2rem] p-6">
-          <h3 className="label-micro mb-4">Details</h3>
+          <h3 className="label-micro mb-4">{m.details}</h3>
           <div className="space-y-4">
             {/* Date */}
             <div>
@@ -83,7 +82,7 @@ export function ActivityLogForm() {
                 htmlFor="activity-date"
                 className="mb-1 block text-label font-medium text-ink-secondary"
               >
-                Date
+                {m.date}
               </label>
               <input
                 id="activity-date"
@@ -100,13 +99,13 @@ export function ActivityLogForm() {
                 htmlFor="activity-name"
                 className="mb-1 block text-label font-medium text-ink-secondary"
               >
-                Name (optional)
+                {m.name}
               </label>
               <input
                 id="activity-name"
                 type="text"
                 name="name"
-                placeholder="Morning ride"
+                placeholder={m.namePlaceholder}
                 className={INPUT_CLS}
               />
             </div>
@@ -118,7 +117,7 @@ export function ActivityLogForm() {
                   htmlFor="activity-duration"
                   className="mb-1 block text-label font-medium text-ink-secondary"
                 >
-                  Duration (min)
+                  {m.duration}
                 </label>
                 <input
                   id="activity-duration"
@@ -136,7 +135,7 @@ export function ActivityLogForm() {
                   htmlFor="activity-distance"
                   className="mb-1 block text-label font-medium text-ink-secondary"
                 >
-                  Distance (km)
+                  {m.distance}
                 </label>
                 <input
                   id="activity-distance"
@@ -155,7 +154,7 @@ export function ActivityLogForm() {
                   htmlFor="activity-hr"
                   className="mb-1 block text-label font-medium text-ink-secondary"
                 >
-                  Avg HR (bpm)
+                  {m.avgHr}
                 </label>
                 <input
                   id="activity-hr"
@@ -173,7 +172,7 @@ export function ActivityLogForm() {
                   htmlFor="activity-power"
                   className="mb-1 block text-label font-medium text-ink-secondary"
                 >
-                  Avg Power (W)
+                  {m.avgPower}
                 </label>
                 <input
                   id="activity-power"
@@ -192,7 +191,7 @@ export function ActivityLogForm() {
                   htmlFor="activity-elevation"
                   className="mb-1 block text-label font-medium text-ink-secondary"
                 >
-                  Elevation (m)
+                  {m.elevation}
                 </label>
                 <input
                   id="activity-elevation"
@@ -210,7 +209,7 @@ export function ActivityLogForm() {
                   htmlFor="activity-load"
                   className="mb-1 block text-label font-medium text-ink-secondary"
                 >
-                  Training Load
+                  {m.load}
                 </label>
                 <input
                   id="activity-load"
@@ -247,7 +246,7 @@ export function ActivityLogForm() {
           disabled={pending}
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-accent px-6 py-3 font-bold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
         >
-          {pending ? "Saving…" : "Log Activity"}
+          {pending ? m.saving : m.submit}
         </button>
       </form>
     </div>

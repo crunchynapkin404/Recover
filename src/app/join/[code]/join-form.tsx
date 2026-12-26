@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
@@ -12,6 +13,7 @@ interface Props {
 
 export function JoinForm({ code, inviteEmail }: Props) {
   const router = useRouter();
+  const m = useMessages().auth;
   const [state, action, pending] = useActionState<JoinResult | null, FormData>(
     join,
     null
@@ -38,12 +40,9 @@ export function JoinForm({ code, inviteEmail }: Props) {
   return (
     <div className="glass w-full max-w-sm rounded-[2rem] p-8">
       <h1 className="mb-1 text-title font-bold tracking-tighter">
-        Join Recover
+        {m.join.title}
       </h1>
-      <p className="mb-6 text-caption text-ink-secondary">
-        You&apos;ve been invited. Create your account — your training data stays
-        on this server, nowhere else.
-      </p>
+      <p className="mb-6 text-caption text-ink-secondary">{m.join.intro}</p>
       <form
         action={(fd) => {
           credentials.current = {
@@ -57,7 +56,7 @@ export function JoinForm({ code, inviteEmail }: Props) {
         <input type="hidden" name="code" value={code} />
         <div className="grid gap-1.5">
           <label htmlFor="join-name" className="label-micro">
-            Name
+            {m.join.name}
           </label>
           <input
             id="join-name"
@@ -70,7 +69,7 @@ export function JoinForm({ code, inviteEmail }: Props) {
         </div>
         <div className="grid gap-1.5">
           <label htmlFor="join-email" className="label-micro">
-            Email
+            {m.join.email}
           </label>
           <input
             id="join-email"
@@ -84,7 +83,7 @@ export function JoinForm({ code, inviteEmail }: Props) {
         </div>
         <div className="grid gap-1.5">
           <label htmlFor="join-password" className="label-micro">
-            Password (min 8 characters)
+            {m.join.password}
           </label>
           <input
             id="join-password"
@@ -111,7 +110,7 @@ export function JoinForm({ code, inviteEmail }: Props) {
           disabled={pending || signingIn}
           className="rounded-xl bg-accent py-3 font-bold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
         >
-          {pending ? "Creating account…" : signingIn ? "Signing in…" : "Join"}
+          {pending ? m.join.creating : signingIn ? m.signingIn : m.join.join}
         </button>
       </form>
     </div>

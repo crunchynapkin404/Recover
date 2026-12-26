@@ -1,3 +1,5 @@
+import type { Locale } from "@/lib/i18n/locale";
+import { messagesFor } from "@/lib/i18n/messages";
 import { downsample, CHART_TOKENS, formatChartValue } from "@/lib/charts";
 
 interface Props {
@@ -10,6 +12,7 @@ interface Props {
   height?: number;
   /** Fills under the line — elevation reads as terrain, not a signal. */
   fill?: string;
+  locale?: Locale;
 }
 
 /** Server-rendered SVG line chart in the app's hand-rolled style. */
@@ -20,8 +23,10 @@ export function StreamChart({
   values,
   format,
   height = 56,
+  locale,
   fill,
 }: Props) {
+  const m = messagesFor(locale).activity.streams;
   const data = downsample(values, 300);
   const nums = data.filter((v): v is number => v != null);
   if (nums.length < 2) return null;
@@ -50,7 +55,7 @@ export function StreamChart({
       <div className="mb-2 flex items-baseline justify-between gap-3">
         <h3 className="text-label font-bold">{label}</h3>
         <span className="text-label font-bold uppercase tracking-[0.15em] text-ink-muted">
-          avg {fmt(avg)} · max {fmt(max)} {unit}
+          {m.summary(fmt(avg), fmt(max), unit)}
         </span>
       </div>
       <svg
@@ -59,7 +64,7 @@ export function StreamChart({
         style={{ height }}
         className="w-full"
         role="img"
-        aria-label={`${label}: average ${fmt(avg)}, max ${fmt(max)} ${unit}`}
+        aria-label={m.label(label, fmt(avg), fmt(max), unit)}
       >
         {areaPts && <polygon points={areaPts} fill={fill} />}
         <polyline

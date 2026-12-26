@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/lib/i18n/client";
 import { useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
 import { useRouter } from "next/navigation";
@@ -11,19 +12,6 @@ import { useDictation } from "@/lib/use-dictation";
 const FEELS = ["strong", "normal", "weak"] as const;
 
 // The athlete's own words for the number they just picked.
-const RPE_WORD: Record<number, string> = {
-  1: "very easy",
-  2: "easy",
-  3: "easy",
-  4: "steady",
-  5: "steady",
-  6: "moderate",
-  7: "hard",
-  8: "hard",
-  9: "very hard",
-  10: "max",
-};
-
 export interface DebriefSheetProps {
   activityId: string;
   activityName: string;
@@ -59,6 +47,7 @@ export function DebriefSheet({
   closeHref,
 }: DebriefSheetProps) {
   const router = useRouter();
+  const m = useMessages().activity.debrief;
   const [pending, startTransition] = useTransition();
   const [rpe, setRpe] = useState<number | null>(prefillRpe);
   const [feel, setFeel] = useState<(typeof FEELS)[number] | null>(prefillFeel);
@@ -86,10 +75,9 @@ export function DebriefSheet({
   }
 
   return (
-    <BottomSheet title={`How was ${activityName}?`} closeHref={closeHref}>
+    <BottomSheet title={m.how(activityName)} closeHref={closeHref}>
       <p className="-mt-2 mb-4 text-label leading-snug text-ink-secondary">
-        Feeds the coach&apos;s ride review. Leave anything blank — nothing is
-        invented from silence.
+        {m.intro}
       </p>
 
       {metrics && (
@@ -98,13 +86,13 @@ export function DebriefSheet({
         </p>
       )}
 
-      <div role="group" aria-label="Perceived exertion 1 to 10">
+      <div role="group" aria-label={m.rpeGroup}>
         <div className="mb-2 flex items-baseline justify-between">
           <span className="text-label font-bold uppercase tracking-[0.15em] text-ink-muted">
-            RPE
+            {m.rpeLabel}
           </span>
           <span className="text-label font-bold text-success-ink">
-            {rpe == null ? "" : `${rpe}/10 — ${RPE_WORD[rpe]}`}
+            {rpe == null ? "" : `${rpe}/10 — ${m.rpeWords[rpe - 1]}`}
           </span>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -127,13 +115,9 @@ export function DebriefSheet({
       </div>
 
       {hasPlannedSession && (
-        <div
-          className="mt-4"
-          role="group"
-          aria-label="Was this your planned session"
-        >
+        <div className="mt-4" role="group" aria-label={m.plannedGroup}>
           <span className="text-label font-bold uppercase tracking-[0.15em] text-ink-muted">
-            Was this your planned session?
+            {m.planned}
           </span>
           <div className="mt-2 flex gap-1.5">
             {([true, false] as const).map((v) => (
@@ -148,20 +132,17 @@ export function DebriefSheet({
                     : "bg-surface-selected text-ink-secondary"
                 }`}
               >
-                {v ? "Yes" : "No"}
+                {v ? m.yes : m.no}
               </button>
             ))}
           </div>
-          <p className="mt-1.5 text-label text-ink-muted">
-            Saying yes marks the day done — the app cannot tell on its own which
-            ride was the session.
-          </p>
+          <p className="mt-1.5 text-label text-ink-muted">{m.plannedNote}</p>
         </div>
       )}
 
       <div className="mt-4" role="group" aria-label="How did you feel">
         <span className="text-label font-bold uppercase tracking-[0.15em] text-ink-muted">
-          Feel
+          {m.feel}
         </span>
         <div className="mt-2 flex gap-1.5">
           {FEELS.map((f) => (
@@ -176,7 +157,7 @@ export function DebriefSheet({
                   : "bg-surface-selected text-ink-secondary"
               }`}
             >
-              {f}
+              {m.feels[f]}
             </button>
           ))}
         </div>
@@ -186,8 +167,8 @@ export function DebriefSheet({
         <input
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="Anything to note — pain, mood, conditions?"
-          aria-label="Note"
+          placeholder={m.notePlaceholder}
+          aria-label={m.note}
           className="min-w-0 flex-1 bg-transparent text-label text-ink-primary outline-none placeholder:text-ink-muted"
         />
         {dictation.supported && (
@@ -195,7 +176,7 @@ export function DebriefSheet({
             type="button"
             onClick={dictation.toggle}
             aria-pressed={dictation.dictating}
-            aria-label="Dictate note"
+            aria-label={m.dictate}
             className={`shrink-0 rounded-full p-1.5 transition-colors ${
               dictation.dictating
                 ? "bg-success-tint text-success-ink"
@@ -213,7 +194,7 @@ export function DebriefSheet({
         <PendingButton
           type="button"
           pending={pending}
-          pendingLabel="Saving…"
+          pendingLabel={m.saving}
           onClick={() =>
             run(() =>
               submitDebrief(activityId, {
@@ -226,7 +207,7 @@ export function DebriefSheet({
           }
           className="flex-1 rounded-full bg-accent py-3 text-caption font-bold text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
         >
-          Save &amp; get review
+          {m.save}
         </PendingButton>
         <button
           type="button"
@@ -234,7 +215,7 @@ export function DebriefSheet({
           onClick={() => run(() => skipDebrief(activityId))}
           className="rounded-full border border-hairline bg-surface-selected px-6 py-3 text-caption font-semibold text-ink-secondary disabled:opacity-50"
         >
-          Skip
+          {m.skip}
         </button>
       </div>
     </BottomSheet>

@@ -1,3 +1,4 @@
+import { messagesFor } from "@/lib/i18n/messages";
 import { formatWeekdayDay } from "@/lib/i18n/datetime";
 import type { Locale } from "@/lib/i18n/locale";
 import { formatDuration } from "@/lib/format";
@@ -43,33 +44,37 @@ export interface StatSourceActivity {
  * Only stats the activity actually carries are pushed — a missing field is
  * an absent tile, never a zero.
  */
-export function activityStats(a: StatSourceActivity): ActivityStat[] {
+export function activityStats(
+  a: StatSourceActivity,
+  locale?: Locale
+): ActivityStat[] {
+  const names = messagesFor(locale).activity.stats;
   const stats: ActivityStat[] = [];
   if (a.durationS != null)
-    stats.push({ label: "Duration", value: formatDuration(a.durationS) });
+    stats.push({ label: names.Duration, value: formatDuration(a.durationS) });
   if (a.distanceM != null)
     stats.push({
-      label: "Distance",
+      label: names.Distance,
       value: (a.distanceM / 1000).toFixed(1),
       unit: "km",
     });
   if (a.load != null)
-    stats.push({ label: "Load", value: String(Math.round(a.load)) });
+    stats.push({ label: names.Load, value: String(Math.round(a.load)) });
   if (a.avgHr != null)
     stats.push({
-      label: "Avg HR",
+      label: names["Avg HR"],
       value: String(Math.round(a.avgHr)),
       unit: "bpm",
     });
   if (a.avgPower != null)
     stats.push({
-      label: "Avg Power",
+      label: names["Avg Power"],
       value: String(Math.round(a.avgPower)),
       unit: "W",
     });
   if (a.elevationM != null)
     stats.push({
-      label: "Climb",
+      label: names.Climb,
       value: String(Math.round(a.elevationM)),
       unit: "m",
     });
@@ -87,7 +92,7 @@ export function activityStats(a: StatSourceActivity): ActivityStat[] {
  */
 export function activityMeta(a: StatSourceActivity, locale?: Locale): string {
   return [
-    a.sport,
+    messagesFor(locale).activity.sports[a.sport] ?? a.sport,
     formatWeekdayDay(a.startDateLocal ?? a.startDate, locale),
     PROVIDER_LABEL[a.provider] ?? a.provider,
   ].join(" · ");
