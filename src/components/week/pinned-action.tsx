@@ -120,7 +120,7 @@ export function PinnedAction(props: PinnedActionProps) {
       {variant === "page" && (
         <span
           aria-hidden
-          data-pinned-action-skirt
+          data-pinned-skirt
           className="pointer-events-none absolute inset-x-0 top-full h-6 bg-surface-base/95 backdrop-blur lg:hidden"
         />
       )}
