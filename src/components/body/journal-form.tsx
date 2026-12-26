@@ -248,7 +248,7 @@ export function JournalForm({
   });
 
   return (
-    <div className="space-y-6 pt-2">
+    <div className="space-y-6 pt-2" data-on-overlay={sheet ? "" : undefined}>
       {/* Calendar strip — selects which date the entry is for */}
       {!sheet && (
         <section
