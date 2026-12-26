@@ -66,6 +66,9 @@ services:
       # Set TZ in .env to your own zone (e.g. Europe/Amsterdam).
       TZ: ${TZ:-UTC}
       DATABASE_URL: postgres://recover:${POSTGRES_PASSWORD:-recover}@db:5432/recover
+      # No longer read by the app (v0.144 has one driver). Kept on purpose: an
+      # OLDER image started from this file — a rollback — still needs it, and
+      # without it would pick the removed HTTP driver and fail.
       DATABASE_DRIVER: pg
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set in .env — 64 hex chars}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set in .env}

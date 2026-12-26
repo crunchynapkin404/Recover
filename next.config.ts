@@ -21,7 +21,7 @@ const SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
-  // Standalone output for the Docker image; harmless on Vercel.
+  // Standalone output for the Docker image.
   output: "standalone",
   // No reason to tell every client which framework answers.
   poweredByHeader: false,

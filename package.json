@@ -28,7 +28,6 @@
     "@ai-sdk/react": "^4.0.160",
     "@base-ui/react": "^1.9.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@neondatabase/serverless": "^1.2.0",
     "ai": "^7.0.26",
     "better-auth": "^1.7.14",
     "class-variance-authority": "^0.7.1",

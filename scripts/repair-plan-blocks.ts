@@ -153,11 +153,7 @@ export async function repairPlanBlocks(
 
     if (!opts.dryRun && toWrite.length > 0) {
       // One transaction per plan: every block here comes from the same
-      // periodize() call, so they succeed or fail together. This also
-      // requires DATABASE_DRIVER=pg — under the Neon HTTP driver
-      // db.transaction() throws synchronously rather than silently
-      // applying writes unwrapped, so a misconfigured run fails loud on
-      // the first write instead of corrupting data quietly (same idiom as
+      // periodize() call, so they succeed or fail together (same idiom as
       // repair-week-actuals.ts).
       await db.transaction(async (tx) => {
         for (const { id, d } of toWrite) {
