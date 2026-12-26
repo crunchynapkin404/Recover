@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "@/lib/i18n/client";
+import { useLocale, useMessages } from "@/lib/i18n/client";
 import { formatDate } from "@/lib/i18n/datetime";
 /**
  * The card on `/train` that shows a proposed plan before it becomes the
@@ -20,34 +20,9 @@ import { SPORT_LABEL } from "@/lib/plan-sport";
 import {
   REFUSAL_TEXT,
   WARNING_TEXT,
-  type PlanPhase,
   type PlanPreview,
 } from "@/lib/plan-preview";
 import { confirmPlanAction, regeneratePreviewAction } from "@/app/plan/actions";
-
-const PHASE_LABEL: Record<PlanPhase, string> = {
-  base: "Base",
-  build: "Build",
-  peak: "Peak",
-  taper: "Taper",
-  recovery: "Recovery",
-};
-
-// One sentence each, in the register of `WARNING_TEXT`: state the fact, then
-// what to do about it. Both buttons discard nothing silently — a stale draft
-// (replaced from another tab, or by a new coach proposal) and a failed
-// request are the two ways these actions come back without having done what
-// the athlete asked, and each gets its own honest sentence rather than a
-// swallowed promise.
-const DRAFT_STALE_TEXT =
-  "This proposal is no longer current, so ask your coach for a fresh one.";
-const ACTION_FAILED_TEXT =
-  "That didn't go through and nothing has changed, so try again in a moment.";
-// Finding 1 (final review): the race this draft targets has since changed
-// sport (via upsert_race), so the plan the athlete reviewed no longer
-// matches it. confirmTrainingPlan refuses rather than activating it.
-const SPORT_CHANGED_TEXT =
-  "The race this plan targets has since changed sport, so this plan no longer matches it. Ask your coach for a fresh plan.";
 
 export function PlanPreviewCard({
   preview,
@@ -82,6 +57,8 @@ export function PlanPreviewCard({
   variant?: "page" | "sheet";
 }) {
   const locale = useLocale();
+  const all = useMessages();
+  const m = all.train.planReview;
   // Review finding 3, task 5's fix pass: dismissing the "plan-review"
   // sheet (Escape, backdrop, swipe) unmounts this component and drops
   // whatever days/hours the athlete had adjusted but not yet applied via
@@ -134,12 +111,12 @@ export function PlanPreviewCard({
         if (result.ok) {
           setActionError(null);
         } else if (result.reason === "not_found") {
-          setActionError(DRAFT_STALE_TEXT);
+          setActionError(m.stale);
         } else {
           setActionError(REFUSAL_TEXT[result.reason]);
         }
       } catch {
-        setActionError(ACTION_FAILED_TEXT);
+        setActionError(m.failed);
       } finally {
         // finally, not a trailing call: a thrown action would otherwise strand
         // its button in the pending label for the rest of the session.
@@ -156,12 +133,12 @@ export function PlanPreviewCard({
         if (result.ok) {
           setActionError(null);
         } else if (result.reason === "sport_changed") {
-          setActionError(SPORT_CHANGED_TEXT);
+          setActionError(m.sportChanged);
         } else {
-          setActionError(DRAFT_STALE_TEXT);
+          setActionError(m.stale);
         }
       } catch {
-        setActionError(ACTION_FAILED_TEXT);
+        setActionError(m.failed);
       } finally {
         // finally, not a trailing call: a thrown action would otherwise strand
         // its button in the pending label for the rest of the session.
@@ -180,14 +157,16 @@ export function PlanPreviewCard({
 
   return (
     <section className={`mb-4 rounded-[1.5rem] ${surfaceClass} p-5`}>
-      <p className="label-micro mb-1">Plan preview</p>
+      <p className="label-micro mb-1">{m.label}</p>
       <h2 className="mb-1 text-body font-bold text-ink-primary">
-        {SPORT_LABEL[preview.sport]} plan for {preview.race.name}
+        {m.title(SPORT_LABEL[preview.sport], preview.race.name)}
       </h2>
       <p className="mb-4 text-label text-ink-muted">
-        {preview.weeksTotal} weeks · starting{" "}
-        {formatDate(preview.startDate, locale)} · race{" "}
-        {formatDate(preview.race.date, locale)}
+        {m.summary(
+          preview.weeksTotal,
+          formatDate(preview.startDate, locale),
+          formatDate(preview.race.date, locale)
+        )}
       </p>
 
       {/* The arithmetic, visible. `periodize` substitutes recovery weeks
@@ -212,7 +191,7 @@ export function PlanPreviewCard({
             // first race whose row was deleted underneath the draft.
             const segmentLabel =
               row.segment === 1
-                ? (preview.firstRace?.name ?? "First race")
+                ? (preview.firstRace?.name ?? m.firstRace)
                 : preview.race.name;
             return (
               <Fragment
@@ -241,14 +220,14 @@ export function PlanPreviewCard({
                         was rendering as an ordinary "Recovery" row merged
                         with the arc's own easy weeks. Named, it is legible. */}
                     {row.isBridge
-                      ? "Recovery between races"
-                      : PHASE_LABEL[row.phase]}
+                      ? m.recoveryBetween
+                      : all.train.phases[row.phase]}
                   </td>
                   <td className="py-1.5 text-right font-numeric text-ink-muted">
                     {row.weeks}
                   </td>
                   <td className="py-1.5 pl-3 text-ink-muted">
-                    weeks {row.weekNumbers.join(", ")}
+                    {m.weeks(row.weekNumbers.join(", "))}
                   </td>
                 </tr>
               </Fragment>
@@ -256,7 +235,7 @@ export function PlanPreviewCard({
           })}
           <tr>
             <td className="pt-2 text-label font-bold text-ink-secondary">
-              Total
+              {m.total}
             </td>
             <td
               className="pt-2 text-right font-numeric font-bold text-ink-secondary"
@@ -276,7 +255,7 @@ export function PlanPreviewCard({
             className="flex justify-between text-label text-ink-secondary"
           >
             <span>
-              Week {w.weekNumber} · {PHASE_LABEL[w.phase]}
+              {m.week(w.weekNumber, all.train.phases[w.phase])}
               {w.raceName ? ` · ${w.raceName}` : ""}
             </span>
             {/* The engine's own scheduled hours — never recomputed here. A
@@ -284,7 +263,7 @@ export function PlanPreviewCard({
                 scheduled at peak; rendering `targetHours` as given is what
                 keeps that number honest. */}
             <span className="font-numeric">
-              {w.targetLoad} load · {w.targetHours}h
+              {m.load(w.targetLoad, w.targetHours)}
             </span>
           </li>
         ))}
@@ -312,11 +291,11 @@ export function PlanPreviewCard({
       <div className="flex flex-wrap items-end gap-3 border-t border-hairline pt-4">
         <div>
           <label className="label-micro mb-1 block" htmlFor="plan-preview-days">
-            Days per week
+            {m.daysPerWeek}
           </label>
           <input
             id="plan-preview-days"
-            aria-label="Days per week"
+            aria-label={m.daysPerWeek}
             type="number"
             min={3}
             max={7}
@@ -330,11 +309,11 @@ export function PlanPreviewCard({
             className="label-micro mb-1 block"
             htmlFor="plan-preview-hours"
           >
-            Hours per week
+            {m.hoursPerWeek}
           </label>
           <input
             id="plan-preview-hours"
-            aria-label="Hours per week"
+            aria-label={m.hoursPerWeek}
             type="number"
             min={3}
             max={25}
@@ -347,21 +326,21 @@ export function PlanPreviewCard({
           type="button"
           disabled={pending}
           pending={pending && busy === "rebuild"}
-          pendingLabel="Rebuilding…"
+          pendingLabel={m.rebuilding}
           onClick={handleRebuild}
           className="rounded-full border border-hairline px-3.5 py-2 text-label font-bold text-ink-secondary transition-colors hover:bg-surface-overlay disabled:opacity-50"
         >
-          Rebuild
+          {m.rebuild}
         </PendingButton>
         <PendingButton
           type="button"
           disabled={pending}
           pending={pending && busy === "confirm"}
-          pendingLabel="Starting…"
+          pendingLabel={m.starting}
           onClick={handleConfirm}
           className="rounded-full bg-accent px-4 py-2 text-label font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
         >
-          Start this plan
+          {m.start}
         </PendingButton>
       </div>
     </section>

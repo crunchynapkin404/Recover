@@ -1,6 +1,7 @@
 "use client";
 
-import { useLocale } from "@/lib/i18n/client";
+import { useLocale, useMessages } from "@/lib/i18n/client";
+import type { Messages } from "@/lib/i18n/messages";
 import { formatDate } from "@/lib/i18n/datetime";
 import { Fragment, useRef, useState, useTransition } from "react";
 import { PendingButton } from "@/components/ui/pending-button";
@@ -84,11 +85,9 @@ const PRIORITY_CHIP: Record<RacePriority, string> = {
   C: "border-hairline text-ink-secondary",
 };
 
-const STATUS_LABEL: Record<RaceStatus, string> = {
-  upcoming: "Upcoming",
-  completed: "Completed",
-  skipped: "Skipped",
-};
+type RaceMessages = Messages["train"]["races"];
+
+const RACE_STATUSES: RaceStatus[] = ["upcoming", "completed", "skipped"];
 
 /**
  * What's actually driving this race's training-volume demand — the whole
@@ -96,15 +95,15 @@ const STATUS_LABEL: Record<RaceStatus, string> = {
  * not just that the add form once accepted it. A mistyped 20,000m instead
  * of 2,000m is invisible unless this line prints it back.
  */
-function demandSummary(race: RaceListItem): string {
+function demandSummary(race: RaceListItem, m: RaceMessages): string {
   const parts: string[] = [];
-  if (race.eventDays > 1) parts.push(`${race.eventDays} days`);
+  if (race.eventDays > 1) parts.push(m.days(race.eventDays));
   if (race.distanceKm != null) {
     parts.push(`${Math.round(race.distanceKm * 10) / 10}km`);
   }
   if (race.elevationM != null) parts.push(`${Math.round(race.elevationM)}m`);
-  if (race.stages.length > 0) parts.push("per-day detail");
-  return parts.length > 0 ? parts.join(" · ") : "No distance/elevation set";
+  if (race.stages.length > 0) parts.push(m.perDayDetail);
+  return parts.length > 0 ? parts.join(" · ") : m.noDemand;
 }
 
 /**
@@ -124,10 +123,11 @@ function SportSelect({
   value: PlanSport;
   onChange: (s: PlanSport) => void;
 }) {
+  const m = useMessages().train.races;
   return (
     <>
       <label className="label-micro" htmlFor={id}>
-        Sport
+        {m.sport}
       </label>
       <select
         id={id}
@@ -185,10 +185,11 @@ function DemandFields({
   ) => void;
   onExpectedFinishChange: (n: number | null) => void;
 }) {
+  const m = useMessages().train.races;
   return (
     <>
       <label className="label-micro" htmlFor={`${idPrefix}event-days`}>
-        Days
+        {m.eventDays}
       </label>
       <input
         id={`${idPrefix}event-days`}
@@ -202,7 +203,7 @@ function DemandFields({
       />
 
       <label className="label-micro" htmlFor={`${idPrefix}event-distance`}>
-        Total distance (km)
+        {m.totalDistance}
       </label>
       <input
         id={`${idPrefix}event-distance`}
@@ -218,7 +219,7 @@ function DemandFields({
       />
 
       <label className="label-micro" htmlFor={`${idPrefix}event-elevation`}>
-        Total elevation (m)
+        {m.totalElevation}
       </label>
       <input
         id={`${idPrefix}event-elevation`}
@@ -234,7 +235,7 @@ function DemandFields({
       />
 
       <label className="label-micro" htmlFor={`${idPrefix}expected-finish`}>
-        Expected finish time (hours, optional)
+        {m.expectedFinish}
       </label>
       <input
         id={`${idPrefix}expected-finish`}
@@ -249,25 +250,21 @@ function DemandFields({
         }
         className="w-full rounded-xl border border-hairline px-3 py-2 text-caption text-ink-primary"
       />
-      <p className="mt-1 text-label text-ink-muted">
-        If you know roughly how long this takes you, this beats every estimate
-        we can make.
-      </p>
+      <p className="mt-1 text-label text-ink-muted">{m.expectedFinishHelp}</p>
 
       {eventDays > 1 && (
         <details className="mt-3">
           <summary className="label-micro cursor-pointer">
-            Per-day detail (optional)
+            {m.perDayTitle}
           </summary>
-          <p className="mt-1 text-label text-ink-muted">
-            Enter each day and we can tell you what your longest training ride
-            needs to be. Without it we assume every day is the average.
-          </p>
+          <p className="mt-1 text-label text-ink-muted">{m.perDayHelp}</p>
           {Array.from({ length: eventDays }, (_, i) => (
             <div key={i} className="mt-2 flex items-center gap-2">
-              <span className="w-12 text-label text-ink-muted">{`Day ${i + 1}`}</span>
+              <span className="w-12 text-label text-ink-muted">
+                {m.day(i + 1)}
+              </span>
               <input
-                aria-label={`${ariaPrefix}Day ${i + 1} distance in km`}
+                aria-label={m.dayDistance(ariaPrefix, i + 1)}
                 type="number"
                 min={0}
                 value={stages[i]?.distanceKm ?? ""}
@@ -275,7 +272,7 @@ function DemandFields({
                 className="w-24 rounded-lg border border-hairline px-2 py-1 text-label text-ink-primary"
               />
               <input
-                aria-label={`${ariaPrefix}Day ${i + 1} elevation in m`}
+                aria-label={m.dayElevation(ariaPrefix, i + 1)}
                 type="number"
                 min={0}
                 value={stages[i]?.elevationM ?? ""}
@@ -304,6 +301,7 @@ function RaceDemandEditor({
   onCancel: () => void;
   onSaved: () => void;
 }) {
+  const m = useMessages().train.races;
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [sport, setSport] = useState<PlanSport>(race.sport);
@@ -379,7 +377,7 @@ function RaceDemandEditor({
         // updateRaceDemand is a directly reachable server action — an
         // unexpected throw must not become an unhandled rejection with
         // nothing shown to the athlete.
-        setError("Couldn't save that race — please try again.");
+        setError(m.saveFailed);
       }
     });
   }
@@ -387,19 +385,19 @@ function RaceDemandEditor({
   return (
     <form
       onSubmit={handleSubmit}
-      aria-label={`Demand form for ${race.name}`}
+      aria-label={m.demandForm(race.name)}
       className="space-y-3 border-t border-hairline bg-surface-overlay px-5 py-4"
     >
       <SportSelect
         id={`edit-${race.id}-sport`}
-        ariaLabel={`Sport for ${race.name}`}
+        ariaLabel={m.sportFor(race.name)}
         value={sport}
         onChange={setSport}
       />
 
       <DemandFields
         idPrefix={`edit-${race.id}-`}
-        ariaPrefix={`Edit ${race.name}: `}
+        ariaPrefix={m.editPrefix(race.name)}
         eventDays={eventDays}
         distanceKm={distanceKm}
         elevationM={elevationM}
@@ -417,14 +415,14 @@ function RaceDemandEditor({
           structured target schema would be guessing at what an athlete
           types before anyone has typed one. */}
       <label className="label-micro" htmlFor={`edit-${race.id}-goal`}>
-        Goal
+        {m.goal}
       </label>
       <input
         id={`edit-${race.id}-goal`}
-        aria-label={`Goal for ${race.name}`}
+        aria-label={m.goalFor(race.name)}
         value={goalNote}
         onChange={(e) => setGoalNote(e.target.value)}
-        placeholder="What would make this a good day?"
+        placeholder={m.goalPlaceholder}
         className="w-full rounded-xl border border-hairline px-3 py-2 text-caption text-ink-primary placeholder:text-ink-muted focus:outline-none"
       />
 
@@ -432,10 +430,10 @@ function RaceDemandEditor({
         <PendingButton
           type="submit"
           pending={pending}
-          pendingLabel="Saving…"
+          pendingLabel={m.saving}
           className="flex-1 rounded-2xl bg-accent py-2.5 text-caption font-bold text-primary-foreground transition-opacity disabled:opacity-50"
         >
-          Save
+          {m.save}
         </PendingButton>
         <button
           type="button"
@@ -443,7 +441,7 @@ function RaceDemandEditor({
           onClick={onCancel}
           className="flex-1 rounded-2xl border border-hairline py-2.5 text-caption font-bold text-ink-secondary transition-colors hover:text-ink-primary disabled:opacity-50"
         >
-          Cancel
+          {m.cancel}
         </button>
       </div>
       {error && (
@@ -457,6 +455,7 @@ function RaceDemandEditor({
 
 export function RacesSection({ races, hideHeading = false }: Props) {
   const locale = useLocale();
+  const m = useMessages().train.races;
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const detailsRef = useRef<HTMLDetailsElement>(null);
@@ -555,11 +554,7 @@ export function RacesSection({ races, hideHeading = false }: Props) {
           stages: stagesForSubmit(),
         });
         if (!result.ok) {
-          setError(
-            result.error === "past_date"
-              ? "Race date must be today or later."
-              : result.error
-          );
+          setError(result.error === "past_date" ? m.pastDate : result.error);
           return;
         }
         form.reset();
@@ -569,7 +564,7 @@ export function RacesSection({ races, hideHeading = false }: Props) {
         // addRace is a directly reachable server action — an unexpected
         // throw (e.g. a DB error) must not become an unhandled rejection
         // with nothing shown to the athlete.
-        setError("Couldn't save that race — please try again.");
+        setError(m.saveFailed);
       }
     });
   }
@@ -585,13 +580,11 @@ export function RacesSection({ races, hideHeading = false }: Props) {
   // raised/overlay container, distinct from it in both themes.
   return (
     <section className="mb-10">
-      {!hideHeading && <p className="label-micro mb-3">Races</p>}
+      {!hideHeading && <p className="label-micro mb-3">{m.title}</p>}
 
       {races.length === 0 ? (
         <div className="mb-4 rounded-2xl border border-hairline bg-surface-selected p-5">
-          <p className="text-caption text-ink-muted">
-            No races yet — add one so the plan can taper toward it.
-          </p>
+          <p className="text-caption text-ink-muted">{m.empty}</p>
         </div>
       ) : (
         <div className="mb-4 overflow-hidden rounded-2xl border border-hairline bg-surface-selected">
@@ -630,13 +623,13 @@ export function RacesSection({ races, hideHeading = false }: Props) {
                         {race.goalNote && ` · ${race.goalNote}`}
                       </p>
                       <p className="mt-0.5 text-label text-ink-muted">
-                        {demandSummary(race)}
+                        {demandSummary(race, m)}
                       </p>
                     </div>
                     <div className="mt-2 flex shrink-0 items-center gap-2">
                       <select
                         defaultValue={race.status}
-                        aria-label={`Status for ${race.name}`}
+                        aria-label={m.statusFor(race.name)}
                         disabled={pending}
                         onChange={(e) => {
                           const status = e.target.value as RaceStatus;
@@ -646,17 +639,15 @@ export function RacesSection({ races, hideHeading = false }: Props) {
                         }}
                         className="rounded-lg border border-hairline px-2 py-1 text-label text-ink-secondary focus:border-accent focus:outline-none disabled:opacity-50"
                       >
-                        {(Object.keys(STATUS_LABEL) as RaceStatus[]).map(
-                          (s) => (
-                            <option key={s} value={s}>
-                              {STATUS_LABEL[s]}
-                            </option>
-                          )
-                        )}
+                        {RACE_STATUSES.map((st) => (
+                          <option key={st} value={st}>
+                            {m.status[st]}
+                          </option>
+                        ))}
                       </select>
                       <button
                         type="button"
-                        aria-label={`Edit demand for ${race.name}`}
+                        aria-label={m.editDemand(race.name)}
                         disabled={pending}
                         onClick={() =>
                           setEditingId((cur) =>
@@ -669,14 +660,10 @@ export function RacesSection({ races, hideHeading = false }: Props) {
                       </button>
                       <button
                         type="button"
-                        aria-label={`Delete ${race.name}`}
+                        aria-label={m.delete(race.name)}
                         disabled={pending}
                         onClick={() => {
-                          if (
-                            confirm(
-                              `Delete ${race.name}? This can't be undone.`
-                            )
-                          ) {
+                          if (confirm(m.deleteConfirm(race.name))) {
                             startTransition(async () => {
                               await removeRace(race.id);
                             });
@@ -713,12 +700,13 @@ export function RacesSection({ races, hideHeading = false }: Props) {
                           <span className="font-bold text-ink-secondary">
                             {describePacingResult(race.pacingResult.value)}
                           </span>{" "}
-                          {race.pacingResult.why} (
-                          {race.pacingResult.confidence} confidence)
+                          {race.pacingResult.why}{" "}
+                          {m.confidence(race.pacingResult.confidence)}
                         </>
                       ) : (
                         <>
-                          Race pacing: <Unavailable state={race.pacingResult} />
+                          {m.racePacing}{" "}
+                          <Unavailable state={race.pacingResult} />
                         </>
                       )}
                     </p>
@@ -744,33 +732,33 @@ export function RacesSection({ races, hideHeading = false }: Props) {
         className="rounded-2xl border border-hairline bg-surface-selected"
       >
         <summary className="cursor-pointer list-none px-5 py-3 text-label font-bold uppercase tracking-wider text-chart-2">
-          + Add race
+          {m.addToggle}
         </summary>
         <form onSubmit={handleAdd} className="space-y-3 px-5 pb-5">
           <input
             id="race-name"
             name="name"
             required
-            placeholder="Race name"
+            placeholder={m.namePlaceholder}
             className="w-full rounded-xl border border-hairline px-3 py-2 text-caption text-ink-primary placeholder:text-ink-muted focus:border-accent focus:outline-none"
           />
           <div className="grid grid-cols-2 gap-3">
             <input
               name="raceType"
               required
-              placeholder="Type (e.g. marathon)"
+              placeholder={m.typePlaceholder}
               onChange={(e) => handleRaceTypeChange(e.target.value)}
               className="w-full rounded-xl border border-hairline px-3 py-2 text-caption text-ink-primary placeholder:text-ink-muted focus:border-accent focus:outline-none"
             />
             <select
               name="priority"
               defaultValue="B"
-              aria-label="Priority"
+              aria-label={m.priority}
               className="w-full rounded-xl border border-hairline px-3 py-2 text-caption text-ink-primary focus:border-accent focus:outline-none"
             >
-              <option value="A">A — season goal</option>
-              <option value="B">B — tune-up</option>
-              <option value="C">C — training race</option>
+              <option value="A">{m.priorityA}</option>
+              <option value="B">{m.priorityB}</option>
+              <option value="C">{m.priorityC}</option>
             </select>
           </div>
           <input
@@ -783,7 +771,7 @@ export function RacesSection({ races, hideHeading = false }: Props) {
 
           <SportSelect
             id="race-sport"
-            ariaLabel="Sport"
+            ariaLabel={m.sport}
             value={sport}
             onChange={(s) => {
               setSport(s);
@@ -808,16 +796,16 @@ export function RacesSection({ races, hideHeading = false }: Props) {
 
           <input
             name="goalNote"
-            placeholder="Goal note (optional)"
+            placeholder={m.goalNotePlaceholder}
             className="w-full rounded-xl border border-hairline px-3 py-2 text-caption text-ink-primary placeholder:text-ink-muted focus:border-accent focus:outline-none"
           />
           <PendingButton
             type="submit"
             pending={pending}
-            pendingLabel="Adding…"
+            pendingLabel={m.adding}
             className="w-full rounded-2xl bg-accent py-2.5 text-caption font-bold text-primary-foreground transition-opacity disabled:opacity-50"
           >
-            Add race
+            {m.add}
           </PendingButton>
           {error && (
             <p role="status" className="text-center text-label text-chart-5">
