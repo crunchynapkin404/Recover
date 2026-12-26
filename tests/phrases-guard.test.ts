@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { hasPhrase, phrase } from "@/lib/i18n/phrases";
+import { hasPhrase, phrase, phraseSentences } from "@/lib/i18n/phrases";
+import { PACING_SENTENCES } from "@/lib/race/pacing";
+import { DEMAND_SENTENCES } from "@/lib/race/demand";
+import {
+  AUTO_TAG_DOUBLE,
+  AUTO_TAG_HARD,
+  AUTO_TAG_LATE,
+  AUTO_TAG_MORNING,
+  AUTO_TAG_REST,
+} from "@/lib/insights/auto-tags";
 import { REFUSAL_TEXT, WARNING_TEXT } from "@/lib/plan-preview";
 
 /**
@@ -120,6 +129,43 @@ describe("engine phrases", () => {
       }
     }
     expect(missing).toEqual([]);
+  });
+
+  it("has Dutch for every sentence a race figure explains itself with", () => {
+    const missing = [...PACING_SENTENCES, ...DEMAND_SENTENCES].filter(
+      (text) => !hasPhrase(text)
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it("translates an explanation sentence by sentence", () => {
+    const text = `${PACING_SENTENCES[5]} ${PACING_SENTENCES[0]}`;
+    const dutch = phraseSentences(text, PACING_SENTENCES, "nl");
+    expect(dutch).toContain("duurmodel van Riegel");
+    expect(dutch).toContain("Geschat uit recente trainingen, niet gemeten.");
+    expect(phraseSentences(text, PACING_SENTENCES, "en")).toBe(text);
+  });
+
+  it("has Dutch for the day-shape tags and the tags the app derives", () => {
+    for (const text of [
+      "rest day",
+      "double day",
+      "hard day",
+      "late session",
+      "sleep debt",
+      "Morning",
+      "Midday",
+      "Evening",
+      ...[
+        AUTO_TAG_HARD,
+        AUTO_TAG_DOUBLE,
+        AUTO_TAG_REST,
+        AUTO_TAG_MORNING,
+        AUTO_TAG_LATE,
+      ].map((tag) => tag.replace(/^\S+ /, "")),
+    ]) {
+      expect(hasPhrase(text), text).toBe(true);
+    }
   });
 
   it("translates the answers that carry a figure", () => {

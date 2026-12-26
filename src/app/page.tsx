@@ -485,7 +485,8 @@ export default async function DashboardPage({
           ? {
               text: formatSleepDebt(
                 sleepDebt.debtSecs,
-                messagesFor(locale).today.sleepDebtWord
+                messagesFor(locale).today.sleepDebtWord,
+                locale === "nl"
               ),
               tone: "warn",
               confidence: sleepDebt.confidence === "low" ? "low" : undefined,

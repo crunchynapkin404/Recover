@@ -89,11 +89,15 @@ export async function HistoryTab({
       id: a.id,
       name: a.name ?? a.sport,
       sport: a.sport,
+      sportLabel:
+        a.sport != null
+          ? ((sportNames as Record<string, string>)[a.sport] ?? a.sport)
+          : null,
       startDate: a.startDateLocal ?? a.startDate,
       durationS: a.durationS,
       load: a.load,
       distanceM: a.distanceM,
-      feedback: feedbackLine(a),
+      feedback: feedbackLine(a, locale),
     };
     if (last && last.day === key) last.items.push(row);
     else groups.push({ day: key, items: [row] });

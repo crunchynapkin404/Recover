@@ -219,6 +219,19 @@ function weakestOfTriathlonAnchors(
  */
 const STATED_FINISH_TIME_COPY = "Your expected finish time.";
 
+const MULTI_SPORT_DOWNGRADE_COPY =
+  "Multi-sport estimates are downgraded because swim, bike, and run anchors interact.";
+
+/** Every sentence an event demand can explain itself with, for the Dutch table. */
+export const DEMAND_SENTENCES: readonly string[] = [
+  ...Object.values(DEMAND_UNAVAILABLE_COPY),
+  ...Object.values(ANCHOR_SET_COPY),
+  ...Object.values(ANCHOR_DERIVED_COPY),
+  ...Object.values(ANCHOR_INDOOR_COPY),
+  STATED_FINISH_TIME_COPY,
+  MULTI_SPORT_DOWNGRADE_COPY,
+];
+
 /**
  * A discriminated result rather than `EventDemand | null`.
  *
@@ -450,7 +463,7 @@ export function eventDemand(input: EventDemandInput): EventDemandResult {
   // until the pin is gone.
   if (input.sport === "Triathlon" && confidence === "medium") {
     confidence = "low";
-    confidenceReason = `${confidenceReason} Multi-sport estimates are downgraded because swim, bike, and run anchors interact.`;
+    confidenceReason = `${confidenceReason} ${MULTI_SPORT_DOWNGRADE_COPY}`;
   }
 
   // The event's total load as a multiple of a weekly training load, with the

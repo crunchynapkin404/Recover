@@ -1,5 +1,6 @@
 "use client";
 
+import { phrase } from "@/lib/i18n/phrases";
 import { useLocale, useMessages } from "@/lib/i18n/client";
 import type { BatteryPoint, BodyBatteryCheckpoint } from "@/lib/body-battery";
 import type { Figure } from "@/lib/uncertainty";
@@ -22,6 +23,7 @@ const MINUTES_PER_DAY = 1440;
 
 /** The day-shape tag pills. Was duplicated in both render branches. */
 function BatteryTags({ tags }: { tags: string[] }) {
+  const locale = useLocale();
   if (tags.length === 0) return null;
   return (
     <div className="mt-4 flex flex-wrap gap-2">
@@ -30,7 +32,7 @@ function BatteryTags({ tags }: { tags: string[] }) {
           key={tag}
           className="rounded-full border border-hairline bg-surface-overlay px-2.5 py-1 text-label font-bold uppercase tracking-[0.18em] text-ink-secondary"
         >
-          {tag}
+          {phrase(tag, locale)}
         </span>
       ))}
     </div>
@@ -119,7 +121,7 @@ export function BodyBatteryCurve({
               className="rounded-2xl border border-hairline bg-surface-overlay px-3 py-2"
             >
               <div className="text-label uppercase tracking-[0.16em] text-ink-muted">
-                {checkpoint.label}
+                {phrase(checkpoint.label, locale)}
               </div>
               <div className="mt-1 text-caption font-bold text-ink-secondary">
                 {checkpoint.charge}%

@@ -6,6 +6,8 @@ export interface HistoryRow {
   id: string;
   name: string;
   sport: string | null;
+  /** The sport in the athlete's language; `sport` stays the stored value. */
+  sportLabel?: string | null;
   startDate: Date;
   durationS: number | null;
   load: number | null;
@@ -85,7 +87,9 @@ export function HistoryList({
                     {a.name}
                   </span>
                   <span className="block truncate text-label font-medium uppercase tracking-wider text-ink-muted">
-                    {[a.sport, a.feedback].filter(Boolean).join(" · ")}
+                    {[a.sportLabel ?? a.sport, a.feedback]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </span>
                 </span>
                 <span className="shrink-0 font-numeric text-label text-ink-secondary">

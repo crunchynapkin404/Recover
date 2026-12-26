@@ -131,6 +131,17 @@ const BIKE_WHY =
   "Assumes a steady effort at a share of your FTP that falls as the event gets " +
   "longer, on a course averaged from its total distance and climbing.";
 
+/** Every sentence a pacing figure can explain itself with, for the Dutch table. */
+export const PACING_SENTENCES: readonly string[] = [
+  DERIVED_ANCHOR_WHY,
+  INDOOR_ANCHOR_WHY,
+  LONG_EVENT_WHY,
+  TRIATHLON_WHY,
+  MULTI_DAY_WHY,
+  RUN_WHY,
+  BIKE_WHY,
+];
+
 export function racePacing(input: PacingInput): Figure<PacingTarget> {
   const { sport, distanceKm, elevationM, ftpWatts, massKg } = input;
 

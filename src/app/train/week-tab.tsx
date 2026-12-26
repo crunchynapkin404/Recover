@@ -1,3 +1,5 @@
+import { phraseSentences } from "@/lib/i18n/phrases";
+import { PACING_SENTENCES } from "@/lib/race/pacing";
 import { reasonText } from "@/lib/i18n/reasons";
 import { messagesFor } from "@/lib/i18n/messages";
 import { formatDate, formatDateTime } from "@/lib/i18n/datetime";
@@ -786,6 +788,7 @@ export async function WeekTab({
             sport={eventReadiness.sport}
             feasibility={eventReadiness.feasibility}
             demand={eventReadiness.demand}
+            locale={locale}
           />
         )}
 
@@ -813,7 +816,9 @@ export async function WeekTab({
                     fmtPace(card.pacing.value.highSecPerKm)
                   )}
             </span>{" "}
-            {card.pacing.why} {m.confidence(card.pacing.confidence)}
+            {card.pacing.why != null &&
+              phraseSentences(card.pacing.why, PACING_SENTENCES, locale)}{" "}
+            {m.confidence(card.pacing.confidence)}
           </p>
         )}
         {/* Every non-available kind, not just not_applicable. The seeded

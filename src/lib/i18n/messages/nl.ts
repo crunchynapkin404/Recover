@@ -260,7 +260,8 @@ export const nl: Messages = {
       pacingWatts: (target, low, high) =>
         `Doel ${target} W · houd ${low}–${high} W`,
       pacingPace: (target, low, high) => `Doel ${target} · houd ${low}–${high}`,
-      confidence: (level) => `(zekerheid: ${level})`,
+      confidence: (level) =>
+        `(zekerheid: ${{ high: "hoog", medium: "gemiddeld", low: "laag" }[level] ?? level})`,
       racePacing: "Wedstrijdtempo:",
       appliesNextWeek: "Geldt vanaf volgende week. Deze week is al gepland.",
       remainingSkeleton: (n) => `Resterend schema · ${n}`,
@@ -499,7 +500,8 @@ export const nl: Messages = {
       delete: (race) => `${race} verwijderen`,
       deleteConfirm: (race) =>
         `${race} verwijderen? Dit kan niet ongedaan worden gemaakt.`,
-      confidence: (level) => `(zekerheid: ${level})`,
+      confidence: (level) =>
+        `(zekerheid: ${{ high: "hoog", medium: "gemiddeld", low: "laag" }[level] ?? level})`,
       racePacing: "Wedstrijdtempo:",
       addToggle: "+ Wedstrijd toevoegen",
       namePlaceholder: "Naam van de wedstrijd",
