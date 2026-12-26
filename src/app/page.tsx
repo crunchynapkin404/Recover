@@ -68,15 +68,19 @@ import { CoachBrief } from "@/components/today/coach-brief";
 import { SheetHost, TODAY_SHEETS } from "@/components/today/sheet-host";
 import { WeekRow } from "@/components/today/week-row";
 import { listInboxItems } from "@/lib/coach-inbox";
+import {
+  daysAgoYmd,
+  getUserTimezone,
+  hourInZone,
+  shiftYmd,
+  ymdInZone,
+} from "@/lib/timezone";
 
-function daysAgo(n: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() - n);
-  return d.toISOString().slice(0, 10);
-}
-
-function greetingLine(m: Messages["today"]["greeting"]): string {
-  const h = new Date().getHours();
+function greetingLine(
+  m: Messages["today"]["greeting"],
+  timeZone: string
+): string {
+  const h = hourInZone(new Date(), timeZone);
   if (h < 12) return m.morning;
   if (h < 17) return m.afternoon;
   return m.evening;
@@ -101,6 +105,8 @@ export default async function DashboardPage({
   const locale = await getLocale();
   const m = messagesFor(locale).today;
   const user = await requireUser();
+  const timeZone = await getUserTimezone(user.id);
+  const daysAgo = (n: number) => daysAgoYmd(n, timeZone);
   await recordSurfaceView(user.id, "today");
   // Sheet state lives in the URL so the morning and post-ride pushes can
   // deep-link straight into an open sheet, and Back closes it.
@@ -137,7 +143,7 @@ export default async function DashboardPage({
   // declines to forecast, rather than projecting from a week already over.
   const weekPlan = await getCurrentWeekPlan(user.id);
   const todayDate = new Date();
-  const todayYmd = `${todayDate.getFullYear()}-${String(todayDate.getMonth() + 1).padStart(2, "0")}-${String(todayDate.getDate()).padStart(2, "0")}`;
+  const todayYmd = ymdInZone(todayDate, timeZone);
   const todaySlot = weekPlan?.days.find((d) => d.date === todayYmd) ?? null;
   // How closely today matched what the plan asked. Reported only — nothing in
   // the engine reads it. Rendered on the done line, and only when the athlete
@@ -617,11 +623,7 @@ export default async function DashboardPage({
   }
 
   // ── Evening blocks ──────────────────────────────────────────────────────
-  const tomorrowYmd = (() => {
-    const d = new Date(todayDate);
-    d.setDate(d.getDate() + 1);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  })();
+  const tomorrowYmd = shiftYmd(todayYmd, 1);
   // Null when tomorrow falls outside the open week — the card renders
   // nothing rather than claiming a session that has not been planned.
   const tomorrowSlot =
@@ -686,7 +688,7 @@ export default async function DashboardPage({
                 lastSyncAt={lastSyncAt}
               />
               <h1 className="text-title font-bold tracking-[-0.02em] text-ink-primary">
-                {greetingLine(m.greeting)}
+                {greetingLine(m.greeting, timeZone)}
               </h1>
             </div>
             <div className="flex shrink-0 items-center gap-2">

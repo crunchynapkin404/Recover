@@ -14,13 +14,17 @@ per-user timezone can be introduced without showing an athlete two different
 instant falls on. Every function there takes the zone as an argument; none
 reads the process's zone implicitly.
 
-| Function                    | Answers                                        |
-| --------------------------- | ---------------------------------------------- |
-| `getUserTimezone(userId)`   | The IANA zone for this athlete. The server's.  |
-| `todayYmd(zone, now?)`      | Today as `YYYY-MM-DD` in that zone.            |
-| `daysAgoYmd(n, zone, now?)` | The day `n` days before that.                  |
-| `ymdInZone(instant, zone)`  | The day an instant falls on in that zone.      |
-| `shiftYmd(ymd, days)`       | Calendar arithmetic on a day string. No clock. |
+| Function                    | Answers                                         |
+| --------------------------- | ----------------------------------------------- |
+| `getUserTimezone(userId)`   | The IANA zone for this athlete. The server's.   |
+| `todayYmd(zone, now?)`      | Today as `YYYY-MM-DD` in that zone.             |
+| `daysAgoYmd(n, zone, now?)` | The day `n` days before that.                   |
+| `ymdInZone(instant, zone)`  | The day an instant falls on in that zone.       |
+| `shiftYmd(ymd, days)`       | Calendar arithmetic on a day string. No clock.  |
+| `hourInZone(instant, zone)` | The wall-clock hour of an instant in that zone. |
+| `minuteOfDayInZone(...)`    | Minutes since local midnight, same arguments.   |
+| `weekdayOfYmd(ymd)`         | Day of the week of a day string. No clock.      |
+| `mondayOfYmd(ymd)`          | The Monday on or before a day string.           |
 
 `getUserTimezone` is the seam. It is async and keyed by user so that callers
 do not change when it starts reading a stored preference.
@@ -43,11 +47,10 @@ both resolve to the server's zone.
 A stored zone that only some code honours is worse than none: the dashboard
 would roll over at one midnight and the plan at another.
 
-Three `daysAgo` helpers in `src/app/page.tsx`, `src/app/body/page.tsx` and
-`src/app/train/page.tsx` still format with UTC. They bound a query's
-look-back window, so the effect is one day more or less history for two
-hours a night; they were left alone to avoid colliding with the page
-reordering in progress, and should move to `daysAgoYmd`.
+The Today, Body and Train pages take "today" and their look-back windows
+from this module (they used the UTC date until v0.143.0). Their remaining
+local getters — the start of today in Train ▸ History, the season's Monday in
+Train ▸ Fitness, the clock positions on Body ▸ Sleep — are part of step 1.
 
 ## The order
 
