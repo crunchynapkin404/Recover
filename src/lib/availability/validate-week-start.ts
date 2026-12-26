@@ -1,4 +1,5 @@
 // Pure: no DB, no clock reads.
+import { weekdayOfYmd } from "@/lib/timezone";
 
 const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -18,12 +19,11 @@ const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
  */
 export function isMondayYmd(value: string): boolean {
   if (!YMD_RE.test(value)) return false;
-  const [y, m, day] = value.split("-").map(Number);
-  const d = new Date(value + "T00:00:00");
-  if (d.getFullYear() !== y || d.getMonth() !== m - 1 || d.getDate() !== day) {
+  const d = new Date(`${value}T00:00:00Z`);
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== value) {
     return false;
   }
-  return d.getDay() === 1;
+  return weekdayOfYmd(value) === 1;
 }
 
 /** What `submitAvailability` should actually do with an already-Monday-shaped `weekStart`. */

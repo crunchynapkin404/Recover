@@ -240,6 +240,7 @@ export default async function DashboardPage({
     previewStateFrom(state) ??
     resolveTodayState({
       now: todayDate,
+      timeZone,
       lastSessionEndedAt,
       hasDayLog: hasDayLog(todayWellness),
     });
@@ -451,7 +452,12 @@ export default async function DashboardPage({
 
   // sleepDebt is a recommendation for tonight (the sleep vital's delta). Its
   // waking-window inputs come from the athlete's own schedule.
-  const sleepDebt = sleepDebtFrom(wellness, bodyPrefsRow ?? null, daysAgo(0));
+  const sleepDebt = sleepDebtFrom(
+    wellness,
+    bodyPrefsRow ?? null,
+    daysAgo(0),
+    timeZone
+  );
 
   // ── Vitals sparklines (7d) — "" when fewer than two real points ─────────
   const rhrSparkPath = sparkPath(window7.map((w) => w.restingHr));

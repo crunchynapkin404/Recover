@@ -66,13 +66,19 @@ import { calibrationProgress } from "@/lib/calibration";
 import { Figure } from "@/lib/uncertainty";
 import { HeartPulse, Moon, Gauge } from "lucide-react";
 
-import { daysAgoYmd, getUserTimezone, shiftYmd } from "@/lib/timezone";
+import {
+  daysAgoYmd,
+  getUserTimezone,
+  minuteOfDayInZone,
+  shiftYmd,
+} from "@/lib/timezone";
 export const dynamic = "force-dynamic";
 
 /** Today in the athlete's zone, and the days counted back from it. */
 async function athleteDays(userId: string) {
-  const today = daysAgoYmd(0, await getUserTimezone(userId));
-  return { today, daysAgo: (n: number) => shiftYmd(today, -n) };
+  const timeZone = await getUserTimezone(userId);
+  const today = daysAgoYmd(0, timeZone);
+  return { timeZone, today, daysAgo: (n: number) => shiftYmd(today, -n) };
 }
 
 /** "07:15" → 435; null for anything malformed, never NaN. */
@@ -497,7 +503,7 @@ async function SleepTab({
 }) {
   const locale = await getLocale();
   const m = messagesFor(locale).body;
-  const { today, daysAgo } = await athleteDays(userId);
+  const { timeZone, today, daysAgo } = await athleteDays(userId);
   const wellness = await db.query.wellnessDaily.findMany({
     where: and(
       eq(schema.wellnessDaily.userId, userId),
@@ -539,13 +545,8 @@ async function SleepTab({
   const bedWindow =
     shownNight?.bedStart != null && shownNight?.bedEnd != null
       ? {
-          start: minsToHhMm(
-            shownNight.bedStart.getHours() * 60 +
-              shownNight.bedStart.getMinutes()
-          ),
-          end: minsToHhMm(
-            shownNight.bedEnd.getHours() * 60 + shownNight.bedEnd.getMinutes()
-          ),
+          start: minsToHhMm(minuteOfDayInZone(shownNight.bedStart, timeZone)),
+          end: minsToHhMm(minuteOfDayInZone(shownNight.bedEnd, timeZone)),
         }
       : null;
 
@@ -553,7 +554,7 @@ async function SleepTab({
   // the sleep vital's debt delta on Today. The two can't disagree by
   // construction now: there is one function that owns this computation,
   // not two call sites that happen to agree today.
-  const debt = sleepDebtFrom(wellness, prefs ?? null, daysAgo(0));
+  const debt = sleepDebtFrom(wellness, prefs ?? null, today, timeZone);
 
   // Body battery — modelled, and labelled as such by the component itself.
   const todayYmd = daysAgo(0);
@@ -601,7 +602,7 @@ async function SleepTab({
       durationMin: (a.durationS ?? 0) / 60,
       load: a.load ?? 0,
     })),
-    nowMinutes: now.getHours() * 60 + now.getMinutes(),
+    nowMinutes: minuteOfDayInZone(now, timeZone),
     // v0.63 gave computeBodyBattery a sleep-debt penalty and a "sleep debt"
     // tag, then never passed the value — both were dead in production while
     // `debt` sat computed 40 lines above.

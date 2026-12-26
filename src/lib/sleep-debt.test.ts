@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { serverTimezone } from "@/lib/timezone";
 import {
   computeSleepDebt,
   sleepDebtFrom,
@@ -258,7 +259,9 @@ describe("sleepDebtFrom (the owner: date-window + bedtimes mapping)", () => {
       ),
     });
 
-    expect(sleepDebtFrom(wellness, prefs, TODAY)).toEqual(expected);
+    expect(sleepDebtFrom(wellness, prefs, TODAY, serverTimezone())).toEqual(
+      expected
+    );
   });
 
   it("excludes rows outside the 14-day window", () => {
@@ -276,7 +279,7 @@ describe("sleepDebtFrom (the owner: date-window + bedtimes mapping)", () => {
     }));
     const wellness = [...oldRows, ...recentRows];
 
-    const r = sleepDebtFrom(wellness, null, TODAY);
+    const r = sleepDebtFrom(wellness, null, TODAY, serverTimezone());
     expect(r.nightsCounted).toBe(14);
     expect(r.debtSecs).toBe(0);
   });
@@ -288,7 +291,7 @@ describe("sleepDebtFrom (the owner: date-window + bedtimes mapping)", () => {
       bedStart: null,
     }));
 
-    const r = sleepDebtFrom(wellness, null, TODAY);
+    const r = sleepDebtFrom(wellness, null, TODAY, serverTimezone());
     const expected = computeSleepDebt({
       nights: wellness.map((w) => ({ sleepSecs: w.sleepSecs })),
       sleepNeedSecs: DEFAULT_SLEEP_NEED_SECS,
@@ -308,7 +311,7 @@ describe("sleepDebtFrom (the owner: date-window + bedtimes mapping)", () => {
       bedStart: i < 6 ? new Date(2026, 0, 1, 23, 0) : null,
     }));
 
-    const r = sleepDebtFrom(wellness, null, TODAY);
+    const r = sleepDebtFrom(wellness, null, TODAY, serverTimezone());
     expect(r.nightsCounted).toBe(10); // all 10 nights count
     // 6 real bedtimes ≥ MIN_BEDTIME_SAMPLES(5) → median-anchor path, and
     // with no debt the target is exactly the habitual bedtime.
@@ -336,7 +339,7 @@ describe("sleepDebtFrom (the owner: date-window + bedtimes mapping)", () => {
     }));
     const wellness = [...oldRows, ...recentRows]; // 12 elements total, < 14
 
-    const r = sleepDebtFrom(wellness, null, TODAY);
+    const r = sleepDebtFrom(wellness, null, TODAY, serverTimezone());
     expect(r.nightsCounted).toBe(8); // only the recent, in-window nights
     expect(r.debtSecs).toBe(0); // none of the old zero-sleep nights leak in
   });
