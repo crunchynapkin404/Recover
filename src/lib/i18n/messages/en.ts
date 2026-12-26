@@ -1279,6 +1279,7 @@ export const en = {
       heartRate: "Heart rate",
       power: "Power",
       pace: "Pace",
+      speed: "Speed",
       elevation: "Elevation",
       summary: (avg: string, max: string, unit: string) =>
         `avg ${avg} · max ${max} ${unit}`,

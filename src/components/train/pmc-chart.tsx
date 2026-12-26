@@ -1,6 +1,8 @@
 import { messagesFor } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/locale";
 import { unavailableMessage } from "@/components/ui/unavailable";
+import { ChartReadout } from "@/components/ui/chart-readout";
+import { formatDay } from "@/lib/i18n/datetime";
 
 /** Fewer than this many real points can't draw a meaningful line. */
 const MIN_POINTS = 2;
@@ -90,41 +92,63 @@ export function PmcChart({
   const latestTsb =
     latest?.ctl != null && latest?.atl != null ? latest.ctl - latest.atl : null;
 
+  const fmt = (v: number | null) => (v == null ? null : String(Math.round(v)));
+  const xLabels = wellness.map((w) => formatDay(w.date, locale));
+  const topPctOf = (v: number) => ((38 - ((v - min) / range) * 34) / 40) * 100;
+
   return (
     <div>
-      <svg
-        viewBox="0 0 100 40"
-        preserveAspectRatio="none"
-        className="h-40 w-full"
-        role="img"
-        aria-label={messagesFor(locale).train.fitness.pmcChart}
+      <ChartReadout
+        series={[
+          { label: "CTL", color: "#3b82f6", values: ctl.map(fmt) },
+          { label: "ATL", color: "#ef4444", values: atl.map(fmt) },
+          { label: "TSB", color: "#34d399", values: tsb.map(fmt) },
+        ]}
+        xLabels={xLabels}
+        xStart={xLabels[0]}
+        xEnd={xLabels[xLabels.length - 1]}
+        ticks={[
+          { label: String(Math.round(max)), topPct: topPctOf(max) },
+          { label: "0", topPct: topPctOf(0) },
+          ...(min < -1
+            ? [{ label: String(Math.round(min)), topPct: topPctOf(min) }]
+            : []),
+        ]}
       >
-        {areaPath && <path d={areaPath} fill="#34d399" opacity="0.12" />}
-        <line
-          x1="0"
-          y1={zeroY}
-          x2="100"
-          y2={zeroY}
-          stroke="rgba(255,255,255,0.15)"
-          strokeWidth="0.3"
-          strokeDasharray="1 1"
-        />
-        <polyline
-          points={polyline(ctl, min, range)}
-          fill="none"
-          stroke="#3b82f6"
-          strokeWidth="0.7"
-          vectorEffect="non-scaling-stroke"
-        />
-        <polyline
-          points={polyline(atl, min, range)}
-          fill="none"
-          stroke="#ef4444"
-          strokeWidth="0.5"
-          strokeDasharray="1.5 1"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
+        <svg
+          viewBox="0 0 100 40"
+          preserveAspectRatio="none"
+          className="block h-40 w-full lg:h-64"
+          role="img"
+          aria-label={messagesFor(locale).train.fitness.pmcChart}
+        >
+          {areaPath && <path d={areaPath} fill="#34d399" opacity="0.12" />}
+          <line
+            x1="0"
+            y1={zeroY}
+            x2="100"
+            y2={zeroY}
+            stroke="rgba(255,255,255,0.15)"
+            strokeWidth="0.3"
+            strokeDasharray="1 1"
+          />
+          <polyline
+            points={polyline(ctl, min, range)}
+            fill="none"
+            stroke="#3b82f6"
+            strokeWidth="0.7"
+            vectorEffect="non-scaling-stroke"
+          />
+          <polyline
+            points={polyline(atl, min, range)}
+            fill="none"
+            stroke="#ef4444"
+            strokeWidth="0.5"
+            strokeDasharray="1.5 1"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+      </ChartReadout>
       {showStats && (
         <div className="mt-4 flex justify-around border-t border-hairline pt-4 text-center">
           <Stat color="text-chart-1" label="CTL" value={latest?.ctl} />

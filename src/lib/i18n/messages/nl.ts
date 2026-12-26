@@ -1251,6 +1251,7 @@ export const nl: Messages = {
       heartRate: "Hartslag",
       power: "Vermogen",
       pace: "Tempo",
+      speed: "Snelheid",
       elevation: "Hoogte",
       summary: (avg, max, unit) => `gem. ${avg} · max ${max} ${unit}`,
       label: (label, avg, max, unit) =>

@@ -1,6 +1,8 @@
 import { messagesFor } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/locale";
 import { downsample } from "@/lib/charts";
+import { formatDay } from "@/lib/i18n/datetime";
+import { ChartReadout } from "@/components/ui/chart-readout";
 import { TREND_STROKE, type TrendTone } from "./trend-tone";
 
 interface Props {
@@ -15,7 +17,20 @@ interface Props {
   unit: string;
   /** Decimals for the current reading; RHR and HRV are both whole numbers. */
   decimals?: number;
+  /**
+   * The day of the last entry, YYYY-MM-DD. The series is one entry per
+   * calendar day, so with this the chart can name the day under the pointer
+   * and the two ends of its x axis. Without it the chart has no dates.
+   */
+  endDate?: string;
   locale?: Locale;
+}
+
+/** `n` days before a YYYY-MM-DD day, at noon UTC so no zone moves it. */
+function daysBefore(ymd: string, n: number): string {
+  const d = new Date(`${ymd}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - n);
+  return d.toISOString().slice(0, 10);
 }
 
 const VIEW_W = 300;
@@ -59,6 +74,7 @@ export function BaselineTrendCard({
   tone,
   unit,
   decimals = 0,
+  endDate,
   locale,
 }: Props) {
   const m = messagesFor(locale).body.trendCard;
@@ -104,46 +120,84 @@ export function BaselineTrendCard({
           const min = lo - pad;
           const range = hi - lo + pad * 2;
           const yOf = (v: number) => VIEW_H - ((v - min) / range) * VIEW_H;
+          // Downsampling averages days into buckets, so a point's day is its
+          // share of the way through the original window.
+          const span = values.length - 1;
+          const dayOf = (i: number) =>
+            endDate && series.length > 1
+              ? formatDay(
+                  daysBefore(
+                    endDate,
+                    span - Math.round((i / (series.length - 1)) * span)
+                  ),
+                  locale
+                )
+              : "";
+          const xLabels = endDate ? series.map((_, i) => dayOf(i)) : undefined;
           return (
-            <svg
-              viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
-              preserveAspectRatio="none"
-              className="h-[90px] w-full"
-              role="img"
-              aria-label={`${title}${band ? m.againstBaseline : ""}${current != null ? m.currently(`${current.toFixed(decimals)}${unit}`) : ""}`}
+            <ChartReadout
+              series={[
+                {
+                  color: stroke,
+                  values: series.map((v) =>
+                    v == null ? null : `${v.toFixed(decimals)}${unit}`
+                  ),
+                },
+              ]}
+              xLabels={xLabels}
+              xStart={xLabels?.[0]}
+              xEnd={xLabels?.[xLabels.length - 1]}
+              ticks={[
+                {
+                  label: hi.toFixed(decimals),
+                  topPct: (yOf(hi) / VIEW_H) * 100,
+                },
+                {
+                  label: lo.toFixed(decimals),
+                  topPct: (yOf(lo) / VIEW_H) * 100,
+                },
+              ]}
             >
-              {band && (
-                <>
-                  {/* fill + fillOpacity rather than a second rgba() prop: one
+              <svg
+                viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+                preserveAspectRatio="none"
+                className="block h-[90px] w-full lg:h-40"
+                role="img"
+                aria-label={`${title}${band ? m.againstBaseline : ""}${current != null ? m.currently(`${current.toFixed(decimals)}${unit}`) : ""}`}
+              >
+                {band && (
+                  <>
+                    {/* fill + fillOpacity rather than a second rgba() prop: one
                       token, one number, and no colour literal to go stale. */}
-                  <rect
-                    x="0"
-                    y={yOf(band.high)}
-                    width={VIEW_W}
-                    height={Math.max(1, yOf(band.low) - yOf(band.high))}
-                    fill={stroke}
-                    fillOpacity="0.08"
-                  />
-                  <line
-                    x1="0"
-                    y1={yOf((band.low + band.high) / 2)}
-                    x2={VIEW_W}
-                    y2={yOf((band.low + band.high) / 2)}
-                    stroke={stroke}
-                    strokeOpacity="0.35"
-                    strokeWidth="0.8"
-                    strokeDasharray="3 3"
-                  />
-                </>
-              )}
-              <polyline
-                points={polyline(series, min, range)}
-                fill="none"
-                stroke={stroke}
-                strokeWidth="0.8"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
+                    <rect
+                      x="0"
+                      y={yOf(band.high)}
+                      width={VIEW_W}
+                      height={Math.max(1, yOf(band.low) - yOf(band.high))}
+                      fill={stroke}
+                      fillOpacity="0.08"
+                    />
+                    <line
+                      x1="0"
+                      y1={yOf((band.low + band.high) / 2)}
+                      x2={VIEW_W}
+                      y2={yOf((band.low + band.high) / 2)}
+                      stroke={stroke}
+                      strokeOpacity="0.35"
+                      strokeWidth="0.8"
+                      strokeDasharray="3 3"
+                    />
+                  </>
+                )}
+                <polyline
+                  points={polyline(series, min, range)}
+                  fill="none"
+                  stroke={stroke}
+                  strokeWidth="0.8"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
+            </ChartReadout>
           );
         })()
       )}

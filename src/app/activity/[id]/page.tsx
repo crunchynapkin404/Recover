@@ -1,3 +1,4 @@
+import { canonicalSport } from "@/lib/canonical-sport";
 import { messagesFor } from "@/lib/i18n/messages";
 import { getLocale } from "@/lib/i18n/server";
 import Link from "next/link";
@@ -44,9 +45,20 @@ export default async function ActivityPage({
   // src/lib/activity-stats.ts for why these stopped being two literals.
   const stats = activityStats(activity, locale);
 
-  const pace = streams?.velocity_smooth?.map((v) =>
-    v != null && v > 0.5 ? 1000 / 60 / v : null
-  );
+  // A ride is read in km/h; min/km on a ride is a number no cyclist uses.
+  const isRide = canonicalSport(activity.sport) === "Bike";
+  const pace = isRide
+    ? undefined
+    : streams?.velocity_smooth?.map((v) =>
+        v != null && v > 0.5 ? 1000 / 60 / v : null
+      );
+  const speed = isRide
+    ? streams?.velocity_smooth?.map((v) => (v != null ? v * 3.6 : null))
+    : undefined;
+  // The time stream's last sample is how long the streams run; the stored
+  // duration is the fallback for a provider that sends none.
+  const lastTime = streams?.time?.findLast((v) => v != null);
+  const durationSecs = lastTime ?? activity.durationS ?? null;
 
   return (
     <AppShell
@@ -109,6 +121,7 @@ export default async function ActivityPage({
         {streams?.heartrate && (
           <StreamChart
             locale={locale}
+            durationSecs={durationSecs}
             label={m.streams.heartRate}
             unit="bpm"
             color={STREAM_COLORS.heartrate}
@@ -118,6 +131,7 @@ export default async function ActivityPage({
         {streams?.watts && (
           <StreamChart
             locale={locale}
+            durationSecs={durationSecs}
             label={m.streams.power}
             unit="W"
             color={STREAM_COLORS.power}
@@ -127,6 +141,7 @@ export default async function ActivityPage({
         {pace && (
           <StreamChart
             locale={locale}
+            durationSecs={durationSecs}
             label={m.streams.pace}
             unit="/km"
             color={STREAM_COLORS.pace}
@@ -134,14 +149,26 @@ export default async function ActivityPage({
             format={paceMinKm}
           />
         )}
+        {speed && (
+          <StreamChart
+            locale={locale}
+            durationSecs={durationSecs}
+            label={m.streams.speed}
+            unit="km/h"
+            color={STREAM_COLORS.pace}
+            values={speed}
+            format={(v) => v.toFixed(1)}
+          />
+        )}
         {streams?.altitude && (
           <StreamChart
             locale={locale}
+            durationSecs={durationSecs}
             label={m.streams.elevation}
             unit="m"
             color={STREAM_COLORS.elevation}
             values={streams.altitude}
-            height={44}
+            size="short"
             fill={chartFill(STREAM_COLORS.elevation, 0.15)}
           />
         )}
