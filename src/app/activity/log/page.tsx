@@ -1,3 +1,4 @@
+import { getLocale } from "@/lib/i18n/server";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { AppShell } from "@/components/app-shell";
@@ -22,7 +23,7 @@ export default async function LogActivityPage() {
       <ActivityLogForm />
       {!existing && (
         <div className="mt-6">
-          <ActivityLogEmpty />
+          <ActivityLogEmpty locale={await getLocale()} />
         </div>
       )}
     </AppShell>
