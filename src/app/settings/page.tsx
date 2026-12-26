@@ -1,3 +1,4 @@
+import { getMessages } from "@/lib/i18n/server";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { requireSession } from "@/lib/session";
@@ -75,6 +76,7 @@ export default async function SettingsPage({
   const session = await requireSession();
   const user = session.user;
   await recordSurfaceView(user.id, "settings");
+  const m = (await getMessages()).settings;
   // `open` is renamed on destructure: `open` alone shadows nothing here but
   // reads as a boolean, and this is a section name.
   const {
@@ -209,10 +211,10 @@ export default async function SettingsPage({
 
   const integrationsSummary =
     connectedProviders.length === 0
-      ? "none connected"
+      ? m.summary.noneConnected
       : connectedProviders.length <= 2
         ? connectedProviders.join(" · ")
-        : `${connectedProviders[0]} · +${connectedProviders.length - 1} more`;
+        : m.summary.more(connectedProviders[0], connectedProviders.length - 1);
 
   const coachSummary = llmSettings
     ? [
@@ -222,40 +224,38 @@ export default async function SettingsPage({
             ? "OpenAI-compatible"
             : llmSettings.providerType,
         llmSettings.defaultMode,
-        `${coachMemories.length} ${coachMemories.length === 1 ? "memory" : "memories"}`,
+        m.summary.memories(coachMemories.length),
       ].join(" · ")
-    : "not configured";
+    : m.summary.notConfigured;
 
   // App is now push and app behaviour only. Wake time and FTP moved out with
   // BodyPrefsCard — a badge summarising the athlete's own thresholds under a
   // section labelled "App" was part of what made them unfindable.
   const appSummary =
     notificationPrefs?.morningPushEnabled === false
-      ? "push off"
+      ? m.summary.pushOff
       : pushSubs.length > 0
-        ? "push on"
-        : "defaults";
+        ? m.summary.pushOn
+        : m.summary.defaults;
 
   // The figures the engine reads back. Names what IS set and what is NOT —
   // "FTP 250" alone read as done while the run anchor was missing, which was
   // every production user's state. See the module header for the argument.
-  const baselines = baselinesSummary(bodyPrefsRow);
+  const baselines = baselinesSummary(bodyPrefsRow, m.baselineSummary);
 
   const advancedSummary = [
-    `${apiTokens.length} ${apiTokens.length === 1 ? "token" : "tokens"}`,
-    `${webhookSubscriptions.length} ${webhookSubscriptions.length === 1 ? "webhook" : "webhooks"}`,
+    m.summary.tokens(apiTokens.length),
+    m.summary.webhooks(webhookSubscriptions.length),
   ].join(" · ");
 
   // Sessions left Advanced for its own section, so it leaves this badge too.
-  const securitySummary = `${activeSessions.length} ${
-    activeSessions.length === 1 ? "session" : "sessions"
-  }`;
+  const securitySummary = m.summary.sessions(activeSessions.length);
 
   return (
     <AppShell user={shellUser(user)}>
       {/* Header */}
       <header className="mb-5 pt-8">
-        <h1 className="text-heading font-bold tracking-[-0.03em]">Settings</h1>
+        <h1 className="text-heading font-bold tracking-[-0.03em]">{m.title}</h1>
       </header>
 
       <div className="space-y-3">
@@ -275,11 +275,11 @@ export default async function SettingsPage({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-caption font-bold">
-              {user.name ?? "Athlete"}
+              {user.name ?? m.athlete}
             </span>
             <span className="block truncate text-label text-ink-muted">
               {user.email}
-              {user.role === "owner" && " · owner"}
+              {user.role === "owner" && ` · ${m.owner}`}
             </span>
           </span>
           {user.role === "owner" && (
@@ -287,7 +287,7 @@ export default async function SettingsPage({
               href="/admin"
               className="shrink-0 text-label font-bold uppercase tracking-wider text-accent hover:underline"
             >
-              Admin →
+              {m.admin}
             </Link>
           )}
         </section>
@@ -300,7 +300,7 @@ export default async function SettingsPage({
             }
           >
             <Layers aria-hidden className="size-[18px] text-ink-muted" />
-            <span className={triggerLabelClass}>Integrations</span>
+            <span className={triggerLabelClass}>{m.sections.integrations}</span>
           </CollapsibleTrigger>
           <CollapsiblePanel>
             <div className="hairline-list px-5 pb-3">
@@ -425,7 +425,7 @@ export default async function SettingsPage({
             badge={<span className={triggerBadgeClass}>{baselines}</span>}
           >
             <Gauge aria-hidden className="size-[18px] text-ink-muted" />
-            <span className={triggerLabelClass}>Your baselines</span>
+            <span className={triggerLabelClass}>{m.sections.baselines}</span>
           </CollapsibleTrigger>
           <CollapsiblePanel>
             <div className="hairline-list px-5 pb-3">
@@ -458,7 +458,7 @@ export default async function SettingsPage({
             badge={<span className={triggerBadgeClass}>{coachSummary}</span>}
           >
             <Sparkles aria-hidden className="size-[18px] text-ink-muted" />
-            <span className={triggerLabelClass}>AI &amp; Coach</span>
+            <span className={triggerLabelClass}>{m.sections.coach}</span>
           </CollapsibleTrigger>
           <CollapsiblePanel>
             <div className="hairline-list px-5 pb-3">
@@ -498,7 +498,7 @@ export default async function SettingsPage({
             badge={<span className={triggerBadgeClass}>{advancedSummary}</span>}
           >
             <Terminal aria-hidden className="size-[18px] text-ink-muted" />
-            <span className={triggerLabelClass}>Advanced / API</span>
+            <span className={triggerLabelClass}>{m.sections.advanced}</span>
           </CollapsibleTrigger>
           <CollapsiblePanel>
             <div className="hairline-list px-5 pb-3">
@@ -546,7 +546,7 @@ export default async function SettingsPage({
             badge={<span className={triggerBadgeClass}>{securitySummary}</span>}
           >
             <ShieldCheck aria-hidden className="size-[18px] text-ink-muted" />
-            <span className={triggerLabelClass}>Security</span>
+            <span className={triggerLabelClass}>{m.sections.security}</span>
           </CollapsibleTrigger>
           <CollapsiblePanel>
             <div className="hairline-list px-5 pb-3">
@@ -564,7 +564,7 @@ export default async function SettingsPage({
               aria-hidden
               className="size-[18px] text-ink-muted"
             />
-            <span className={triggerLabelClass}>App</span>
+            <span className={triggerLabelClass}>{m.sections.app}</span>
           </CollapsibleTrigger>
           <CollapsiblePanel>
             <div className="hairline-list px-5 pb-3">
@@ -588,41 +588,39 @@ export default async function SettingsPage({
         {/* Data — export and import get their own group (2c) */}
         <Collapsible>
           <CollapsibleTrigger
-            badge={
-              <span className={triggerBadgeClass}>Export · Import CSV</span>
-            }
+            badge={<span className={triggerBadgeClass}>{m.summary.data}</span>}
           >
             <Download aria-hidden className="size-[18px] text-ink-muted" />
-            <span className={triggerLabelClass}>Data</span>
+            <span className={triggerLabelClass}>{m.sections.data}</span>
           </CollapsibleTrigger>
           <CollapsiblePanel>
             <div className="hairline-list px-5 pb-3">
               <div className="flex items-center justify-between py-3">
                 <div className="flex flex-col">
-                  <span className="text-caption font-medium">Data export</span>
-                  <span className={dataDetailClass}>
-                    Download all your data as JSON
+                  <span className="text-caption font-medium">
+                    {m.data.exportTitle}
                   </span>
+                  <span className={dataDetailClass}>{m.data.exportDetail}</span>
                 </div>
                 <a
                   href="/api/export"
                   download
                   // Starts with the visible "Export" (WCAG 2.5.3, Label in Name).
-                  aria-label="Export all your data as JSON"
+                  aria-label={m.data.exportLabel}
                   className={dataButtonClass}
                 >
-                  Export
+                  {m.data.export}
                 </a>
               </div>
               <div className="flex items-center justify-between border-t border-hairline py-3">
                 <div className="flex flex-col">
-                  <span className="text-caption font-medium">Import CSV</span>
-                  <span className={dataDetailClass}>
-                    Wellness or activity data from any source
+                  <span className="text-caption font-medium">
+                    {m.data.importTitle}
                   </span>
+                  <span className={dataDetailClass}>{m.data.importDetail}</span>
                 </div>
                 <Link href="/import" className={dataButtonClass}>
-                  Import
+                  {m.data.import}
                 </Link>
               </div>
             </div>
@@ -634,7 +632,7 @@ export default async function SettingsPage({
         </div>
 
         <p className="pb-4 pt-2 text-center text-label font-bold uppercase tracking-[0.2em] text-ink-muted">
-          Recover · Self-hosted · AGPL-3.0
+          {m.footer}
         </p>
       </div>
     </AppShell>

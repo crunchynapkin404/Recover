@@ -889,6 +889,139 @@ export const en = {
     expand: "expand",
     collapse: "collapse",
   },
+  settings: {
+    title: "Settings",
+    athlete: "Athlete",
+    owner: "owner",
+    admin: "Admin →",
+    // Section names. The English ones are also what the capture script
+    // clicks, and section-order.test.ts holds the two lists together.
+    sections: {
+      integrations: "Integrations",
+      baselines: "Your baselines",
+      coach: "AI & Coach",
+      advanced: "Advanced / API",
+      security: "Security",
+      app: "App",
+      data: "Data",
+    },
+    summary: {
+      noneConnected: "none connected",
+      more: (first: string, extra: number) => `${first} · +${extra} more`,
+      memories: (n: number): string =>
+        `${n} ${n === 1 ? "memory" : "memories"}`,
+      notConfigured: "not configured",
+      pushOff: "push off",
+      pushOn: "push on",
+      defaults: "defaults",
+      tokens: (n: number): string => `${n} ${n === 1 ? "token" : "tokens"}`,
+      webhooks: (n: number): string =>
+        `${n} ${n === 1 ? "webhook" : "webhooks"}`,
+      sessions: (n: number): string =>
+        `${n} ${n === 1 ? "session" : "sessions"}`,
+      data: "Export · Import CSV",
+    },
+    data: {
+      exportTitle: "Data export",
+      exportDetail: "Download all your data as JSON",
+      exportLabel: "Export all your data as JSON",
+      export: "Export",
+      importTitle: "Import CSV",
+      importDetail: "Wellness or activity data from any source",
+      import: "Import",
+    },
+    footer: "Recover · Self-hosted · AGPL-3.0",
+    debriefs: {
+      title: "Ride debriefs",
+      intro:
+        "After a ride syncs, the coach asks how it went and writes a review.",
+      toggle: "Ride debriefs",
+      toggleDetail: "Ask how the ride went after it syncs",
+      push: "Debrief push",
+      pushDetail: "Notify when a ride is ready to debrief",
+      pushNeedsDebriefs: "Turn ride debriefs on first",
+    },
+    usage: {
+      title: "Coach usage",
+      intro:
+        "Tokens your own LLM endpoints processed. Tokens, not cost — pricing depends on your provider. Calls whose provider reports no usage aren't counted.",
+      none: "No usage recorded yet.",
+      thisMonth: (tokensIn: string, tokensOut: string) =>
+        `This month: ${tokensIn} in / ${tokensOut} out`,
+      lastMonth: (tokensIn: string, tokensOut: string) =>
+        ` · last month ${tokensIn} / ${tokensOut}`,
+    },
+    sessions: {
+      title: "Active Sessions",
+      intro:
+        "Devices currently signed in to your account. If you don't recognize one, revoke it.",
+      thisDevice: "This device",
+      activity: (lastActive: string, signedIn: string) =>
+        `Last active ${lastActive} · Signed in ${signedIn}`,
+      revoking: "Revoking…",
+      revoke: "Revoke",
+      none: "No active sessions found.",
+      signingOut: "Signing out…",
+      signOutOthers: (n: number) => `Sign out everywhere else (${n})`,
+      signOutOthersNote:
+        "Ends every session except this one — this device stays signed in.",
+    },
+    notifications: {
+      title: "Notifications",
+      intro: "Your readiness score, pushed to this device every morning.",
+      notAllowed: "Notifications were not allowed by the browser.",
+      enabled: "Notifications enabled on this device.",
+      couldNotSave: "Could not save the subscription.",
+      enableFailed: "Enabling notifications failed on this device.",
+      disabled: "Notifications disabled on this device.",
+      disableFailed: "Disabling failed — try again.",
+      needsHttps:
+        "Push needs HTTPS — open Recover through your tunnel or domain.",
+      iosInstall:
+        "On iPhone, install the app first: Share → Add to Home Screen (iOS 16.4+), then enable notifications from inside the installed app.",
+      disable: "Disable on this device",
+      enable: "Enable notifications",
+      morning: "Morning readiness push",
+      morningDetail: "Sent when your score is computed",
+      sending: "Sending…",
+      test: "Send test notification",
+    },
+    baselines: {
+      saved: "Saved.",
+      failed: "Failed.",
+      sleepTitle: "Sleep & Energy",
+      sleepIntro:
+        "Your wake time is the only way Recover can suggest a bedtime — it isn't in any connected data source. Leave it blank and no bedtime is shown.",
+      wakeTime: "Usual wake time",
+      sleepTarget: "Sleep target (hours)",
+      thresholdsTitle: "Training thresholds",
+      thresholdsIntro:
+        "Max HR and FTP compute training load from heart rate or power when an activity has no provider load. Threshold pace does something different — it anchors race-demand estimates for running. Leave any of these blank and you still get a result: unlabeled sessions count as easy time, and running demand estimates fall back to a less confident figure built from your history.",
+      maxHr: "Max HR (bpm)",
+      ftpOutdoor: "FTP (watts) — outdoor",
+      ftpIndoor: "FTP (watts) — indoor (optional)",
+      thresholdPace: "Threshold pace (sec/km)",
+      eg: (value: string) => `e.g. ${value}`,
+      strengthTitle: "Strength maxes",
+      strengthIntro:
+        "Your one-rep max per lift, in kilograms. Setting these turns on planned strength sessions; a lift you leave blank still gets sets and reps, just no weight target.",
+      squat: "Squat 1RM (kg)",
+      bench: "Bench 1RM (kg)",
+      deadlift: "Deadlift 1RM (kg)",
+      ohp: "Overhead press 1RM (kg)",
+      saving: "Saving…",
+      save: "Save",
+    },
+    baselineSummary: {
+      wake: (time: string) => `wake ${time}`,
+      maxHr: (bpm: number) => `max HR ${bpm}`,
+      ftp: (watts: number) => `FTP ${watts}`,
+      pace: (pace: string) => `pace ${pace}`,
+      notSet: "not set",
+      noFtp: "no FTP",
+      noRunPace: "no run pace",
+    },
+  },
 };
 
 export type Messages = typeof en;
