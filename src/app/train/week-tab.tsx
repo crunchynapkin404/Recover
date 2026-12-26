@@ -1317,6 +1317,17 @@ export async function WeekTab({
           glass row its own theme-safe hover affordance (a lift + shadow),
           the same one SummaryRow's identical `.glass` link rows rely on
           without any hover utility of their own. */}
+        {/* This week's availability is still open: the week's headline task,
+          first on the page and in ordinary flow. See the note on its
+          next-week counterpart at the end of this fragment. */}
+        {pinnedAvailabilityLabel && pinnedAvailabilityThisWeek && (
+          <PinnedAction
+            label={pinnedAvailabilityLabel}
+            href={pinnedAvailabilityHref}
+            variant="inline"
+          />
+        )}
+
         {draftPreview && (
           <Link
             href={resolvedHref({ sheet: "plan-review" })}
@@ -1524,10 +1535,18 @@ export async function WeekTab({
           `week` and `intake` both exist (see their own derivations
           above), so this renders nothing in the plan-empty branch, which
           has its own "Plan this week" PinnedAction. */}
-        {pinnedAvailabilityLabel && (
+        {/* 2026-12 UX audit: no longer sticky. This link is present all
+          week, so pinned it sat over the day list and these rows for good.
+          While THIS week is still unconfirmed it is the page's headline task
+          and renders first, above the week strip (see the matching block
+          near the top of this fragment). Once that is done, what remains is
+          next week's — worth offering, not worth leading with — and it stays
+          here, at the end of the page, in ordinary flow. */}
+        {pinnedAvailabilityLabel && !pinnedAvailabilityThisWeek && (
           <PinnedAction
             label={pinnedAvailabilityLabel}
             href={pinnedAvailabilityHref}
+            variant="inline"
           />
         )}
       </>

@@ -177,4 +177,27 @@ describe("PinnedAction", () => {
     expect(wrap?.className).toContain("bottom-32");
     expect(wrap?.className).not.toContain("bottom-0");
   });
+
+  // 2026-12 UX audit: Train ▸ Week's availability link is on the page all
+  // week, so pinned it covered the day list permanently. `inline` is the same
+  // control in ordinary flow — no sticky, no offset, no backdrop band, and no
+  // skirt, because there is nothing left to float over.
+  it('renders in ordinary flow for variant="inline", keeping the primary-action marker', async () => {
+    const el = await render(
+      <PinnedAction
+        label="Set this week's availability"
+        href="/train?sheet=availability"
+        variant="inline"
+      />
+    );
+    const wrap = el.querySelector("[data-pinned-action]");
+    expect(wrap).not.toBeNull();
+    expect(wrap?.className).not.toContain("sticky");
+    expect(wrap?.className).not.toContain("bottom-");
+    expect(wrap?.className).not.toContain("backdrop-blur");
+    expect(el.querySelector("[data-pinned-skirt]")).toBeNull();
+    expect(wrap?.querySelector("a")?.getAttribute("href")).toBe(
+      "/train?sheet=availability"
+    );
+  });
 });

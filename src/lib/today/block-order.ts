@@ -89,15 +89,23 @@ export function blockConcept(key: TodayBlockKey): string {
  *
  * NOT in MOMENT_ONLY. An unset threshold pace is not a time of day, so
  * "REORDER, NEVER HIDE" applies to it in full.
+ *
+ * MORNING PUTS THE SESSION SECOND, straight under the hero. It used to come
+ * sixth, after calibration, the anchor prompt, the vitals and the week — so
+ * on a 390x844 phone an athlete with an unset anchor opened Today and found
+ * "what do I do today?" below the fold, behind a prompt about settings. The
+ * morning question is "how am I, and what is on?", in that order. At lg+ this
+ * changes nothing: the session already leads the right-hand column, because
+ * MORNING_LEFT_COLUMN decides the split and this list only orders within it.
  */
 export const BLOCK_ORDER: Record<TodayState, readonly TodayBlockKey[]> = {
   morning: [
     "hero",
+    "session",
     "calibration",
     "anchorPrompt",
     "vitals",
     "week",
-    "session",
     "debriefChip",
     "raceChip",
     "coach",
@@ -153,3 +161,13 @@ export const MORNING_LEFT_COLUMN: ReadonlySet<TodayBlockKey> = new Set([
   "vitals",
   "week",
 ] as const);
+
+/**
+ * How many of morning's leading blocks form the first row at lg+ — the hero
+ * on the left, the session on the right. The page lays morning out as four
+ * cells (lead-left, lead-right, rest-left, rest-right) so that document order
+ * stays exactly BLOCK_ORDER.morning: on a phone the DOM is the layout, and two
+ * plain column wrappers would put every left-column block ahead of the
+ * session. block-order.test.ts holds the lead to one block per column.
+ */
+export const MORNING_LEAD_COUNT = 2;
