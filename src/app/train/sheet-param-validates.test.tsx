@@ -1022,20 +1022,33 @@ describe.skipIf(!hasDb)(
       expect(html).toMatch(AVAILABILITY_ROW_LABEL_SPAN);
     });
 
-    // I1, final whole-branch review: `PinnedAction` is `position: sticky`,
-    // so it always reserves its own in-flow slot — rendering it between
-    // two summary rows (as it used to) put that reserved gap, and the
-    // un-stuck button at max scroll, mid-document instead of at the very
-    // bottom the spec's own wireframe puts it (§3, "The new Week, top to
-    // bottom"). This pins the actual DOM order, which a purely visual
-    // check would miss.
-    it("renders the pinned action after every summary row, not mid-document between them", async () => {
+    // 2026-12 UX audit: this action is no longer sticky (PinnedAction's
+    // `variant="inline"`), so WHERE it sits in the document is now the whole
+    // of how reachable it is — and that differs by tense. I1 of the final
+    // whole-branch review pinned its position for the sticky version ("after
+    // every summary row"); these two replace that with the order each tense
+    // now promises, checked in the DOM rather than by eye.
+    it("leads the page with this week's availability while it is still open, above the summary rows", async () => {
       const html = await renderTrainWeekWithSheet(PINNED_USER, undefined);
       const pinnedAt = html.indexOf('data-pinned-action="true"');
       expect(pinnedAt).toBeGreaterThan(-1);
-      // Every row the wireframe lists before the pinned action — "Why
-      // this week", "Plan setup", "Races" — must all appear earlier in
-      // the document, not just the last one.
+      // In ordinary flow: nothing left to float over the day list.
+      expect(pinnedActionHtml(html)).not.toContain("sticky");
+      for (const label of ["Why this week", "Plan setup", "Races"]) {
+        const rowAt = html.indexOf(`>${label}<`);
+        expect(rowAt).toBeGreaterThan(-1);
+        expect(pinnedAt).toBeLessThan(rowAt);
+      }
+    });
+
+    it("offers next week's availability after every summary row once this week is confirmed", async () => {
+      const html = await renderTrainWeekWithSheet(
+        PINNED_CONFIRMED_USER,
+        undefined
+      );
+      const pinnedAt = html.indexOf('data-pinned-action="true"');
+      expect(pinnedAt).toBeGreaterThan(-1);
+      expect(pinnedActionHtml(html)).not.toContain("sticky");
       for (const label of ["Why this week", "Plan setup", "Races"]) {
         const rowAt = html.indexOf(`>${label}<`);
         expect(rowAt).toBeGreaterThan(-1);

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { readTrainSurface } from "@/app/train/surface-files";
 
 // Surface wiring guard (2c condition 4). The v0.87 regression this prevents:
 // RaceChip silently dropped the `capped` caveat that RaceCountdownCard
@@ -25,16 +26,22 @@ import { describe, expect, it } from "vitest";
 // merely *mentions* the string `assessFeasibility(` — inside a comment
 // explaining why the direct call was removed, for instance — even though
 // no call is actually made. A false failure from prose, not from code.
-const PAGES = ["src/app/page.tsx", "src/app/train/page.tsx"];
+// "src/app/train" stands for the whole Train route: its page was split per
+// tab, so the route is read as one source (see src/app/train/surface-files.ts)
+// rather than naming whichever file holds the call today.
+const TRAIN = "src/app/train";
+const read = (path: string) =>
+  path === TRAIN ? readTrainSurface() : readFileSync(path, "utf8");
+const PAGES = ["src/app/page.tsx", TRAIN];
 
 describe("race card surfaces", () => {
   it.each(PAGES)("%s builds its race card through raceCard()", (path) => {
-    const src = readFileSync(path, "utf8");
+    const src = read(path);
     expect(src).toContain("raceCard(");
   });
 
   it.each(PAGES)("%s does not call forecastForm itself", (path) => {
-    const src = readFileSync(path, "utf8");
+    const src = read(path);
     expect(src).not.toContain("forecastForm(");
   });
 });
@@ -42,14 +49,11 @@ describe("race card surfaces", () => {
 // v0.87 Task 7: three call sites wrote the same `demand == null ||
 // !demand.available ? null : assessFeasibility({...})` guard inline and
 // collapsed every failure to `null`. feasibilityFor() is the one owner now.
-const FEASIBILITY_SITES = [
-  "src/lib/training-plan.ts",
-  "src/app/train/page.tsx",
-];
+const FEASIBILITY_SITES = ["src/lib/training-plan.ts", TRAIN];
 
 describe("feasibility surfaces", () => {
   it.each(FEASIBILITY_SITES)("%s goes through feasibilityFor()", (path) => {
-    const src = readFileSync(path, "utf8");
+    const src = read(path);
     expect(src).toContain("feasibilityFor(");
     expect(src).not.toContain("assessFeasibility(");
   });

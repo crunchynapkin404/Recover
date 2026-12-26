@@ -4,6 +4,7 @@ import { join } from "node:path";
 import {
   BLOCK_ORDER,
   MOMENT_ONLY,
+  MORNING_LEAD_COUNT,
   MORNING_LEFT_COLUMN,
   VARIANT_FAMILY,
   blockConcept,
@@ -81,6 +82,19 @@ describe("Today's block order", () => {
     expect(BLOCK_ORDER.morning[0]).toBe("hero");
     expect(BLOCK_ORDER["post-session"][0]).toBe("justLanded");
     expect(BLOCK_ORDER.evening[0]).toBe("dayLog");
+  });
+
+  it("puts the morning session straight under the hero, above the fold on a phone", () => {
+    // Sixth until the 2026-12 UX audit: an unset anchor pushed today's
+    // session below a 844px fold. Nothing but the hero may sit above it.
+    expect(BLOCK_ORDER.morning.indexOf("session")).toBe(1);
+  });
+
+  it("gives the morning lead row one block per column, so the DOM order is the phone order", () => {
+    const lead = BLOCK_ORDER.morning.slice(0, MORNING_LEAD_COUNT);
+    expect(lead).toHaveLength(2);
+    expect(MORNING_LEFT_COLUMN.has(lead[0]!)).toBe(true);
+    expect(MORNING_LEFT_COLUMN.has(lead[1]!)).toBe(false);
   });
 
   it("draws the morning two-column split only from morning's own blocks", () => {

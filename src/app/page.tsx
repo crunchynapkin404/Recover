@@ -39,6 +39,7 @@ import {
 } from "@/lib/today/state";
 import {
   BLOCK_ORDER,
+  MORNING_LEAD_COUNT,
   MORNING_LEFT_COLUMN,
   type TodayBlockKey,
 } from "@/lib/today/block-order";
@@ -321,6 +322,27 @@ export default async function DashboardPage({
             <p className="mt-2 text-caption text-ink-secondary">
               Pick how your data gets in. You can add more sources anytime.
             </p>
+
+            {/* A plan does not need wellness data to exist — an athlete can
+                build one before connecting anything — and Train renders it
+                regardless. Without this row, such an athlete opened Today
+                and saw only setup choices, with no sign that a training
+                week was waiting one tab over. A link, not the session card:
+                everything that card reads is loaded below this return. */}
+            {activePlan && (
+              <Link
+                href="/train"
+                data-testid="first-run-plan"
+                className="mt-6 flex items-center justify-between gap-3 rounded-2xl border border-hairline px-5 py-3 text-left transition-colors hover:bg-surface-overlay"
+              >
+                <span className="text-caption font-bold text-ink-primary">
+                  Your training plan is ready
+                </span>
+                <span className="shrink-0 text-label font-bold text-accent">
+                  This week →
+                </span>
+              </Link>
+            )}
 
             <div className="mt-8 space-y-3 text-left">
               <Link
@@ -805,23 +827,29 @@ export default async function DashboardPage({
             if (todayState !== "morning")
               return <div className="min-w-0">{ordered}</div>;
 
+            // FOUR CELLS, NOT TWO COLUMNS. Two column wrappers put every
+            // left-column block ahead of every right-column one in the DOM,
+            // so on a phone — where the grid is off and the DOM is the
+            // layout — the session came after the anchor prompt, the vitals
+            // and the week no matter what BLOCK_ORDER said. The lead pair
+            // (hero, then session) now gets a row of its own: document order
+            // is BLOCK_ORDER.morning exactly, a phone reads hero → session →
+            // the rest, and at lg+ auto-placement fills hero | session on the
+            // first row and the two remainders beneath them. Nothing is
+            // reordered with CSS, so reading and tab order match what is
+            // seen at every width.
+            const isLeft = (n: React.ReactNode) =>
+              MORNING_LEFT_COLUMN.has(
+                String((n as React.ReactElement).key) as TodayBlockKey
+              );
+            const lead = ordered.slice(0, MORNING_LEAD_COUNT);
+            const rest = ordered.slice(MORNING_LEAD_COUNT);
             return (
-              <div className="lg:grid lg:grid-cols-[7fr_5fr] lg:items-start lg:gap-5">
-                <div className="min-w-0">
-                  {ordered.filter((n) =>
-                    MORNING_LEFT_COLUMN.has(
-                      String((n as React.ReactElement).key) as TodayBlockKey
-                    )
-                  )}
-                </div>
-                <div className="min-w-0">
-                  {ordered.filter(
-                    (n) =>
-                      !MORNING_LEFT_COLUMN.has(
-                        String((n as React.ReactElement).key) as TodayBlockKey
-                      )
-                  )}
-                </div>
+              <div className="lg:grid lg:grid-cols-[7fr_5fr] lg:items-start lg:gap-x-5">
+                <div className="min-w-0">{lead.filter(isLeft)}</div>
+                <div className="min-w-0">{lead.filter((n) => !isLeft(n))}</div>
+                <div className="min-w-0">{rest.filter(isLeft)}</div>
+                <div className="min-w-0">{rest.filter((n) => !isLeft(n))}</div>
               </div>
             );
           })()}
