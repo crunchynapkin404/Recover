@@ -160,7 +160,7 @@ export default async function BodyPage({
   const milestones = await getMilestones(user.id);
 
   return (
-    <AppShell user={shellUser(user)}>
+    <AppShell wide user={shellUser(user)}>
       <header className="mb-5 pt-8">
         <div className="mb-4 flex items-start justify-between gap-3">
           <h1 className="text-title font-bold tracking-[-0.03em]">{m.title}</h1>
@@ -288,175 +288,179 @@ async function TrendsTab({
     <div className="pb-10">
       <RangeTabs active={range} ranges={RANGES} href={href} />
 
-      <BaselineTrendCard
-        endDate={daysAgo(0)}
-        locale={locale}
-        title={m.trends.hrv}
-        values={fillDailyGaps(wellness, range, (w) => w.hrvMs)}
-        band={hrvBand}
-        tone="recovery"
-        unit="ms"
-      />
-      <BaselineTrendCard
-        endDate={daysAgo(0)}
-        locale={locale}
-        title={m.trends.restingHr}
-        values={fillDailyGaps(wellness, range, (w) => w.restingHr)}
-        band={rhrBand}
-        tone="cardiac"
-        unit="bpm"
-      />
-      <BaselineTrendCard
-        endDate={daysAgo(0)}
-        locale={locale}
-        title={m.trends.weight}
-        values={fillDailyGaps(wellness, range, (w) => w.weightKg)}
-        band={ownBaselineBand(wellness, (w) => w.weightKg)}
-        tone="body"
-        unit="kg"
-        decimals={1}
-      />
-      {inRange.some((w) => w.vo2max != null) && (
+      {/* Desktop (xl): the trends side by side, so a dip in one can be read
+        against the others without scrolling. */}
+      <div className="xl:grid xl:grid-cols-2 xl:gap-x-4">
         <BaselineTrendCard
           endDate={daysAgo(0)}
           locale={locale}
-          title={m.trends.vo2max}
-          values={fillDailyGaps(wellness, range, (w) => w.vo2max)}
-          band={ownBaselineBand(wellness, (w) => w.vo2max)}
-          tone="output"
-          unit="ml/kg/min"
-          decimals={1}
+          title={m.trends.hrv}
+          values={fillDailyGaps(wellness, range, (w) => w.hrvMs)}
+          band={hrvBand}
+          tone="recovery"
+          unit="ms"
         />
-      )}
-      {inRange.some((w) => w.bloodOxygenPct != null) && (
         <BaselineTrendCard
           endDate={daysAgo(0)}
           locale={locale}
-          title={m.trends.bloodOxygen}
-          values={fillDailyGaps(wellness, range, (w) => w.bloodOxygenPct)}
-          band={ownBaselineBand(wellness, (w) => w.bloodOxygenPct)}
+          title={m.trends.restingHr}
+          values={fillDailyGaps(wellness, range, (w) => w.restingHr)}
+          band={rhrBand}
           tone="cardiac"
-          unit="%"
+          unit="bpm"
         />
-      )}
-      {inRange.some((w) => w.wristTempC != null) && (
         <BaselineTrendCard
           endDate={daysAgo(0)}
           locale={locale}
-          title={m.trends.wristTemp}
-          values={fillDailyGaps(wellness, range, (w) => w.wristTempC)}
-          band={ownBaselineBand(wellness, (w) => w.wristTempC)}
-          tone="body"
-          unit="°C"
-          decimals={1}
-        />
-      )}
-      {inRange.some((w) => w.bmi != null) && (
-        <BaselineTrendCard
-          endDate={daysAgo(0)}
-          locale={locale}
-          title={m.trends.bmi}
-          values={fillDailyGaps(wellness, range, (w) => w.bmi)}
-          band={ownBaselineBand(wellness, (w) => w.bmi)}
-          tone="body"
-          unit=""
-          decimals={1}
-        />
-      )}
-      {inRange.some((w) => w.leanMassKg != null) && (
-        <BaselineTrendCard
-          endDate={daysAgo(0)}
-          locale={locale}
-          title={m.trends.leanMass}
-          values={fillDailyGaps(wellness, range, (w) => w.leanMassKg)}
-          band={ownBaselineBand(wellness, (w) => w.leanMassKg)}
+          title={m.trends.weight}
+          values={fillDailyGaps(wellness, range, (w) => w.weightKg)}
+          band={ownBaselineBand(wellness, (w) => w.weightKg)}
           tone="body"
           unit="kg"
           decimals={1}
         />
-      )}
-      {inRange.some((w) => w.waistCm != null) && (
-        <BaselineTrendCard
-          endDate={daysAgo(0)}
-          locale={locale}
-          title={m.trends.waist}
-          values={fillDailyGaps(wellness, range, (w) => w.waistCm)}
-          band={ownBaselineBand(wellness, (w) => w.waistCm)}
-          tone="body"
-          unit="cm"
-          decimals={1}
-        />
-      )}
-      {inRange.some((w) => w.respiratoryRate != null) && (
-        <BaselineTrendCard
-          endDate={daysAgo(0)}
-          locale={locale}
-          title={m.trends.respiratoryRate}
-          values={fillDailyGaps(wellness, range, (w) => w.respiratoryRate)}
-          band={ownBaselineBand(wellness, (w) => w.respiratoryRate)}
-          tone="cardiac"
-          unit="br/min"
-          decimals={1}
-        />
-      )}
-      {inRange.some((w) => w.sleepingHr != null) && (
-        <BaselineTrendCard
-          endDate={daysAgo(0)}
-          locale={locale}
-          title={m.trends.sleepingHr}
-          values={fillDailyGaps(wellness, range, (w) => w.sleepingHr)}
-          band={ownBaselineBand(wellness, (w) => w.sleepingHr)}
-          tone="cardiac"
-          unit="bpm"
-        />
-      )}
-      {inRange.some((w) => w.hrvSdnnMs != null) && (
-        <BaselineTrendCard
-          endDate={daysAgo(0)}
-          locale={locale}
-          title={m.trends.hrvSdnn}
-          values={fillDailyGaps(wellness, range, (w) => w.hrvSdnnMs)}
-          band={ownBaselineBand(wellness, (w) => w.hrvSdnnMs)}
-          tone="recovery"
-          unit="ms"
-        />
-      )}
-      {/* "Readiness score" (not "Readiness") — /plan already uses
+        {inRange.some((w) => w.vo2max != null) && (
+          <BaselineTrendCard
+            endDate={daysAgo(0)}
+            locale={locale}
+            title={m.trends.vo2max}
+            values={fillDailyGaps(wellness, range, (w) => w.vo2max)}
+            band={ownBaselineBand(wellness, (w) => w.vo2max)}
+            tone="output"
+            unit="ml/kg/min"
+            decimals={1}
+          />
+        )}
+        {inRange.some((w) => w.bloodOxygenPct != null) && (
+          <BaselineTrendCard
+            endDate={daysAgo(0)}
+            locale={locale}
+            title={m.trends.bloodOxygen}
+            values={fillDailyGaps(wellness, range, (w) => w.bloodOxygenPct)}
+            band={ownBaselineBand(wellness, (w) => w.bloodOxygenPct)}
+            tone="cardiac"
+            unit="%"
+          />
+        )}
+        {inRange.some((w) => w.wristTempC != null) && (
+          <BaselineTrendCard
+            endDate={daysAgo(0)}
+            locale={locale}
+            title={m.trends.wristTemp}
+            values={fillDailyGaps(wellness, range, (w) => w.wristTempC)}
+            band={ownBaselineBand(wellness, (w) => w.wristTempC)}
+            tone="body"
+            unit="°C"
+            decimals={1}
+          />
+        )}
+        {inRange.some((w) => w.bmi != null) && (
+          <BaselineTrendCard
+            endDate={daysAgo(0)}
+            locale={locale}
+            title={m.trends.bmi}
+            values={fillDailyGaps(wellness, range, (w) => w.bmi)}
+            band={ownBaselineBand(wellness, (w) => w.bmi)}
+            tone="body"
+            unit=""
+            decimals={1}
+          />
+        )}
+        {inRange.some((w) => w.leanMassKg != null) && (
+          <BaselineTrendCard
+            endDate={daysAgo(0)}
+            locale={locale}
+            title={m.trends.leanMass}
+            values={fillDailyGaps(wellness, range, (w) => w.leanMassKg)}
+            band={ownBaselineBand(wellness, (w) => w.leanMassKg)}
+            tone="body"
+            unit="kg"
+            decimals={1}
+          />
+        )}
+        {inRange.some((w) => w.waistCm != null) && (
+          <BaselineTrendCard
+            endDate={daysAgo(0)}
+            locale={locale}
+            title={m.trends.waist}
+            values={fillDailyGaps(wellness, range, (w) => w.waistCm)}
+            band={ownBaselineBand(wellness, (w) => w.waistCm)}
+            tone="body"
+            unit="cm"
+            decimals={1}
+          />
+        )}
+        {inRange.some((w) => w.respiratoryRate != null) && (
+          <BaselineTrendCard
+            endDate={daysAgo(0)}
+            locale={locale}
+            title={m.trends.respiratoryRate}
+            values={fillDailyGaps(wellness, range, (w) => w.respiratoryRate)}
+            band={ownBaselineBand(wellness, (w) => w.respiratoryRate)}
+            tone="cardiac"
+            unit="br/min"
+            decimals={1}
+          />
+        )}
+        {inRange.some((w) => w.sleepingHr != null) && (
+          <BaselineTrendCard
+            endDate={daysAgo(0)}
+            locale={locale}
+            title={m.trends.sleepingHr}
+            values={fillDailyGaps(wellness, range, (w) => w.sleepingHr)}
+            band={ownBaselineBand(wellness, (w) => w.sleepingHr)}
+            tone="cardiac"
+            unit="bpm"
+          />
+        )}
+        {inRange.some((w) => w.hrvSdnnMs != null) && (
+          <BaselineTrendCard
+            endDate={daysAgo(0)}
+            locale={locale}
+            title={m.trends.hrvSdnn}
+            values={fillDailyGaps(wellness, range, (w) => w.hrvSdnnMs)}
+            band={ownBaselineBand(wellness, (w) => w.hrvSdnnMs)}
+            tone="recovery"
+            unit="ms"
+          />
+        )}
+        {/* "Readiness score" (not "Readiness") — /plan already uses
           EventReadiness for a race's demand, a different concept. */}
-      {inRange.some((w) => w.readiness != null) && (
-        <BaselineTrendCard
-          endDate={daysAgo(0)}
-          locale={locale}
-          title={m.trends.readiness}
-          values={fillDailyGaps(wellness, range, (w) => w.readiness)}
-          band={ownBaselineBand(wellness, (w) => w.readiness)}
-          tone="recovery"
-          unit=""
-        />
-      )}
-      {inRange.some((w) => w.steps != null) && (
-        <BaselineTrendCard
-          endDate={daysAgo(0)}
-          locale={locale}
-          title={m.trends.steps}
-          values={fillDailyGaps(wellness, range, (w) => w.steps)}
-          band={ownBaselineBand(wellness, (w) => w.steps)}
-          tone="output"
-          unit=""
-        />
-      )}
-      {inRange.some((w) => w.hydrationL != null) && (
-        <BaselineTrendCard
-          endDate={daysAgo(0)}
-          locale={locale}
-          title={m.trends.hydration}
-          values={fillDailyGaps(wellness, range, (w) => w.hydrationL)}
-          band={ownBaselineBand(wellness, (w) => w.hydrationL)}
-          tone="body"
-          unit="L"
-          decimals={1}
-        />
-      )}
+        {inRange.some((w) => w.readiness != null) && (
+          <BaselineTrendCard
+            endDate={daysAgo(0)}
+            locale={locale}
+            title={m.trends.readiness}
+            values={fillDailyGaps(wellness, range, (w) => w.readiness)}
+            band={ownBaselineBand(wellness, (w) => w.readiness)}
+            tone="recovery"
+            unit=""
+          />
+        )}
+        {inRange.some((w) => w.steps != null) && (
+          <BaselineTrendCard
+            endDate={daysAgo(0)}
+            locale={locale}
+            title={m.trends.steps}
+            values={fillDailyGaps(wellness, range, (w) => w.steps)}
+            band={ownBaselineBand(wellness, (w) => w.steps)}
+            tone="output"
+            unit=""
+          />
+        )}
+        {inRange.some((w) => w.hydrationL != null) && (
+          <BaselineTrendCard
+            endDate={daysAgo(0)}
+            locale={locale}
+            title={m.trends.hydration}
+            values={fillDailyGaps(wellness, range, (w) => w.hydrationL)}
+            band={ownBaselineBand(wellness, (w) => w.hydrationL)}
+            tone="body"
+            unit="L"
+            decimals={1}
+          />
+        )}
+      </div>
 
       {inRange.length === 0 && (
         <EmptyState icon={HeartPulse} message={m.noReadings} />
@@ -615,111 +619,119 @@ async function SleepTab({
 
   return (
     <div className="pb-10">
-      <SleepHistoryStrip
-        locale={locale}
-        nights={recent}
-        selectedDate={shownNight?.date ?? null}
-        href={(d) => href({ night: d })}
-      />
+      {/* Desktop (xl): last night on the left, the trends beside it. */}
+      <div className="xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-4">
+        <div>
+          <SleepHistoryStrip
+            locale={locale}
+            nights={recent}
+            selectedDate={shownNight?.date ?? null}
+            href={(d) => href({ night: d })}
+          />
 
-      <SleepNightCard
-        locale={locale}
-        totalSecs={shownNight?.sleepSecs ?? null}
-        stages={
-          stages
-            ? {
-                deepSecs: stages.deepSecs,
-                remSecs: stages.remSecs,
-                lightSecs: stages.lightSecs,
-                awakeSecs: stages.awakeSecs,
-              }
-            : null
-        }
-        bedWindow={bedWindow}
-        heading={
-          isLatest
-            ? m.lastNight
-            : shownNight
-              ? formatDate(shownNight.date, locale)
-              : m.noSleepRecorded
-        }
-        prevHref={
-          index > 0 ? href({ night: recent[index - 1].date }) : undefined
-        }
-        nextHref={
-          index >= 0 && index < recent.length - 1
-            ? // Stepping back to the newest night clears the param rather than
-              // pinning it, so the URL returns to its default shape.
-              index + 1 === recent.length - 1
-              ? href({ night: "" })
-              : href({ night: recent[index + 1].date })
-            : undefined
-        }
-        stagesUnsupported={stagesUnsupported}
-        bedtimeTonight={isLatest ? debt.bedtime : null}
-      />
+          <SleepNightCard
+            locale={locale}
+            totalSecs={shownNight?.sleepSecs ?? null}
+            stages={
+              stages
+                ? {
+                    deepSecs: stages.deepSecs,
+                    remSecs: stages.remSecs,
+                    lightSecs: stages.lightSecs,
+                    awakeSecs: stages.awakeSecs,
+                  }
+                : null
+            }
+            bedWindow={bedWindow}
+            heading={
+              isLatest
+                ? m.lastNight
+                : shownNight
+                  ? formatDate(shownNight.date, locale)
+                  : m.noSleepRecorded
+            }
+            prevHref={
+              index > 0 ? href({ night: recent[index - 1].date }) : undefined
+            }
+            nextHref={
+              index >= 0 && index < recent.length - 1
+                ? // Stepping back to the newest night clears the param rather than
+                  // pinning it, so the URL returns to its default shape.
+                  index + 1 === recent.length - 1
+                  ? href({ night: "" })
+                  : href({ night: recent[index + 1].date })
+                : undefined
+            }
+            stagesUnsupported={stagesUnsupported}
+            bedtimeTonight={isLatest ? debt.bedtime : null}
+          />
 
-      {(consistency != null || chrono) && (
-        <div className="glass mb-3 flex flex-wrap items-baseline gap-x-5 gap-y-1 rounded-[18px] px-4 py-3">
-          {/* 30-day aggregates: they describe the athlete's rhythm, not the
+          {(consistency != null || chrono) && (
+            <div className="glass mb-3 flex flex-wrap items-baseline gap-x-5 gap-y-1 rounded-[18px] px-4 py-3">
+              {/* 30-day aggregates: they describe the athlete's rhythm, not the
               night selected above, so they live outside that card. */}
-          {consistency != null && (
-            <span className="text-label text-ink-muted">
-              {m.consistency}{" "}
-              <strong className="font-bold text-ink-secondary">
-                {Math.round(consistency.score)}
-              </strong>
-            </span>
+              {consistency != null && (
+                <span className="text-label text-ink-muted">
+                  {m.consistency}{" "}
+                  <strong className="font-bold text-ink-secondary">
+                    {Math.round(consistency.score)}
+                  </strong>
+                </span>
+              )}
+              {chrono && (
+                <span className="text-label text-ink-muted">
+                  {m.chronotype}{" "}
+                  <strong className="font-bold text-ink-secondary">
+                    {m.midpoint(chrono.midpointHhMm)}
+                  </strong>
+                </span>
+              )}
+              <span className="text-label text-ink-muted">
+                {m.last30Nights}
+              </span>
+            </div>
           )}
-          {chrono && (
-            <span className="text-label text-ink-muted">
-              {m.chronotype}{" "}
-              <strong className="font-bold text-ink-secondary">
-                {m.midpoint(chrono.midpointHhMm)}
-              </strong>
-            </span>
-          )}
-          <span className="text-label text-ink-muted">{m.last30Nights}</span>
         </div>
-      )}
+        <div>
+          <BaselineTrendCard
+            endDate={daysAgo(0)}
+            locale={locale}
+            title={m.trends.sleepDuration}
+            values={fillDailyGaps(wellness, 90, (w) =>
+              w.sleepSecs != null ? w.sleepSecs / 3600 : null
+            )}
+            band={ownBaselineBand(wellness, (w) =>
+              w.sleepSecs != null ? w.sleepSecs / 3600 : null
+            )}
+            tone="recovery"
+            unit="h"
+            decimals={1}
+          />
 
-      <BaselineTrendCard
-        endDate={daysAgo(0)}
-        locale={locale}
-        title={m.trends.sleepDuration}
-        values={fillDailyGaps(wellness, 90, (w) =>
-          w.sleepSecs != null ? w.sleepSecs / 3600 : null
-        )}
-        band={ownBaselineBand(wellness, (w) =>
-          w.sleepSecs != null ? w.sleepSecs / 3600 : null
-        )}
-        tone="recovery"
-        unit="h"
-        decimals={1}
-      />
+          {wellness.some((w) => w.sleepScore != null) && (
+            <BaselineTrendCard
+              endDate={daysAgo(0)}
+              locale={locale}
+              title={m.trends.sleepScore}
+              values={fillDailyGaps(wellness, 90, (w) => w.sleepScore)}
+              band={ownBaselineBand(wellness, (w) => w.sleepScore)}
+              tone="recovery"
+              unit=""
+            />
+          )}
 
-      {wellness.some((w) => w.sleepScore != null) && (
-        <BaselineTrendCard
-          endDate={daysAgo(0)}
-          locale={locale}
-          title={m.trends.sleepScore}
-          values={fillDailyGaps(wellness, 90, (w) => w.sleepScore)}
-          band={ownBaselineBand(wellness, (w) => w.sleepScore)}
-          tone="recovery"
-          unit=""
-        />
-      )}
+          <BodyBatteryCurve
+            current={batteryFigure}
+            points={battery.points}
+            tags={battery.tags}
+            checkpoints={battery.checkpoints}
+          />
 
-      <BodyBatteryCurve
-        current={batteryFigure}
-        points={battery.points}
-        tags={battery.tags}
-        checkpoints={battery.checkpoints}
-      />
-
-      {wellness.every((w) => w.sleepSecs == null) && (
-        <EmptyState icon={Moon} message={m.noSleepData} />
-      )}
+          {wellness.every((w) => w.sleepSecs == null) && (
+            <EmptyState icon={Moon} message={m.noSleepData} />
+          )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -787,7 +799,7 @@ async function JournalTab({
   });
 
   return (
-    <div className="pb-10">
+    <div className="pb-10 xl:max-w-3xl">
       <CorrelationRows locale={locale} insights={insights} />
 
       {/* The check-in itself becomes bottom-sheet 1h in step 6. Until then
@@ -878,7 +890,7 @@ async function LabsTab({ userId }: { userId: string }) {
       : Figure.available(bioAgeResult, "high");
 
   return (
-    <div className="space-y-4 pb-10">
+    <div className="space-y-4 pb-10 xl:max-w-3xl">
       <LabsHeadline
         locale={locale}
         bioAge={bioAge}

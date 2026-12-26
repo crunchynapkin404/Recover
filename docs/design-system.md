@@ -155,6 +155,15 @@ px-6 py-2`) rather than wrapping. A filter that is a labelled `nav` but does
   a pseudo-element, so it is 44px tall for real (`h-11`), and so are the
   buttons that sit in a row with one. Inline links in running text are exempt.
 
+## Desktop
+
+Phone first. From `lg` the sidebar replaces the tab bar and the page is one
+reading column (`lg:max-w-3xl`). A page with more to show passes `wide` to
+`AppShell` and lays out in columns from `xl` (Train, Body; Today has its own
+grid). Columns are added with `xl:grid` around content that stays in phone
+order in the DOM, so nothing is rendered twice and the phone layout cannot
+drift. Content with nothing to put beside it keeps `xl:max-w-3xl`.
+
 ## Charts
 
 Charts stay hand-rolled, server-rendered SVG. `ChartReadout`

@@ -270,64 +270,67 @@ export async function FitnessTab({
 
       <FitnessTiles tiles={tiles} locale={locale} />
 
-      <div className="mb-8">
-        <SeasonTimelineCard data={seasonPoints} locale={locale} />
+      {/* Desktop (xl): two columns of cards. One column in this order below. */}
+      <div className="xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-4">
+        <div className="mb-8">
+          <SeasonTimelineCard data={seasonPoints} locale={locale} />
+        </div>
+
+        {hasLoadSeries ? (
+          <section className="glass mb-4 rounded-[18px] p-4">
+            {/* showStats off: the tiles above already carry CTL/ATL/TSB. */}
+            <PmcChart
+              showStats={false}
+              locale={locale}
+              wellness={dailyMetrics.map((w) => ({
+                date: w.date,
+                ctl: w.ctl,
+                atl: w.atl,
+              }))}
+            />
+            <ul className="mt-3 flex items-center gap-4 border-t border-hairline pt-3">
+              {[
+                { label: "CTL", dot: "bg-chart-1" },
+                { label: "ATL", dot: "bg-chart-5" },
+                { label: "TSB", dot: "bg-chart-2" },
+              ].map((l) => (
+                <li
+                  key={l.label}
+                  className="flex items-center gap-1.5 text-label font-bold uppercase tracking-wider text-ink-muted"
+                >
+                  <span
+                    aria-hidden
+                    className={`h-0.5 w-4 rounded-full ${l.dot}`}
+                  />
+                  {l.label}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : (
+          // Rendered bare, not inside the `.glass` section above: EmptyState's
+          // own root is `.glass` (C2, whole-branch review 2 2026-08-13), and
+          // nesting it inside another `.glass` wrapper stacks two translucent
+          // fills and two blurs into an undeclared compositing ground. Matches
+          // how the other four Train call sites of EmptyState already render —
+          // bare, in a plain div or a fragment.
+          <div className="mb-4">
+            <EmptyState icon={LineChart} message={m.noLoadData} />
+          </div>
+        )}
+
+        {weekly.some((w) => w.load > 0) && (
+          <div className="mb-4">
+            <WeeklyLoadBars data={weekly} locale={locale} />
+          </div>
+        )}
+
+        {fitnessStats.length > 0 && (
+          <div className="glass mb-10 rounded-[18px] p-4">
+            <FitnessStatsRow stats={fitnessStats} />
+          </div>
+        )}
       </div>
-
-      {hasLoadSeries ? (
-        <section className="glass mb-4 rounded-[18px] p-4">
-          {/* showStats off: the tiles above already carry CTL/ATL/TSB. */}
-          <PmcChart
-            showStats={false}
-            locale={locale}
-            wellness={dailyMetrics.map((w) => ({
-              date: w.date,
-              ctl: w.ctl,
-              atl: w.atl,
-            }))}
-          />
-          <ul className="mt-3 flex items-center gap-4 border-t border-hairline pt-3">
-            {[
-              { label: "CTL", dot: "bg-chart-1" },
-              { label: "ATL", dot: "bg-chart-5" },
-              { label: "TSB", dot: "bg-chart-2" },
-            ].map((l) => (
-              <li
-                key={l.label}
-                className="flex items-center gap-1.5 text-label font-bold uppercase tracking-wider text-ink-muted"
-              >
-                <span
-                  aria-hidden
-                  className={`h-0.5 w-4 rounded-full ${l.dot}`}
-                />
-                {l.label}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : (
-        // Rendered bare, not inside the `.glass` section above: EmptyState's
-        // own root is `.glass` (C2, whole-branch review 2 2026-08-13), and
-        // nesting it inside another `.glass` wrapper stacks two translucent
-        // fills and two blurs into an undeclared compositing ground. Matches
-        // how the other four Train call sites of EmptyState already render —
-        // bare, in a plain div or a fragment.
-        <div className="mb-4">
-          <EmptyState icon={LineChart} message={m.noLoadData} />
-        </div>
-      )}
-
-      {weekly.some((w) => w.load > 0) && (
-        <div className="mb-4">
-          <WeeklyLoadBars data={weekly} locale={locale} />
-        </div>
-      )}
-
-      {fitnessStats.length > 0 && (
-        <div className="glass mb-10 rounded-[18px] p-4">
-          <FitnessStatsRow stats={fitnessStats} />
-        </div>
-      )}
 
       {!hasLoadSeries && fitnessStats.length === 0 && (
         <div className="mb-10">
