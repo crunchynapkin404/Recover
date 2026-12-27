@@ -1,5 +1,62 @@
 # Changelog
 
+## v0.144.0 — 2026-12-27 — Your own clock
+
+Two things finish here: Dutch reaches the last text on the athlete's screens,
+and every athlete gets their own timezone.
+
+### What you will notice
+
+- **Settings ▸ App ▸ Timezone.** Choose the server's zone, any zone by name,
+  or, with one button, the zone of the device in your hand. Which day is
+  "today", where a week starts, when the morning sync, brief and push arrive,
+  and the quiet hours of the activity and wellness polls all follow it. **Until
+  you choose, nothing changes:** you keep the server's zone.
+- **The planner's text is Dutch too.** The reasons under "What changed & why"
+  and "Why this week", the line under today's session and the description
+  under a planned session are translated when shown. Rows already stored are
+  covered.
+- **The morning brief, the reviews and the debriefs follow the app's
+  language.** With the coach's language on Automatic they had no message to
+  mirror and came out English on a Dutch app. In the chat the coach still
+  answers in the language you write in, and a language chosen under Settings ▸
+  AI & Coach still wins. Not yet tried against a live model in this release.
+- **Leftovers found by walking every Dutch screen:** the event-readiness card
+  under "Why this week", the day-shape chips and day parts on Body ▸ Sleep,
+  the tag names under Journal ▸ Correlations, the sport under each activity in
+  Train ▸ History, and planned-versus-target hours. The admin screens stay
+  English.
+- **The coach's activity list shows the right day.** A ride that started just
+  after midnight was reported on the day before when the server is east of
+  UTC.
+
+### Under the hood
+
+**One athlete, one "today".** `src/lib/timezone.ts` is the only place that
+turns an instant into a day, a weekday, an hour or a minute, always with the
+zone as an argument; `src/lib/user-timezone.ts` (server-only, because
+`timezone.ts` is also bundled for the browser) reads the athlete's zone from
+the new nullable `users.timezone` (migration 0051) and falls back to the
+server's. The engine, the scheduler, the connectors and the pages no longer
+read the process's clock: the 05:00 sync, the 09:00 backstop, the daily decay
+refresh and the poll windows are asked per athlete rather than once per tick.
+Whoop, Withings and Apple Health file a measurement under the day in the
+athlete's zone. `docs/TIMEZONES.md` has the rule for new code.
+
+**Activities are the exception, on purpose.** `start_date_local` is the
+athlete's wall clock as the provider reported it, stored as if it were server
+time, so it is always read back in the server's zone; `activityLocalYmd` and
+`activityLocalMinuteOfDay` are the one place that knows.
+
+**Stored text is translated at display.** `src/lib/i18n/reasons.ts` holds one
+pattern per planner template; `tests/reasons-guard.test.ts` fails when a new
+or reworded planner sentence has no Dutch form. The interface language is
+remembered in `llm_settings.ui_locale` (migration 0050) for writing that
+happens without a request.
+
+Both migrations add one nullable column, so the previous image keeps working
+against the migrated database.
+
 ## v0.143.0 — 2026-12-26 — Two languages
 
 The first release after the December audits. It was first cut as "Caught up"
