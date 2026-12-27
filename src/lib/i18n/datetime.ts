@@ -96,26 +96,38 @@ export function formatMonthYear(
   return dtf(locale, { month: "long", year: "numeric" }).format(asDate(value));
 }
 
-/** "13:18" in both languages — a 24-hour clock, always two-digit. */
+/**
+ * "13:18" in both languages — a 24-hour clock, always two-digit.
+ *
+ * `timeZone` is for an instant shown by a server component, which otherwise
+ * reads the server's clock: pass the athlete's zone. A client component can
+ * leave it out and show the reader's own.
+ */
 export function formatTime(
   value: DateInput,
-  locale: Locale = DEFAULT_LOCALE
+  locale: Locale = DEFAULT_LOCALE,
+  timeZone?: string
 ): string {
   return dtf(locale, {
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
+    ...(timeZone ? { timeZone } : {}),
   }).format(asDate(value));
 }
 
 /** "Dec 26, 13:18" · "26 dec 13:18" */
 export function formatDateTime(
   value: DateInput,
-  locale: Locale = DEFAULT_LOCALE
+  locale: Locale = DEFAULT_LOCALE,
+  timeZone?: string
 ): string {
   const d = asDate(value);
   const sep = locale === "en" ? ", " : " ";
-  return `${formatDay(d, locale)}${sep}${formatTime(d, locale)}`;
+  const day = timeZone
+    ? dtf(locale, { month: "short", day: "numeric", timeZone }).format(d)
+    : formatDay(d, locale);
+  return `${day}${sep}${formatTime(d, locale, timeZone)}`;
 }
 
 /** "Dec 26, 2026, 13:18" · "26 dec 2026 13:18" — when the year matters too. */

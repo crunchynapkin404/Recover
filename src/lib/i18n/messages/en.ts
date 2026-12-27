@@ -53,6 +53,14 @@ export const en = {
     en: "English",
     nl: "Nederlands",
   },
+  timezone: {
+    title: "Timezone",
+    description:
+      "Decides which day is today and when your morning brief arrives. Change it when you move or travel for a while.",
+    choose: "Your timezone",
+    server: (zone: string) => `Same as the server (${zone})`,
+    useDevice: (zone: string) => `Use this device's: ${zone}`,
+  },
   today: {
     sleepDebtWord: "debt",
     greeting: {

@@ -1,12 +1,12 @@
 # Timezones
 
-**Recover has one timezone today: the server's.** The container's `TZ` (set in
-`docker-compose.yml`) is the athlete's wall clock. That is correct for one
-athlete, or for several in the same zone, and wrong for anyone else.
+**Each athlete has a timezone.** It is the zone stored on their user row
+(Settings ▸ App ▸ Timezone), or the server's when none is stored. The
+container's `TZ` (set in `docker-compose.yml`) is therefore the default, not
+the rule.
 
-This page says what is in place, what is not, and the order in which a
-per-user timezone can be introduced without showing an athlete two different
-"todays".
+This page says what is in place and how it got there, so that new code keeps
+one athlete on one "today".
 
 ## What is in place
 
@@ -53,24 +53,22 @@ followed by a getter. Changing the server's `TZ` after activities are stored
 still moves every stored `start_date_local`; that was true before this module
 and is why `TZ` should not be changed on a running instance.
 
-## What is not
+## The rule for new code
 
-The engine still reads the server's local clock directly — `getDay()`,
-`getHours()`, `setDate()` on a `new Date()` — in roughly eighty files: week
-boundaries, the scheduler's 05:00 and 09:00 slots, the Today state, sleep
-times, the weekly review window. Those agree with `timezone.ts` only because
-both resolve to the server's zone.
+Never read the process's clock for an athlete: no `getDay()`, `getHours()`,
+`setHours()` on a `new Date()`, and no `toISOString().slice(0, 10)` for
+"today". Ask `getUserTimezone(userId)` (`src/lib/user-timezone.ts`) and use the
+helpers in `src/lib/timezone.ts`. A stored zone that only some code honours
+would roll the dashboard over at one midnight and the plan at another.
 
-**Do not add a per-user timezone setting until they go through this module.**
-A stored zone that only some code honours is worse than none: the dashboard
-would roll over at one midnight and the plan at another.
-
-The Today, Body and Train pages take "today" and their look-back windows
-from this module (they used the UTC date until v0.143.0). Their remaining
-local getters — the start of today in Train ▸ History, the season's Monday in
-Train ▸ Fitness, the clock positions on Body ▸ Sleep — are part of step 1.
+Two things may still use an instant directly: a look-back window ("the last
+42 days" as `now - 42 days`), and arithmetic on a day string through UTC,
+which is clock-free.
 
 ## The order
+
+This is the order the per-user zone was introduced in. All four steps are
+done.
 
 1. **Pure functions first.** Most engine functions already take `now: Date`.
    Give them the zone as well and replace local getters with helpers from
@@ -88,9 +86,10 @@ Train ▸ Fitness, the clock positions on Body ▸ Sleep — are part of step 1.
    image rollback stays safe — read by `getUserTimezone`, falling back to the
    server's zone. **Done:** migration 0051; `getUserTimezone` (`src/lib/user-timezone.ts`, server-only) reads it
    (remembered for a minute per process), `setUserTimezone` writes it and
-   refuses a name that is not a zone. Nothing sets it yet.
-4. **The setting.** Only now a field in Settings, defaulting to the browser's
-   zone at sign-up.
+   refuses a name that is not a zone.
+4. **The setting.** A card in Settings ▸ App: the server's zone, any zone
+   by name, or the zone of the device in hand. **Done.** Not done: taking the
+   browser's zone at sign-up.
 
 Display is separate from all of this: formatting a stored instant for a
 reader is the display layer's job and may use the reader's zone at any time.
