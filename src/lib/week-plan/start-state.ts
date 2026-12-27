@@ -1,4 +1,4 @@
-import { serverTimezone, ymdInZone } from "@/lib/timezone";
+import { getUserTimezone, serverTimezone, ymdInZone } from "@/lib/timezone";
 import { and, desc, eq, gte, ne } from "drizzle-orm";
 import { canonicalSport } from "@/lib/canonical-sport";
 import { db, schema } from "@/lib/db";
@@ -174,8 +174,9 @@ export async function resolveStartStateForUser(args: {
   constraints?: unknown;
   asOf?: Date;
 }): Promise<StartStateSnapshot> {
+  const timeZone = await getUserTimezone(args.userId);
   const asOf = args.asOf ?? new Date();
-  const todayYmd = ymd(asOf);
+  const todayYmd = ymd(asOf, timeZone);
 
   const persisted = pickPersisted(args.constraints ?? null);
 

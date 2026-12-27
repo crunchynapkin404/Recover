@@ -4,6 +4,7 @@
  * longest recent session in the race's own sport.
  */
 import {
+  getUserTimezone,
   mondayOfYmd,
   serverTimezone,
   startOfDayInZone,
@@ -163,6 +164,7 @@ export async function assembleVolumeInputs(
   userId: string,
   now: Date
 ): Promise<VolumeInputsResult> {
+  const timeZone = await getUserTimezone(userId);
   const weeks = LEVEL_CONSTANTS.PEAK_WINDOW_WEEKS;
   const floor = new Date(now);
   floor.setDate(floor.getDate() - weeks * 7);
@@ -186,7 +188,7 @@ export async function assembleVolumeInputs(
       db.query.wellnessDaily.findMany({
         where: and(
           eq(schema.wellnessDaily.userId, userId),
-          gte(schema.wellnessDaily.date, localYmd(floor))
+          gte(schema.wellnessDaily.date, localYmd(floor, timeZone))
         ),
         orderBy: desc(schema.wellnessDaily.date),
       }),
@@ -198,7 +200,7 @@ export async function assembleVolumeInputs(
       db.query.dailyMetrics.findMany({
         where: and(
           eq(schema.dailyMetrics.userId, userId),
-          gte(schema.dailyMetrics.date, localYmd(floor))
+          gte(schema.dailyMetrics.date, localYmd(floor, timeZone))
         ),
         orderBy: desc(schema.dailyMetrics.date),
       }),
@@ -215,7 +217,7 @@ export async function assembleVolumeInputs(
           // this guard, sorted-by-date-ascending would let that stale race
           // outrank the real next race. Same convention as nextUpcomingRace
           // in race/service.ts.
-          gte(schema.races.date, localYmd(now))
+          gte(schema.races.date, localYmd(now, timeZone))
         ),
       }),
       db.query.activities.findMany({
@@ -241,7 +243,7 @@ export async function assembleVolumeInputs(
   // though Recover's native engine has computed a real CTL for them all
   // along (metrics.ts:43-45).
   const ctlBuckets = new Array<number>(weeks).fill(0);
-  const thisWeek = weekStartOf(now);
+  const thisWeek = weekStartOf(now, timeZone);
   for (const w of dailyMetrics) {
     if (w.ctl == null) continue;
     // w.date is a YYYY-MM-DD string; bare `new Date()` parses it as UTC

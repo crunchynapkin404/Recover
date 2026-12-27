@@ -1,6 +1,11 @@
 // src/lib/race/service.ts — race CRUD. Pure race math lives in taper.ts /
 // forecast.ts; this layer only touches the DB.
-import { serverTimezone, shiftYmd, ymdInZone } from "@/lib/timezone";
+import {
+  getUserTimezone,
+  serverTimezone,
+  shiftYmd,
+  ymdInZone,
+} from "@/lib/timezone";
 import {
   and,
   asc,
@@ -145,7 +150,8 @@ export async function createRace(
   input: RaceInput,
   now = new Date()
 ): Promise<{ race: RaceRow } | { error: "past_date" }> {
-  if (input.date < localYmd(now)) return { error: "past_date" };
+  const timeZone = await getUserTimezone(userId);
+  if (input.date < localYmd(now, timeZone)) return { error: "past_date" };
   const [race] = await db
     .insert(schema.races)
     .values({
@@ -181,11 +187,16 @@ export async function updateRace(
   patch: Partial<RaceInput> & { status?: RaceStatus },
   now = new Date()
 ): Promise<RaceRow | { error: "not_found" | "past_date" }> {
+  const timeZone = await getUserTimezone(userId);
   const existing = await db.query.races.findFirst({
     where: and(eq(schema.races.id, id), eq(schema.races.userId, userId)),
   });
   if (!existing) return { error: "not_found" };
-  if (patch.date && patch.date !== existing.date && patch.date < localYmd(now))
+  if (
+    patch.date &&
+    patch.date !== existing.date &&
+    patch.date < localYmd(now, timeZone)
+  )
     return { error: "past_date" };
   const [row] = await db
     .update(schema.races)
@@ -220,11 +231,12 @@ export async function nextUpcomingRace(
   userId: string,
   now = new Date()
 ): Promise<RaceRow | null> {
+  const timeZone = await getUserTimezone(userId);
   const row = await db.query.races.findFirst({
     where: and(
       eq(schema.races.userId, userId),
       eq(schema.races.status, "upcoming"),
-      gte(schema.races.date, localYmd(now))
+      gte(schema.races.date, localYmd(now, timeZone))
     ),
     // Same-date ties resolve to the race created first — the
     // earliest-committed intent (see Task 11: implicit A-race creation
@@ -311,6 +323,7 @@ export async function assembleForecastInputs(
   now = new Date(),
   preloadedWeek?: OpenWeekPlan | null
 ): Promise<AssembledForecast | null> {
+  const timeZone = await getUserTimezone(userId);
   const week =
     preloadedWeek !== undefined
       ? preloadedWeek
@@ -328,7 +341,7 @@ export async function assembleForecastInputs(
   });
   if (!plan) return null;
 
-  const today = localYmd(now);
+  const today = localYmd(now, timeZone);
   const metric = await db.query.dailyMetrics.findFirst({
     where: eq(schema.dailyMetrics.userId, userId),
     orderBy: desc(schema.dailyMetrics.date),
@@ -496,6 +509,7 @@ export async function pacingAnchors(
   ftpSource: FtpSource;
   runPaceAthleteSet: boolean;
 }> {
+  const timeZone = await getUserTimezone(userId);
   const prefs = await db.query.bodyPrefs.findFirst({
     where: eq(schema.bodyPrefs.userId, userId),
   });
@@ -504,7 +518,9 @@ export async function pacingAnchors(
   const latest = await db.query.wellnessDaily.findMany({
     where: and(
       eq(schema.wellnessDaily.userId, userId),
-      ...(asOf ? [lte(schema.wellnessDaily.date, localYmd(asOf))] : [])
+      ...(asOf
+        ? [lte(schema.wellnessDaily.date, localYmd(asOf, timeZone))]
+        : [])
     ),
     orderBy: [desc(schema.wellnessDaily.date)],
     limit: 60,

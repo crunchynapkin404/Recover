@@ -8,7 +8,7 @@
  * Called after each activity poll, after each daily sync (post-sync chain),
  * and after a manual activity log. Never throws to callers.
  */
-import { serverTimezone, ymdInZone } from "@/lib/timezone";
+import { getUserTimezone, serverTimezone, ymdInZone } from "@/lib/timezone";
 import { and, asc, eq, gte, isNull, ne } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { logger } from "@/lib/logger";
@@ -165,8 +165,9 @@ export async function runDebriefLifecycle(
   userId: string,
   opts?: { now?: Date; llm?: (prompt: string) => Promise<string> }
 ): Promise<void> {
+  const timeZone = await getUserTimezone(userId);
   const now = opts?.now ?? new Date();
-  const today = localYmd(now);
+  const today = localYmd(now, timeZone);
 
   try {
     // Kill switch — checked once, up front, before any lifecycle step runs.

@@ -1,7 +1,12 @@
 // v0.20 weekly availability prompt: nudge the athlete to confirm their week's
 // training time, and stop nagging once they have (or once it's too late for
 // the nudge to be useful).
-import { serverTimezone, shiftYmd, ymdInZone } from "@/lib/timezone";
+import {
+  getUserTimezone,
+  serverTimezone,
+  shiftYmd,
+  ymdInZone,
+} from "@/lib/timezone";
 import { and, eq, inArray } from "drizzle-orm";
 import { getOpenWeekPlan } from "./service";
 import { db, schema } from "@/lib/db";
@@ -109,6 +114,7 @@ export async function promptAvailability(
   userId: string,
   now = new Date()
 ): Promise<"sent" | "skipped"> {
+  const timeZone = await getUserTimezone(userId);
   const week = await getOpenWeekPlan(userId);
   if (!week) return "skipped";
   if (
@@ -116,7 +122,7 @@ export async function promptAvailability(
       confirmedAt: week.availabilityConfirmedAt,
       promptedAt: week.availabilityPromptedAt,
       weekStart: week.weekStart,
-      today: localYmd(now),
+      today: localYmd(now, timeZone),
     })
   ) {
     return "skipped";
@@ -162,12 +168,11 @@ export async function promptNextWeekAvailability(
   userId: string,
   now = new Date()
 ): Promise<"sent" | "skipped"> {
+  const timeZone = await getUserTimezone(userId);
   const week = await getOpenWeekPlan(userId);
   if (!week) return "skipped";
 
-  const nextWeekStart = localYmd(
-    new Date(new Date(week.weekStart + "T00:00:00").getTime() + 7 * 86_400_000)
-  );
+  const nextWeekStart = shiftYmd(week.weekStart, 7);
   const dates = datesOfWeek(nextWeekStart);
   const overrides = await db.query.availabilityOverrides.findMany({
     where: and(
@@ -182,7 +187,7 @@ export async function promptNextWeekAvailability(
       overriddenDates: overrides.length,
       promptedAt: week.nextWeekPromptedAt,
       nextWeekStart,
-      today: localYmd(now),
+      today: localYmd(now, timeZone),
     })
   ) {
     return "skipped";

@@ -2,7 +2,7 @@
 // race, and post one honest coach-thread comparison of plan vs execution.
 // Strava firewall: a Strava result is LINKED (bookkeeping) but its stats
 // never enter the narrative (Nov 2024 API agreement).
-import { serverTimezone, ymdInZone } from "@/lib/timezone";
+import { getUserTimezone, serverTimezone, ymdInZone } from "@/lib/timezone";
 import {
   and,
   asc,
@@ -166,8 +166,9 @@ export async function runRaceDebriefs(
   userId: string,
   opts?: { now?: Date; llm?: (prompt: string) => Promise<string> }
 ): Promise<"posted" | "skipped"> {
+  const timeZone = await getUserTimezone(userId);
   const now = opts?.now ?? new Date();
-  const today = localYmd(now);
+  const today = localYmd(now, timeZone);
 
   const due = await db.query.races.findMany({
     where: and(

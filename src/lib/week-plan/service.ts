@@ -2,6 +2,7 @@
 // All plan logic lives in the pure engines (materialize.ts / adapt-day.ts);
 // this layer only loads state, runs an engine, and persists the result.
 import {
+  getUserTimezone,
   mondayOfYmd,
   serverTimezone,
   shiftYmd,
@@ -234,9 +235,10 @@ export async function getCurrentWeekPlan(
   userId: string,
   now = new Date()
 ): Promise<OpenWeekPlan | null> {
+  const timeZone = await getUserTimezone(userId);
   const week = await getOpenWeekPlan(userId);
   if (!week) return null;
-  return week.weekStart === mondayOf(now) ? week : null;
+  return week.weekStart === mondayOf(now, timeZone) ? week : null;
 }
 
 export async function listAdjustments(
@@ -294,10 +296,11 @@ export async function rolloverWeekPlan(
   userId: string,
   now = new Date()
 ): Promise<"rolled" | "skipped"> {
+  const timeZone = await getUserTimezone(userId);
   const plan = await getActivePlan(userId);
   if (!plan) return "skipped";
 
-  const weekStart = mondayOf(now);
+  const weekStart = mondayOf(now, timeZone);
   const existing = await db.query.weekPlans.findFirst({
     where: and(
       eq(schema.weekPlans.userId, userId),
@@ -388,7 +391,7 @@ export async function rolloverWeekPlan(
       .set({ constraints: { ...current, reentryStage: nextStage } })
       .where(eq(schema.trainingPlans.id, plan.id));
   }
-  const today = localYmd(now);
+  const today = localYmd(now, timeZone);
   const dates = Array.from({ length: 7 }, (_, i) => addDaysYmd(weekStart, i));
   const resolved = await resolveWeek(userId, dates);
   // Days already behind us have no availability: a mid-week start must not
@@ -525,9 +528,10 @@ export async function runDailyAdaptation(
   userId: string,
   now = new Date()
 ): Promise<"adapted" | "skipped"> {
+  const timeZone = await getUserTimezone(userId);
   const week = await getOpenWeekPlan(userId);
   if (!week) return "skipped";
-  const today = localYmd(now);
+  const today = localYmd(now, timeZone);
   if (!week.days.some((d) => d.date === today)) return "skipped";
 
   // Did YESTERDAY's planned session happen? This is a different question
@@ -703,6 +707,7 @@ export async function applyAvailability(
   userId: string,
   blocksPerDay: AvailabilityBlock[][]
 ): Promise<"applied" | "no_open_week"> {
+  const timeZone = await getUserTimezone(userId);
   const week = await getOpenWeekPlan(userId);
   if (!week || blocksPerDay.length !== 7) return "no_open_week";
 
@@ -754,7 +759,7 @@ export async function applyAvailability(
     taperFraction,
     targetHours,
     queenStageHours,
-    today: localYmd(now),
+    today: localYmd(now, timeZone),
   });
 
   // replanWeek keeps completed/missed days exactly as they are — no need to
@@ -767,7 +772,7 @@ export async function applyAvailability(
       days: week.days,
     },
     resolved,
-    localYmd(now),
+    localYmd(now, timeZone),
     fill
   );
 
@@ -783,7 +788,7 @@ export async function applyAvailability(
     })
     .where(eq(schema.weekPlans.id, week.id));
 
-  const today = localYmd(now);
+  const today = localYmd(now, timeZone);
   await saveAdjustments(week.id, [
     ...r.adjustments,
     {
