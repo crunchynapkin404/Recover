@@ -31,6 +31,7 @@ Prod's running image digest, recorded whenever it changes:
 
 | Date       | Version  | Digest                                                                    | Soaked?                             |
 | ---------- | -------- | ------------------------------------------------------------------------- | ----------------------------------- |
+| 2026-12-27 | v0.144.0 | `sha256:f2b7ac0354315df9d391db6edc80929afc9cc39266105568c50edf1b07344d6a` | **yes**                             |
 | 2026-12-26 | v0.143.0 | `sha256:40523a52c3bf0a18c0051704c8d9ba4f9475d9ae07b6e16669378fdd819272b8` | **yes**                             |
 | 2026-11-01 | v0.142.0 | `sha256:8dffcfed25a1dd50df8dfc49588041d049194d5689819fab618001ba9592394e` | **yes**                             |
 | 2026-10-30 | v0.141.0 | `sha256:bef909e98ae16be5e0ff43a37fc6040be464e60b37ab15b21a4caf8f163a3c52` | **yes**                             |
