@@ -2,6 +2,7 @@
 // race, and post one honest coach-thread comparison of plan vs execution.
 // Strava firewall: a Strava result is LINKED (bookkeeping) but its stats
 // never enter the narrative (Nov 2024 API agreement).
+import { serverTimezone, ymdInZone } from "@/lib/timezone";
 import {
   and,
   asc,
@@ -45,8 +46,8 @@ export const DEBRIEF_NO_DATA_HOURS = 48;
  * fail) together. */
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-function localYmd(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function localYmd(d: Date, timeZone: string = serverTimezone()): string {
+  return ymdInZone(d, timeZone);
 }
 
 /**

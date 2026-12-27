@@ -1,6 +1,7 @@
 // v0.20 weekly availability prompt: nudge the athlete to confirm their week's
 // training time, and stop nagging once they have (or once it's too late for
 // the nudge to be useful).
+import { serverTimezone, shiftYmd, ymdInZone } from "@/lib/timezone";
 import { and, eq, inArray } from "drizzle-orm";
 import { getOpenWeekPlan } from "./service";
 import { db, schema } from "@/lib/db";
@@ -18,8 +19,8 @@ function daysBetween(from: string, to: string): number {
   );
 }
 
-function localYmd(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function localYmd(d: Date, timeZone: string = serverTimezone()): string {
+  return ymdInZone(d, timeZone);
 }
 
 /**
@@ -141,12 +142,7 @@ export async function promptAvailability(
 
 /** The seven dates of the week starting `weekStart`, as local calendar days. */
 function datesOfWeek(weekStart: string): string[] {
-  const start = new Date(weekStart + "T00:00:00");
-  return Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(start);
-    d.setDate(d.getDate() + i);
-    return localYmd(d);
-  });
+  return Array.from({ length: 7 }, (_, i) => shiftYmd(weekStart, i));
 }
 
 /**

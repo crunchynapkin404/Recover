@@ -1,3 +1,4 @@
+import { weekdayOfYmd } from "@/lib/timezone";
 import { and, eq, gte, isNotNull, ne, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { AUTO_TAGS, addDaysYmd, deriveAutoTags, localYmd } from "./auto-tags";
@@ -59,7 +60,7 @@ function splitTag(tag: string): { emoji: string; behavior: string } {
 }
 
 function isWeekend(ymd: string): boolean {
-  const dow = new Date(`${ymd}T00:00:00`).getDay();
+  const dow = weekdayOfYmd(ymd);
   return dow === 0 || dow === 6;
 }
 

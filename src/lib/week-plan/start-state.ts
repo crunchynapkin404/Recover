@@ -1,3 +1,4 @@
+import { serverTimezone, ymdInZone } from "@/lib/timezone";
 import { and, desc, eq, gte, ne } from "drizzle-orm";
 import { canonicalSport } from "@/lib/canonical-sport";
 import { db, schema } from "@/lib/db";
@@ -39,11 +40,8 @@ function round1(v: number): number {
   return Math.round(v * 10) / 10;
 }
 
-function ymd(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+function ymd(d: Date, timeZone: string = serverTimezone()): string {
+  return ymdInZone(d, timeZone);
 }
 
 function sportDisciplineSet(sport: PlanSport): Set<string> {

@@ -2,6 +2,7 @@
 // FORM component only (TSB): HRV and RHR cannot be forecast, and calling
 // this a projected readiness score would be fabrication (spec, Principle).
 // Reuses the exact EMA recurrence of the honest load engine.
+import { shiftYmd } from "@/lib/timezone";
 import { advanceLoadEma } from "@/lib/training-load";
 import { formScore, FORM_BAND_THRESHOLDS } from "@/lib/readiness";
 
@@ -57,9 +58,7 @@ function round1(v: number): number {
 }
 
 function addDays(ymd: string, n: number): string {
-  const d = new Date(ymd + "T00:00:00");
-  d.setDate(d.getDate() + n);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return shiftYmd(ymd, n);
 }
 
 /** TSB → the readiness engine's form component → its band thresholds. */

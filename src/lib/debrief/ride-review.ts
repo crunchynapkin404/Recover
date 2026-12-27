@@ -9,6 +9,7 @@
  * filing (remember_fact during generation) happens outside the transaction —
  * a duplicate memory on retry is acceptable; a duplicate review is not.
  */
+import { serverTimezone, ymdInZone } from "@/lib/timezone";
 import { and, eq } from "drizzle-orm";
 import { generateText, stepCountIs } from "ai";
 import { db, schema } from "@/lib/db";
@@ -60,8 +61,8 @@ function summarizeReview(text: string): string {
   return firstSentence.slice(0, SUMMARY_MAX_CHARS - 1).trimEnd() + "…";
 }
 
-function localYmd(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function localYmd(d: Date, timeZone: string = serverTimezone()): string {
+  return ymdInZone(d, timeZone);
 }
 
 type ActivityRow = typeof schema.activities.$inferSelect;

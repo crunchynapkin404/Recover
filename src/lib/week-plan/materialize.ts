@@ -1,3 +1,4 @@
+import { shiftYmd } from "@/lib/timezone";
 import {
   generateWorkouts,
   withPurpose,
@@ -181,11 +182,7 @@ export interface MaterializeResult {
 }
 
 function addDays(ymd: string, n: number): string {
-  const d = new Date(ymd + "T00:00:00");
-  d.setDate(d.getDate() + n);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
-    d.getDate()
-  ).padStart(2, "0")}`;
+  return shiftYmd(ymd, n);
 }
 
 // taper.ts has an identical private helper; not exported there, so this

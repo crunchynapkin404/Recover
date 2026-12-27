@@ -1,3 +1,5 @@
+import { weekdayOfYmd } from "@/lib/timezone";
+
 /**
  * Sleep intelligence engine (v0.12) — pure functions, no db, no I/O.
  *
@@ -185,7 +187,7 @@ export function chronotype(nights: SleepNight[]): Chronotype | null {
   const freeDay: number[] = [];
   for (const { mid, date } of withMid) {
     // Wake date's day-of-week: Sat(6)/Sun(0) wakes are free days.
-    const dow = new Date(`${date}T00:00:00`).getDay();
+    const dow = weekdayOfYmd(date);
     if (dow === 0 || dow === 6) freeDay.push(mid);
     else weekday.push(mid);
   }

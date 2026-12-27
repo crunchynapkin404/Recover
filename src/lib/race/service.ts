@@ -1,5 +1,6 @@
 // src/lib/race/service.ts — race CRUD. Pure race math lives in taper.ts /
 // forecast.ts; this layer only touches the DB.
+import { serverTimezone, shiftYmd, ymdInZone } from "@/lib/timezone";
 import {
   and,
   asc,
@@ -135,8 +136,8 @@ export interface RaceInput {
   status?: RaceStatus;
 }
 
-function localYmd(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function localYmd(d: Date, timeZone: string = serverTimezone()): string {
+  return ymdInZone(d, timeZone);
 }
 
 export async function createRace(
@@ -236,9 +237,7 @@ export async function nextUpcomingRace(
 const PRIORITY_ORDER: Record<string, number> = { A: 0, B: 1, C: 2 };
 
 function addDaysYmd(ymd: string, n: number): string {
-  const d = new Date(ymd + "T00:00:00");
-  d.setDate(d.getDate() + n);
-  return localYmd(d);
+  return shiftYmd(ymd, n);
 }
 
 /**

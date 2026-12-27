@@ -12,12 +12,13 @@
  * `startDateLocal` is nullable and not yet backfilled, and the athlete's
  * wall-clock day is the one their plan is written in.
  */
+import { serverTimezone, ymdInZone } from "@/lib/timezone";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { markDayDone } from "./service";
 
-function localYmd(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function localYmd(d: Date, timeZone: string = serverTimezone()): string {
+  return ymdInZone(d, timeZone);
 }
 
 /**
