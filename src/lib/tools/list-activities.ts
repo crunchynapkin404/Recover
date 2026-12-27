@@ -1,3 +1,5 @@
+import { activityLocalYmd } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 import { z } from "zod";
 import { and, eq, gte, desc, ne, sql } from "drizzle-orm";
 import * as schema from "@/lib/db/schema";
@@ -48,9 +50,10 @@ async function execute(args: z.infer<typeof parameters>, ctx: ToolContext) {
     limit: args.limit,
   });
 
+  const timeZone = await getUserTimezone(ctx.userId);
   return {
     activities: safe.map((a) => ({
-      date: (a.startDateLocal ?? a.startDate).toISOString().slice(0, 10),
+      date: activityLocalYmd(a, timeZone),
       sport: a.sport,
       name: a.name,
       duration_min: a.durationS != null ? +(a.durationS / 60).toFixed(0) : null,

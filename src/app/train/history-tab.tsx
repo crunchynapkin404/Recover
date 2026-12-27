@@ -53,29 +53,17 @@ export async function HistoryTab({
 
   const sports = [...new Set(allActivities.map((a) => a.sport))].sort();
 
-  const startOfToday = new Date();
-  startOfToday.setHours(0, 0, 0, 0);
-  const windowStart =
-    view === "today"
-      ? startOfToday
-      : view === "week"
-        ? new Date(daysAgo(7))
-        : new Date(`${month}-01T00:00:00`);
-  const windowEnd =
-    view === "month"
-      ? new Date(
-          new Date(`${month}-01T00:00:00`).getFullYear(),
-          new Date(`${month}-01T00:00:00`).getMonth() + 1,
-          1
-        )
-      : null;
+  // The window is a range of the athlete's calendar days, compared as day
+  // strings: an activity belongs to the day `activityLocalYmd` gives it.
+  const firstDay =
+    view === "today" ? daysAgo(0) : view === "week" ? daysAgo(7) : null;
 
   const sportActivities = sportFilter
     ? allActivities.filter((a) => a.sport === sportFilter)
     : allActivities;
   const activities = sportActivities.filter((a) => {
-    const local = a.startDateLocal ?? a.startDate;
-    return local >= windowStart && (windowEnd == null || local < windowEnd);
+    const day = activityLocalYmd(a, timeZone);
+    return firstDay != null ? day >= firstDay : day.startsWith(`${month}-`);
   });
 
   // Grouped by local day; the query already returns newest-first.

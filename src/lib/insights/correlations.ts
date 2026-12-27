@@ -1,3 +1,4 @@
+import { getUserTimezone } from "@/lib/user-timezone";
 import { weekdayOfYmd } from "@/lib/timezone";
 import { and, eq, gte, isNotNull, ne, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
@@ -274,8 +275,9 @@ export async function computeTagInsights(
   return correlateTags({
     manualTagsByDate: new Map(tagged.map((t) => [t.date, t.tags ?? []])),
     autoTagsByDate: deriveAutoTags(
-      acts.map((a) => ({ ...a, startDate: a.startDateLocal ?? a.startDate })),
-      { start, end }
+      acts,
+      { start, end },
+      await getUserTimezone(userId)
     ),
     readinessByDate: new Map(metrics.map((m) => [m.date, m.readiness!])),
   });

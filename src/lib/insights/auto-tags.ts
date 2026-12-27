@@ -1,4 +1,10 @@
-import { serverTimezone, shiftYmd, ymdInZone } from "@/lib/timezone";
+import {
+  activityLocalMinuteOfDay,
+  activityLocalYmd,
+  serverTimezone,
+  shiftYmd,
+  ymdInZone,
+} from "@/lib/timezone";
 import { percentile } from "./stats";
 
 /**
@@ -29,6 +35,8 @@ const LATE_FROM_HOUR = 19;
 
 export interface ActivityLite {
   startDate: Date;
+  /** The athlete's wall clock at the start; see activityLocalYmd. */
+  startDateLocal?: Date | null;
   durationS: number | null;
   load: number | null;
 }
@@ -43,11 +51,12 @@ export function addDaysYmd(ymd: string, n: number): string {
 
 export function deriveAutoTags(
   activities: ActivityLite[],
-  window: { start: string; end: string }
+  window: { start: string; end: string },
+  timeZone: string = serverTimezone()
 ): Map<string, string[]> {
   const byDay = new Map<string, ActivityLite[]>();
   for (const a of activities) {
-    const day = localYmd(a.startDate);
+    const day = activityLocalYmd(a, timeZone);
     if (day < window.start || day > window.end) continue;
     const list = byDay.get(day) ?? [];
     list.push(a);
@@ -77,9 +86,7 @@ export function deriveAutoTags(
         (a) => (a.durationS ?? 0) >= DOUBLE_MIN_SECS
       );
       if (longEnough.length >= 2) tags.push(AUTO_TAG_DOUBLE);
-      const hours = as.map(
-        (a) => a.startDate.getHours() + a.startDate.getMinutes() / 60
-      );
+      const hours = as.map((a) => activityLocalMinuteOfDay(a, timeZone) / 60);
       if (Math.min(...hours) < MORNING_BEFORE_HOUR) tags.push(AUTO_TAG_MORNING);
       if (Math.max(...hours) >= LATE_FROM_HOUR) tags.push(AUTO_TAG_LATE);
     }
