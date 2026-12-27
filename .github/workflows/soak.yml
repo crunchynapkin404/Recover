@@ -80,6 +80,16 @@ jobs:
           node-version: 22
       - run: npm ci
 
+      # Box 8 drives a browser, and playwright-core only finds the Chromium
+      # revision its own version names. Without this step the box kept whatever
+      # revision an earlier version had fetched, so a playwright-core bump made
+      # the capture fail (v0.143.0 took the bump to 1.66.1 back out for that
+      # reason). Fetching is a no-op when the revision is already there. The
+      # system libraries are not installed here: that needs root, and the box
+      # has had them since it first captured (CONTRIBUTING.md, "Install the browser").
+      - name: Install the Chromium this playwright-core version pins
+        run: npm run dev:browser-setup
+
       - name: Restore .env.rc from the box
         run: |
           set -euo pipefail
