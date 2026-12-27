@@ -8,7 +8,12 @@
  *
  * Quiet 23:00–06:00 server-local: the 05:00 full sync covers the night.
  */
-import { getUserTimezone, ymdInZone } from "@/lib/timezone";
+import {
+  getUserTimezone,
+  hourInZone,
+  serverTimezone,
+  ymdInZone,
+} from "@/lib/timezone";
 import { and, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { logger } from "@/lib/logger";
@@ -49,8 +54,11 @@ export type ActivityFetcher = (params: {
   endDate: Date;
 }) => Promise<IntervalsActivity[]>;
 
-export function pollWindowOpen(now: Date): boolean {
-  const h = now.getHours();
+export function pollWindowOpen(
+  now: Date,
+  timeZone: string = serverTimezone()
+): boolean {
+  const h = hourInZone(now, timeZone);
   return h >= POLL_QUIET_END_HOUR && h < POLL_QUIET_START_HOUR;
 }
 
@@ -76,7 +84,6 @@ export async function runActivityPolls(opts?: {
   userIds?: string[];
 }): Promise<number> {
   const now = opts?.now ?? new Date();
-  if (!pollWindowOpen(now)) return 0;
   const fetcher = opts?.fetcher ?? fetchActivities;
   const dueBefore = new Date(now.getTime() - POLL_INTERVAL_MIN * 60_000);
 
@@ -96,6 +103,9 @@ export async function runActivityPolls(opts?: {
 
   let polled = 0;
   for (const conn of conns) {
+    // The quiet hours are the athlete's own night, not the server's.
+    const timeZone = await getUserTimezone(conn.userId);
+    if (!pollWindowOpen(now, timeZone)) continue;
     const prefs = await db.query.notificationPrefs.findFirst({
       where: eq(schema.notificationPrefs.userId, conn.userId),
     });
@@ -121,10 +131,7 @@ export async function runActivityPolls(opts?: {
       if (list.length > 0) {
         await upsertIntervalsActivities(conn.userId, list);
         const { computeDailyMetrics } = await import("@/lib/metrics");
-        await computeDailyMetrics(
-          conn.userId,
-          ymdInZone(startDate, await getUserTimezone(conn.userId))
-        );
+        await computeDailyMetrics(conn.userId, ymdInZone(startDate, timeZone));
       }
       polled++;
       const { runDebriefLifecycle } = await import("@/lib/debrief/lifecycle");
