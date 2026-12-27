@@ -51,7 +51,7 @@ export const nl: Messages = {
       "Bepaalt welke dag vandaag is en wanneer je ochtendbrief komt. Pas hem aan als je verhuist of langer op reis bent.",
     choose: "Jouw tijdzone",
     server: (zone: string) => `Zelfde als de server (${zone})`,
-    useDevice: (zone: string) => `Zelfde als dit apparaat: ${zone}`,
+    useDevice: (zone: string) => `Dit apparaat: ${zone}`,
   },
   today: {
     sleepDebtWord: "tekort",
