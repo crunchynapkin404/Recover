@@ -11,15 +11,12 @@
  * A `daysAgo` built from local `setDate` and UTC formatting has the same
  * fault at the other end of its window.
  *
- * Everything here takes the zone as an argument. Today every caller passes
- * the server's zone, through `getUserTimezone`; that function is the one seam
- * a per-user timezone goes behind. It is deliberately the ONLY thing that
- * would change: nothing below reads the process's zone implicitly.
+ * Everything here takes the zone as an argument. Callers get it from
+ * `getUserTimezone`, which reads the athlete's stored zone and falls back to
+ * the server's. Nothing below reads the process's zone implicitly, with one
+ * documented exception: `activityLocalYmd` (see there).
  *
- * NOT YET PER-USER, and that is stated rather than implied. The engine still
- * reads local getters (`getDay()`, `getHours()`, `setDate()`) in some eighty
- * files. Storing a zone per user before those go through this module would
- * show one athlete two different "todays". docs/TIMEZONES.md has the order.
+ * docs/TIMEZONES.md has the history and what is left.
  */
 
 /** The zone the server process runs in (its TZ), as an IANA name. */
@@ -27,13 +24,67 @@ export function serverTimezone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
+/** Whether `timeZone` is an IANA zone this runtime can compute with. */
+export function isValidTimezone(timeZone: unknown): timeZone is string {
+  if (typeof timeZone !== "string" || timeZone.length === 0) return false;
+  try {
+    new Intl.DateTimeFormat("en-CA", { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// A request asks for the same athlete's zone many times and the scheduler asks
+// every tick, so the stored value is remembered briefly. `setUserTimezone`
+// clears its own entry; another process sees a change within the TTL.
+const ZONE_TTL_MS = 60_000;
+const zoneCache = new Map<string, { zone: string | null; at: number }>();
+
 /**
- * The zone to use for this athlete. One zone for everyone today — the
- * server's. Async and keyed by user so that callers do not change when it
- * starts reading a stored preference.
+ * The zone to use for this athlete: the one stored on their user row
+ * (`users.timezone`), or the server's when none is stored or the stored name
+ * is not a zone this runtime knows. Never throws: a failed lookup answers the
+ * server's zone, which is what every caller did before zones were stored.
  */
-export async function getUserTimezone(_userId: string): Promise<string> {
-  return serverTimezone();
+export async function getUserTimezone(userId: string): Promise<string> {
+  const hit = zoneCache.get(userId);
+  if (hit && Date.now() - hit.at < ZONE_TTL_MS) {
+    return hit.zone ?? serverTimezone();
+  }
+  let zone: string | null = null;
+  try {
+    const { db, schema } = await import("@/lib/db");
+    const { eq } = await import("drizzle-orm");
+    const row = await db.query.users.findFirst({
+      where: eq(schema.users.id, userId),
+      columns: { timezone: true },
+    });
+    zone = isValidTimezone(row?.timezone) ? row.timezone : null;
+  } catch {
+    return serverTimezone();
+  }
+  zoneCache.set(userId, { zone, at: Date.now() });
+  return zone ?? serverTimezone();
+}
+
+/**
+ * Store the athlete's zone, or clear it with null (back to the server's).
+ * Answers false, and stores nothing, for a name that is not a zone.
+ */
+export async function setUserTimezone(
+  userId: string,
+  timeZone: string | null
+): Promise<boolean> {
+  if (timeZone !== null && !isValidTimezone(timeZone)) return false;
+  const { db, schema } = await import("@/lib/db");
+  const { eq } = await import("drizzle-orm");
+  await db
+    .update(schema.users)
+    .set({ timezone: timeZone, updatedAt: new Date() })
+    .where(eq(schema.users.id, userId));
+  zoneCache.delete(userId);
+  return true;
 }
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
