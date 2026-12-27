@@ -1,4 +1,9 @@
-import { activityLocalYmd, serverTimezone, ymdInZone } from "@/lib/timezone";
+import {
+  activityLocalYmd,
+  getUserTimezone,
+  serverTimezone,
+  ymdInZone,
+} from "@/lib/timezone";
 import { and, asc, eq, gte, ne } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { logger } from "@/lib/logger";
@@ -55,6 +60,7 @@ export async function computeDailyMetrics(
   sinceDate: string,
   opts?: { onProgress?: () => Promise<void> | void }
 ): Promise<number> {
+  const timeZone = await getUserTimezone(userId);
   const windowStart = addDays(sinceDate, -BASELINE_WINDOW_DAYS);
 
   const rows = await db.query.wellnessDaily.findMany({
@@ -101,7 +107,7 @@ export async function computeDailyMetrics(
       ? rhrSamples.reduce((a, b) => a + b, 0) / rhrSamples.length
       : null;
 
-  const today = localYmd(new Date());
+  const today = localYmd(new Date(), timeZone);
   const targetDates = new Set<string>();
   for (const r of rows) if (r.date >= sinceDate) targetDates.add(r.date);
   for (const a of activities) {
