@@ -1,3 +1,4 @@
+import { getUserTimezone } from "@/lib/user-timezone";
 import { phraseSentences } from "@/lib/i18n/phrases";
 import { PACING_SENTENCES } from "@/lib/race/pacing";
 import { reasonText } from "@/lib/i18n/reasons";
@@ -122,6 +123,7 @@ export async function WeekTab({
 }): Promise<{ content: React.ReactNode; overlay: React.ReactNode }> {
   const locale = await getLocale();
   const m = messagesFor(locale).train.week;
+  const timeZone = await getUserTimezone(userId);
   const plan = await getActivePlan(userId);
 
   // A plan the coach proposed but the athlete hasn't confirmed yet (v0.43).
@@ -774,7 +776,7 @@ export async function WeekTab({
                     {reasonText(a.reason, locale)}
                   </p>
                   <p className="mt-0.5 pl-4 text-label text-ink-muted">
-                    {formatDateTime(a.createdAt, locale)}
+                    {formatDateTime(a.createdAt, locale, timeZone)}
                   </p>
                 </li>
               ))}

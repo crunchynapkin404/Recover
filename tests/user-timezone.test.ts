@@ -3,6 +3,26 @@ import { eq } from "drizzle-orm";
 import { isValidTimezone, serverTimezone } from "@/lib/timezone";
 import { getUserTimezone, setUserTimezone } from "@/lib/user-timezone";
 
+import { formatDateTime, formatTime } from "@/lib/i18n/datetime";
+
+describe("showing an instant on the athlete's clock", () => {
+  const instant = new Date("2026-07-14T23:30:00Z");
+
+  it("formats the time in the zone it is given", () => {
+    expect(formatTime(instant, "en", "Europe/Amsterdam")).toBe("01:30");
+    expect(formatTime(instant, "en", "America/New_York")).toBe("19:30");
+  });
+
+  it("moves the day with the zone as well", () => {
+    expect(formatDateTime(instant, "en", "Europe/Amsterdam")).toBe(
+      "Jul 15, 01:30"
+    );
+    expect(formatDateTime(instant, "nl", "America/New_York")).toBe(
+      "14 jul 19:30"
+    );
+  });
+});
+
 const hasDb = !!process.env.DATABASE_URL;
 const USER = "user-timezone-test";
 
