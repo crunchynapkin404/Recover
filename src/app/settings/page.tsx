@@ -8,6 +8,8 @@ import { AppShell, shellUser, avatarInitial } from "@/components/app-shell";
 import { IntervalsCard } from "@/components/settings/intervals-card";
 import { NotificationsCard } from "@/components/settings/notifications-card";
 import { LanguageCard } from "@/components/settings/language-card";
+import { TimezoneCard } from "@/components/settings/timezone-card";
+import { isValidTimezone, serverTimezone } from "@/lib/timezone";
 import { BodyPrefsCard } from "@/components/settings/body-prefs-card";
 import { getVapidKeys } from "@/lib/push";
 import { LlmSettingsCard } from "@/components/settings/llm-settings-card";
@@ -90,6 +92,21 @@ export default async function SettingsPage({
     user.id,
     session.session.id
   );
+
+  // The zone as stored, not as resolved: the card shows "same as the server"
+  // when nothing is stored, which getUserTimezone would hide.
+  const userRow = await db.query.users.findFirst({
+    where: eq(schema.users.id, user.id),
+    columns: { timezone: true },
+  });
+  const storedTimezone = isValidTimezone(userRow?.timezone)
+    ? userRow.timezone
+    : null;
+  const allZones = Intl.supportedValuesOf("timeZone");
+  const timezoneChoices =
+    storedTimezone && !allZones.includes(storedTimezone)
+      ? [storedTimezone, ...allZones]
+      : allZones;
 
   const connection = await db.query.connections.findFirst({
     where: and(
@@ -569,6 +586,12 @@ export default async function SettingsPage({
           <CollapsiblePanel>
             <div className="hairline-list px-5 pb-3">
               <LanguageCard />
+
+              <TimezoneCard
+                stored={storedTimezone}
+                serverZone={serverTimezone()}
+                zones={timezoneChoices}
+              />
 
               <NotificationsCard
                 vapidPublicKey={vapid.publicKey}
