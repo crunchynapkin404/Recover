@@ -1,5 +1,5 @@
 import { messagesFor } from "@/lib/i18n/messages";
-import { daysAgoYmd } from "@/lib/timezone";
+import { daysAgoYmd, mondayOfYmd } from "@/lib/timezone";
 import { getUserTimezone } from "@/lib/user-timezone";
 import { getLocale } from "@/lib/i18n/server";
 import { and, asc, desc, eq, gte, lte, ne } from "drizzle-orm";
@@ -28,7 +28,6 @@ import {
 import { Figure } from "@/lib/uncertainty";
 
 import {
-  localYmd,
   seasonTimelinePoints,
   weeklyActivitySummaries,
   weeklyLoads,
@@ -104,12 +103,7 @@ export async function FitnessTab({
   const seasonPlan = await getActivePlan(userId);
   let seasonPoints: SeasonTimelinePoint[] = [];
   if (seasonPlan) {
-    const seasonMonday = new Date();
-    seasonMonday.setHours(0, 0, 0, 0);
-    seasonMonday.setDate(
-      seasonMonday.getDate() - ((seasonMonday.getDay() + 6) % 7)
-    );
-    const seasonMondayYmd = localYmd(seasonMonday);
+    const seasonMondayYmd = mondayOfYmd(daysAgo(0));
 
     const seasonWeeks = await db.query.weekPlans.findMany({
       where: and(
@@ -125,8 +119,11 @@ export async function FitnessTab({
       const spanWeeks =
         Math.max(
           1,
-          Math.floor(
-            (seasonMonday.getTime() - firstWeekDate.getTime()) / 604_800_000
+          // Both are Mondays as day strings, so the gap is whole weeks.
+          Math.round(
+            (Date.parse(`${seasonMondayYmd}T00:00:00Z`) -
+              Date.parse(`${seasonWeeks[0].weekStart}T00:00:00Z`)) /
+              604_800_000
           ) + 1
         ) || 1;
 

@@ -18,6 +18,20 @@ function act(iso: string, durationS = 3600, load = 50): ActivityLite {
 const WINDOW = { start: "2026-08-01", end: "2026-08-31" };
 
 describe("deriveAutoTags", () => {
+  it("reads an activity without a local start on the athlete's clock", () => {
+    // 17:30 UTC is 19:30 in Amsterdam (late) and 13:30 in New York (neither).
+    const ride: ActivityLite = {
+      startDate: new Date("2026-08-03T17:30:00Z"),
+      durationS: 3600,
+      load: 50,
+    };
+    const ams = deriveAutoTags([ride], WINDOW, "Europe/Amsterdam");
+    const ny = deriveAutoTags([ride], WINDOW, "America/New_York");
+    expect(ams.get("2026-08-03")).toContain(AUTO_TAG_LATE);
+    expect(ny.get("2026-08-03")).not.toContain(AUTO_TAG_LATE);
+    expect(ny.get("2026-08-03")).not.toContain(AUTO_TAG_MORNING);
+  });
+
   it("tags a rest day for window days with no activities", () => {
     const tags = deriveAutoTags([act("2026-08-03T08:00:00")], WINDOW);
     expect(tags.get("2026-08-04")).toEqual([AUTO_TAG_REST]);
