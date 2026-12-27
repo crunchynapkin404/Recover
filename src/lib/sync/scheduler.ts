@@ -3,6 +3,14 @@ import { db, schema } from "@/lib/db";
 import { logger } from "@/lib/logger";
 import { pruneSurfaceViews } from "@/lib/telemetry";
 import { singleFlight } from "@/lib/sync/single-flight";
+import {
+  getUserTimezone,
+  hourInZone,
+  instantInZone,
+  minuteOfDayInZone,
+  shiftYmd,
+  ymdInZone,
+} from "@/lib/timezone";
 
 /** Arbitrary app-wide advisory lock key for the scheduler tick. */
 const TICK_LOCK_KEY = 727_001;
@@ -113,13 +121,19 @@ export async function defaultProcessor(job: SyncJob): Promise<void> {
   throw new Error(`No processor for provider ${job.provider}`);
 }
 
-function nextMorning(): Date {
-  const next = new Date();
-  next.setHours(SYNC_HOUR, 0, 0, 0);
-  if (next <= new Date()) next.setDate(next.getDate() + 1);
+/**
+ * The next SYNC_HOUR on the athlete's clock, with jitter. Exported for tests.
+ */
+export function nextMorning(timeZone: string, now = new Date()): Date {
+  const today = ymdInZone(now, timeZone);
+  let next = instantInZone(today, SYNC_HOUR * 60, timeZone);
+  if (next <= now) {
+    next = instantInZone(shiftYmd(today, 1), SYNC_HOUR * 60, timeZone);
+  }
   // Jitter ±10 min so multiple users never hit provider APIs in the same second.
-  next.setMinutes(next.getMinutes() + Math.floor(Math.random() * 20) - 10);
-  return next;
+  return new Date(
+    next.getTime() + (Math.floor(Math.random() * 20) - 10) * 60_000
+  );
 }
 
 /** Ensure every active connection has a pending sync job. */
@@ -148,7 +162,7 @@ export async function ensureJobsForConnections(): Promise<void> {
         userId: c.userId,
         provider: c.provider,
         kind: "incremental",
-        runAfter: nextMorning(),
+        runAfter: nextMorning(await getUserTimezone(c.userId)),
       });
     }
   }
@@ -357,7 +371,7 @@ export async function runSchedulerTick(
         userId: job.userId,
         provider: job.provider,
         kind: "incremental",
-        runAfter: nextMorning(),
+        runAfter: nextMorning(await getUserTimezone(job.userId)),
       });
       // Daily plan adaptation + morning insight + morning push now share
       // one hook with Apple Health ingest and manual wellness entry (event-
@@ -588,21 +602,22 @@ export async function runSchedulerTick(
  */
 export async function refreshDailyDecay(): Promise<number> {
   const now = new Date();
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  const stale = await db.execute(sql`
-    SELECT DISTINCT user_id FROM daily_metrics dm
-    WHERE NOT EXISTS (
-      SELECT 1 FROM daily_metrics d2
-      WHERE d2.user_id = dm.user_id AND d2.date >= ${today}
-    )
-    LIMIT 100
+  // "Today" is the athlete's own, so the comparison happens per user rather
+  // than in the query.
+  const latest = await db.execute(sql`
+    SELECT user_id, MAX(date) AS latest FROM daily_metrics GROUP BY user_id
   `);
-  const userIds = (stale.rows as { user_id: string }[]).map((r) => r.user_id);
-  if (userIds.length === 0) return 0;
+  const stale: { userId: string; today: string }[] = [];
+  for (const row of latest.rows as { user_id: string; latest: string }[]) {
+    const today = ymdInZone(now, await getUserTimezone(row.user_id));
+    if (String(row.latest) < today) stale.push({ userId: row.user_id, today });
+    if (stale.length === 100) break;
+  }
+  if (stale.length === 0) return 0;
 
   const { computeDailyMetrics } = await import("@/lib/metrics");
   let refreshed = 0;
-  for (const userId of userIds) {
+  for (const { userId, today } of stale) {
     try {
       await computeDailyMetrics(userId, today);
       refreshed++;
@@ -726,8 +741,6 @@ export async function runMorningBriefBackstop(
   now = new Date(),
   opts?: { userIds?: string[] }
 ): Promise<number> {
-  if (now.getHours() < BACKSTOP_HOUR) return 0;
-
   const active = await db.query.connections.findMany({
     where: and(
       eq(schema.connections.status, "active"),
@@ -754,11 +767,14 @@ export async function runMorningBriefBackstop(
   // month's session count is fixed). Bounding the re-check to a ~5-minute
   // window at the top of the hour keeps it to ~5 attempts/day at the 60s
   // tick instead of ~900, while still tolerating a missed tick.
-  const withinReviewWindow =
-    now.getHours() === BACKSTOP_HOUR && now.getMinutes() < 5;
-
   let fired = 0;
   for (const userId of userIds) {
+    // The backstop hour is the athlete's own 09:00, not the server's.
+    const timeZone = await getUserTimezone(userId);
+    if (hourInZone(now, timeZone) < BACKSTOP_HOUR) continue;
+    const withinReviewWindow =
+      minuteOfDayInZone(now, timeZone) - BACKSTOP_HOUR * 60 < 5;
+
     try {
       const already = await getLatestMorningInsight(userId, now);
       if (!already) {

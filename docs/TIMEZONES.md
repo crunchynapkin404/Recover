@@ -80,7 +80,10 @@ Train ▸ Fitness, the clock positions on Body ▸ Sleep — are part of step 1.
    under a `TZ` far from UTC.
 2. **The scheduler.** Its slots are per-process hours. Per-user slots mean
    asking "is it past 05:00 for this athlete" per job rather than once per
-   tick.
+   tick. **Done:** the next sync, the 09:00 backstop, the daily decay
+   refresh and the activity and wellness poll windows each ask the athlete's
+   clock (`src/lib/sync/scheduler.ts`, `activity-poll.ts`,
+   `wellness-refresh.ts`).
 3. **Storage.** A nullable `timezone` column on `users` — additive, so an
    image rollback stays safe — read by `getUserTimezone`, falling back to the
    server's zone.

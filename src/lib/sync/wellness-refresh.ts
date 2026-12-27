@@ -8,7 +8,12 @@
  * perpetually-pending poll job would suppress ensureJobsForConnections'
  * duplicate guard for the daily sync), exactly like activity-poll.ts.
  */
-import { getUserTimezone, ymdInZone } from "@/lib/timezone";
+import {
+  getUserTimezone,
+  hourInZone,
+  serverTimezone,
+  ymdInZone,
+} from "@/lib/timezone";
 import { and, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { logger } from "@/lib/logger";
@@ -85,8 +90,11 @@ export type WellnessFetcher = (params: {
   endDate: Date;
 }) => Promise<IntervalsWellnessDay[]>;
 
-export function refreshWindowOpen(now: Date): boolean {
-  const h = now.getHours();
+export function refreshWindowOpen(
+  now: Date,
+  timeZone: string = serverTimezone()
+): boolean {
+  const h = hourInZone(now, timeZone);
   return h >= WELLNESS_REFRESH_START_HOUR && h < WELLNESS_REFRESH_END_HOUR;
 }
 
@@ -110,7 +118,6 @@ export async function runWellnessRefresh(opts?: {
   userIds?: string[];
 }): Promise<number> {
   const now = opts?.now ?? new Date();
-  if (!refreshWindowOpen(now)) return 0;
   const fetcher = opts?.fetcher ?? fetchDailyWellness;
 
   // The due test is per-connection (each has its own interval), so it happens
@@ -128,6 +135,9 @@ export async function runWellnessRefresh(opts?: {
 
   let refreshed = 0;
   for (const conn of conns) {
+    // The quiet hours are the athlete's own night, not the server's.
+    const timeZone = await getUserTimezone(conn.userId);
+    if (!refreshWindowOpen(now, timeZone)) continue;
     const interval = effectivePollIntervalMin(conn.wellnessPollIntervalMin);
     if (!isPollDue(conn.lastWellnessPollAt, interval, now)) continue;
 
@@ -164,10 +174,7 @@ export async function runWellnessRefresh(opts?: {
 
       if (wrote) {
         const { computeDailyMetrics } = await import("@/lib/metrics");
-        await computeDailyMetrics(
-          conn.userId,
-          ymdInZone(startDate, await getUserTimezone(conn.userId))
-        );
+        await computeDailyMetrics(conn.userId, ymdInZone(startDate, timeZone));
         // Newly arrived sleep must reach the morning brief today, not tomorrow.
         const { onWellnessDataChanged } =
           await import("@/lib/sync/wellness-changed");
