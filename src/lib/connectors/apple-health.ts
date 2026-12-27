@@ -8,6 +8,7 @@
  * manual entry and dedicated wearables/scales (whoop/oura/withings — a
  * dedicated wearable's reading still wins over Apple Health's).
  */
+import { serverTimezone, ymdInZone } from "@/lib/timezone";
 import type { WellnessPatch } from "@/lib/wellness-merge";
 
 interface MetricPoint {
@@ -49,16 +50,9 @@ function toDate(v: unknown): Date | null {
   return Number.isNaN(d.getTime()) ? null : new Date(v);
 }
 
-function localYmd(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
-function ymdOf(v: unknown): string | null {
+function ymdOf(v: unknown, timeZone: string): string | null {
   const d = toDate(v);
-  return d ? localYmd(d) : null;
+  return d ? ymdInZone(d, timeZone) : null;
 }
 
 function hoursToSecs(v: unknown): number | null {
@@ -86,7 +80,8 @@ function set(
  * the bed window to the wake date. Unknown metric names are ignored.
  */
 export function mapAppleHealth(
-  payload: HealthAutoExportPayload
+  payload: HealthAutoExportPayload,
+  timeZone: string = serverTimezone()
 ): Map<string, WellnessPatch> {
   const out = new Map<string, WellnessPatch>();
   const metrics = payload.data?.metrics;
@@ -100,7 +95,7 @@ export function mapAppleHealth(
 
     if (name === "sleep_analysis") {
       for (const p of points) {
-        const day = ymdOf(p.sleepEnd ?? p.date);
+        const day = ymdOf(p.sleepEnd ?? p.date, timeZone);
         if (!day) continue;
         const deep = hoursToSecs(p.deep);
         const rem = hoursToSecs(p.rem);
@@ -126,7 +121,7 @@ export function mapAppleHealth(
     }
 
     for (const p of points) {
-      const day = ymdOf(p.date);
+      const day = ymdOf(p.date, timeZone);
       const qty = num(p.qty);
       if (!day || qty == null) continue;
       switch (name) {

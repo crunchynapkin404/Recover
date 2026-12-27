@@ -539,9 +539,10 @@ async function SleepTab({
   // routine: the Companion writes a night's duration before its stages.
   const stagesUnsupported = !nights.some((n) => n.sleepDeepSecs != null);
   const consistency = sleepConsistency(
-    nights.filter((n) => n.date >= daysAgo(30))
+    nights.filter((n) => n.date >= daysAgo(30)),
+    timeZone
   );
-  const chrono = chronotype(nights);
+  const chrono = chronotype(nights, timeZone);
 
   const bedWindow =
     shownNight?.bedStart != null && shownNight?.bedEnd != null

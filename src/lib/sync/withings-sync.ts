@@ -1,3 +1,4 @@
+import { getUserTimezone } from "@/lib/timezone";
 import { and, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { decrypt, encrypt } from "@/lib/crypto";
@@ -102,7 +103,7 @@ export async function runWithingsSync(
       Math.floor(start.getTime() / 1000),
       Math.floor(end.getTime() / 1000)
     );
-    const days = mapWithingsMeasures(body);
+    const days = mapWithingsMeasures(body, await getUserTimezone(userId));
     for (const [date, patch] of days) {
       await applyWellnessPatch(userId, date, patch, "withings");
     }

@@ -1,3 +1,4 @@
+import { getUserTimezone, hourInZone, ymdInZone } from "@/lib/timezone";
 import { logger } from "@/lib/logger";
 
 /**
@@ -37,7 +38,8 @@ export async function onWellnessDataChanged(
   // own lower bound (push.ts: `if (hour < 4 || hour >= 12) return false`).
   // The forced 09:00 backstop path is unaffected, since BACKSTOP_HOUR (9) is
   // always past 4.
-  if (!opts?.force && (opts?.now ?? new Date()).getHours() < 4) {
+  const timeZone = await getUserTimezone(userId);
+  if (!opts?.force && hourInZone(opts?.now ?? new Date(), timeZone) < 4) {
     return "skipped";
   }
 
@@ -54,8 +56,7 @@ export async function onWellnessDataChanged(
       const { and, eq } = await import("drizzle-orm");
       const { arrivalFromWellness, overnightComplete } =
         await import("@/lib/brief-completeness");
-      const d = opts?.now ?? new Date();
-      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const today = ymdInZone(opts?.now ?? new Date(), timeZone);
       const row = await db.query.wellnessDaily.findFirst({
         where: and(
           eq(schema.wellnessDaily.userId, userId),

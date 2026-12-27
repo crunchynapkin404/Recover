@@ -2,6 +2,7 @@
  * Web-push pipeline: payload building, VAPID key management, delivery.
  * Morning readiness push guards live here too (see maybeSendMorningReadinessPush).
  */
+import { getUserTimezone, hourInZone, ymdInZone } from "@/lib/timezone";
 import webpush from "web-push";
 import { and, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
@@ -270,10 +271,6 @@ export async function sendToUser(
   return { sent, pruned };
 }
 
-function localYmd(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
 async function getOrCreatePrefs(userId: string) {
   await db
     .insert(schema.notificationPrefs)
@@ -296,13 +293,14 @@ export async function maybeSendMorningReadinessPush(
   userId: string,
   now: Date = new Date()
 ): Promise<boolean> {
-  const hour = now.getHours();
+  const timeZone = await getUserTimezone(userId);
+  const hour = hourInZone(now, timeZone);
   if (hour < 4 || hour >= 12) return false;
 
   const prefs = await getOrCreatePrefs(userId);
   if (!prefs.morningPushEnabled) return false;
 
-  const today = localYmd(now);
+  const today = ymdInZone(now, timeZone);
   if (prefs.lastMorningPushDate === today) return false;
 
   const metrics = await db.query.dailyMetrics.findFirst({

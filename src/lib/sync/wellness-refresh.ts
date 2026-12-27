@@ -8,6 +8,7 @@
  * perpetually-pending poll job would suppress ensureJobsForConnections'
  * duplicate guard for the daily sync), exactly like activity-poll.ts.
  */
+import { getUserTimezone, ymdInZone } from "@/lib/timezone";
 import { and, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { logger } from "@/lib/logger";
@@ -89,10 +90,6 @@ export function refreshWindowOpen(now: Date): boolean {
   return h >= WELLNESS_REFRESH_START_HOUR && h < WELLNESS_REFRESH_END_HOUR;
 }
 
-function localYmd(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
 /**
  * Re-pull recent wellness for every due intervals.icu connection.
  * Returns how many users were refreshed.
@@ -167,7 +164,10 @@ export async function runWellnessRefresh(opts?: {
 
       if (wrote) {
         const { computeDailyMetrics } = await import("@/lib/metrics");
-        await computeDailyMetrics(conn.userId, localYmd(startDate));
+        await computeDailyMetrics(
+          conn.userId,
+          ymdInZone(startDate, await getUserTimezone(conn.userId))
+        );
         // Newly arrived sleep must reach the morning brief today, not tomorrow.
         const { onWellnessDataChanged } =
           await import("@/lib/sync/wellness-changed");

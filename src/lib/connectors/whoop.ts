@@ -8,6 +8,7 @@
  * the sleep's end — the morning the reading represents. Naps are ignored.
  * All wellness writes go through wellness-merge's per-field policy.
  */
+import { serverTimezone, ymdInZone } from "@/lib/timezone";
 import type { WellnessPatch } from "@/lib/wellness-merge";
 
 const WHOOP_API = "https://api.prod.whoop.com/developer/v2";
@@ -212,13 +213,6 @@ function num(v: unknown): number | null {
   return typeof v === "number" && Number.isFinite(v) ? v : null;
 }
 
-function localYmd(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
 /**
  * Pure mapping: Whoop v2 sleep + recovery records → WellnessPatch per
  * local date. Sleep stages come from the night's (non-nap) sleep ending
@@ -228,7 +222,8 @@ function localYmd(d: Date): string {
  */
 export function mapWhoopDays(
   sleeps: Array<Record<string, unknown>>,
-  recoveries: Array<Record<string, unknown>>
+  recoveries: Array<Record<string, unknown>>,
+  timeZone: string = serverTimezone()
 ): Map<string, WellnessPatch> {
   const recoveryBySleepId = new Map<string, Record<string, unknown>>();
   for (const r of recoveries) {
@@ -280,7 +275,7 @@ export function mapWhoopDays(
       patch.restingHr = num(recovery.resting_heart_rate);
     }
 
-    const day = localYmd(end);
+    const day = ymdInZone(end, timeZone);
     // Two non-nap sleeps ending the same date: keep the longer one.
     const existing = out.get(day);
     if (

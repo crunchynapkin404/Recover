@@ -14,6 +14,17 @@ function grp(dateEpochS: number, measures: Array<[number, number, number]>) {
 const T = Math.floor(new Date("2026-07-15T08:00:00").getTime() / 1000);
 
 describe("mapWithingsMeasures", () => {
+  it("files a weigh-in under the day in the athlete's zone", () => {
+    const late = Math.floor(Date.parse("2026-07-14T23:30:00Z") / 1000);
+    const body = { measuregrps: [grp(late, [[70200, 1, -3]])] };
+    expect([...mapWithingsMeasures(body, "UTC").keys()]).toEqual([
+      "2026-07-14",
+    ]);
+    expect([...mapWithingsMeasures(body, "Europe/Amsterdam").keys()]).toEqual([
+      "2026-07-15",
+    ]);
+  });
+
   it("scales measures by 10^unit and maps body + BP fields", () => {
     const days = mapWithingsMeasures({
       measuregrps: [

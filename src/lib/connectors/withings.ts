@@ -9,6 +9,7 @@
  * `{ status, body }` (status 0 = ok), and measures are integers scaled by a
  * per-measure `unit` power of ten (value × 10^unit).
  */
+import { serverTimezone, ymdInZone } from "@/lib/timezone";
 import type { WellnessPatch } from "@/lib/wellness-merge";
 
 const WITHINGS_OAUTH = "https://account.withings.com/oauth2_user/authorize2";
@@ -188,14 +189,6 @@ export async function fetchMeasures(
   return data.body ?? {};
 }
 
-function localYmd(epochS: number): string {
-  const d = new Date(epochS * 1000);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
 function round1(v: number): number {
   return Math.round(v * 10) / 10;
 }
@@ -206,7 +199,8 @@ function round1(v: number): number {
  * groups for the same field, the latest group (highest `date`) wins.
  */
 export function mapWithingsMeasures(
-  body: MeasureEnvelope["body"]
+  body: MeasureEnvelope["body"],
+  timeZone: string = serverTimezone()
 ): Map<string, WellnessPatch> {
   const groups = [...(body?.measuregrps ?? [])].sort(
     (a, b) => (a.date ?? 0) - (b.date ?? 0)
@@ -214,7 +208,7 @@ export function mapWithingsMeasures(
   const out = new Map<string, WellnessPatch>();
   for (const grp of groups) {
     if (grp.date == null) continue;
-    const day = localYmd(grp.date);
+    const day = ymdInZone(new Date(grp.date * 1000), timeZone);
     const patch = out.get(day) ?? {};
     for (const m of grp.measures ?? []) {
       if (typeof m.value !== "number" || typeof m.type !== "number") continue;

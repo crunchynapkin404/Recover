@@ -1,4 +1,8 @@
-import { weekdayOfYmd } from "@/lib/timezone";
+import {
+  minuteOfDayInZone,
+  serverTimezone,
+  weekdayOfYmd,
+} from "@/lib/timezone";
 
 /**
  * Sleep intelligence engine (v0.12) — pure functions, no db, no I/O.
@@ -91,14 +95,17 @@ export function stageBreakdown(night: SleepNight): StageBreakdown | null {
  * the overnight wrap so a 23:30→07:30 night reads ~03:30, not noon. Null
  * unless both bed edges are present.
  */
-export function sleepMidpointMins(night: SleepNight): number | null {
+export function sleepMidpointMins(
+  night: SleepNight,
+  timeZone: string = serverTimezone()
+): number | null {
   if (!night.bedStart || !night.bedEnd) return null;
   const start = night.bedStart.getTime();
   const end = night.bedEnd.getTime();
-  if (end <= start) return null;
+  // Also rejects an invalid date on either edge (NaN compares false).
+  if (!(end > start)) return null;
   const midMs = start + (end - start) / 2;
-  const mid = new Date(midMs);
-  return mid.getHours() * 60 + mid.getMinutes();
+  return minuteOfDayInZone(new Date(midMs), timeZone);
 }
 
 function mean(xs: number[]): number {
@@ -145,10 +152,11 @@ export interface SleepConsistency {
  * above duration, but only computable with actual times.
  */
 export function sleepConsistency(
-  nights: SleepNight[]
+  nights: SleepNight[],
+  timeZone: string = serverTimezone()
 ): SleepConsistency | null {
   const mids = nights
-    .map(sleepMidpointMins)
+    .map((n) => sleepMidpointMins(n, timeZone))
     .filter((m): m is number => m != null);
   if (mids.length < MIN_CONSISTENCY_NIGHTS) return null;
   const sd = circularSdMins(mids);
@@ -177,9 +185,12 @@ export interface Chronotype {
  * midpoints — the body-clock cost of a shifting weekend schedule. Null
  * unless there are enough nights on each side.
  */
-export function chronotype(nights: SleepNight[]): Chronotype | null {
+export function chronotype(
+  nights: SleepNight[],
+  timeZone: string = serverTimezone()
+): Chronotype | null {
   const withMid = nights
-    .map((n) => ({ mid: sleepMidpointMins(n), date: n.date }))
+    .map((n) => ({ mid: sleepMidpointMins(n, timeZone), date: n.date }))
     .filter((x): x is { mid: number; date: string } => x.mid != null);
   if (withMid.length === 0) return null;
 
