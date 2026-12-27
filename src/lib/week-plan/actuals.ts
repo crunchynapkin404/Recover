@@ -5,10 +5,9 @@
 // query and the two disagreed: the service windowed on
 // coalesce(start_date_local, start_date) while /train used bare start_date,
 // which silently dropped every row predating the start_date_local backfill.
-import { shiftYmd } from "@/lib/timezone";
+import { activityLocalYmd, shiftYmd } from "@/lib/timezone";
 import { and, desc, eq, gte, lt, ne, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { localYmd } from "@/lib/charts";
 import { canonicalSport } from "@/lib/canonical-sport";
 import type { DayActuals, DaySlot } from "./types";
 
@@ -60,7 +59,7 @@ export async function deriveDayActuals(
 
   const out: Record<string, DayActuals> = {};
   for (const a of rows) {
-    const ymd = localYmd(a.startDateLocal ?? a.startDate);
+    const ymd = activityLocalYmd(a);
     const acc = (out[ymd] ??= {
       count: 0,
       secs: 0,

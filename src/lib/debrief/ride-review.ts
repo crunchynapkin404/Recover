@@ -9,7 +9,7 @@
  * filing (remember_fact during generation) happens outside the transaction —
  * a duplicate memory on retry is acceptable; a duplicate review is not.
  */
-import { serverTimezone, ymdInZone } from "@/lib/timezone";
+import { activityLocalYmd, serverTimezone, ymdInZone } from "@/lib/timezone";
 import { and, eq } from "drizzle-orm";
 import { generateText, stepCountIs } from "ai";
 import { db, schema } from "@/lib/db";
@@ -110,7 +110,7 @@ async function findOrCreateDebriefThread(a: ActivityRow) {
     });
     if (existing) return existing;
   }
-  const ymd = localYmd(a.startDateLocal ?? a.startDate);
+  const ymd = activityLocalYmd(a);
   const [created] = await db
     .insert(schema.chatThreads)
     .values({
@@ -147,7 +147,7 @@ export async function generateRideReview(
   // inferred sports include this activity's sport, skip here; the retry step
   // in runDebriefLifecycle will re-call this once the race is no longer
   // "upcoming" (claimed, or manually completed/skipped by the athlete).
-  const activityYmd = localYmd(a.startDateLocal ?? a.startDate);
+  const activityYmd = activityLocalYmd(a);
   const raceMatch = await db.query.races.findFirst({
     where: and(
       eq(schema.races.userId, a.userId),
@@ -193,15 +193,13 @@ export async function generateRideReview(
     orderBy: (t, { desc }) => [desc(t.date)],
   });
   const readinessLine =
-    metric &&
-    metric.date === localYmd(a.startDateLocal ?? a.startDate) &&
-    metric.readiness != null
+    metric && metric.date === activityLocalYmd(a) && metric.readiness != null
       ? `Readiness that morning: ${Math.round(metric.readiness)} (${metric.band}).`
       : null;
 
   const stats = statLines(a, readinessLine);
   const subj = subjectiveLines(a);
-  const ymd = localYmd(a.startDateLocal ?? a.startDate);
+  const ymd = activityLocalYmd(a);
   const template = [
     `Ride review — ${a.name ?? a.sport} (${ymd}):`,
     ...stats,

@@ -10,7 +10,7 @@
  * defect class v0.10 removes.
  */
 
-import { serverTimezone, ymdInZone } from "@/lib/timezone";
+import { activityLocalYmd } from "@/lib/timezone";
 import { canonicalSport } from "@/lib/canonical-sport";
 
 /**
@@ -168,11 +168,6 @@ export function activityLoad(
   return { load: round1(hours * DURATION_TSS_PER_HOUR), source: "duration" };
 }
 
-/** Local calendar date of an activity start. */
-function ymdOf(d: Date, timeZone: string = serverTimezone()): string {
-  return ymdInZone(d, timeZone);
-}
-
 // Dedup preference when two providers carry the same workout: a row with a
 // provider-computed load always beats one without; then the more canonical
 // provider wins.
@@ -234,7 +229,7 @@ export function dailyLoadSeries(
   for (const a of dedupeActivities(activities)) {
     const computed = activityLoad(a, athlete);
     if (computed == null) continue;
-    const key = ymdOf(a.startDateLocal ?? a.startDate);
+    const key = activityLocalYmd(a);
     const day = out.get(key) ?? { load: 0, sources: [] };
     day.load = round1(day.load + computed.load);
     day.sources.push(computed.source);

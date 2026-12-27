@@ -1,4 +1,4 @@
-import { localYmd } from "@/lib/charts";
+import { activityLocalYmd } from "@/lib/timezone";
 
 /**
  * The fields `debriefLineFor` actually reads off an activity row. Named
@@ -37,8 +37,7 @@ export function debriefLineFor(
   todayYmd: string
 ): string | null {
   if (!activity || activity.debriefState !== "answered") return null;
-  if (localYmd(activity.startDateLocal ?? activity.startDate) !== todayYmd)
-    return null;
+  if (activityLocalYmd(activity) !== todayYmd) return null;
 
   return [
     activity.name ?? activity.sport,
