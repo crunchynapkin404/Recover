@@ -67,6 +67,7 @@ import { Figure } from "@/lib/uncertainty";
 import { HeartPulse, Moon, Gauge } from "lucide-react";
 
 import {
+  activityLocalMinuteOfDay,
   daysAgoYmd,
   getUserTimezone,
   minuteOfDayInZone,
@@ -596,9 +597,7 @@ async function SleepTab({
     wakeMinutes,
     bedMinutes,
     activities: todayActivities.map((a) => ({
-      startMinutes:
-        (a.startDateLocal ?? a.startDate).getHours() * 60 +
-        (a.startDateLocal ?? a.startDate).getMinutes(),
+      startMinutes: activityLocalMinuteOfDay(a, timeZone),
       durationMin: (a.durationS ?? 0) / 60,
       load: a.load ?? 0,
     })),

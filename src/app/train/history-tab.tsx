@@ -1,6 +1,6 @@
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { messagesFor } from "@/lib/i18n/messages";
-import { daysAgoYmd, getUserTimezone } from "@/lib/timezone";
+import { activityLocalYmd, daysAgoYmd, getUserTimezone } from "@/lib/timezone";
 import { getLocale } from "@/lib/i18n/server";
 import Link from "next/link";
 
@@ -17,7 +17,6 @@ import {
 } from "@/components/train/history-list";
 import { HistoryStatStrip } from "@/components/train/history-stat-strip";
 
-import { localYmd } from "@/lib/charts";
 import { type TrainHref } from "@/lib/log-href";
 
 import { TrainHeader, monthLabelFor, feedbackLine } from "./train-shared";
@@ -81,7 +80,7 @@ export async function HistoryTab({
   // Grouped by local day; the query already returns newest-first.
   const groups: HistoryGroup[] = [];
   for (const a of activities) {
-    const key = localYmd(a.startDateLocal ?? a.startDate);
+    const key = activityLocalYmd(a, timeZone);
     const last = groups[groups.length - 1];
     const row = {
       id: a.id,

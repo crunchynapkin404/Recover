@@ -12,14 +12,10 @@
  * `startDateLocal` is nullable and not yet backfilled, and the athlete's
  * wall-clock day is the one their plan is written in.
  */
-import { serverTimezone, ymdInZone } from "@/lib/timezone";
+import { activityLocalYmd, serverTimezone } from "@/lib/timezone";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { markDayDone } from "./service";
-
-function localYmd(d: Date, timeZone: string = serverTimezone()): string {
-  return ymdInZone(d, timeZone);
-}
 
 /**
  * Which day of the athlete's plan an activity belongs to.
@@ -30,11 +26,14 @@ function localYmd(d: Date, timeZone: string = serverTimezone()): string {
  * test that only asserts "the resolver got as far as markDayDone" passes
  * either way — which is exactly what the first version of this test did.
  */
-export function planDayOfActivity(activity: {
-  startDate: Date;
-  startDateLocal: Date | null;
-}): string {
-  return localYmd(activity.startDateLocal ?? activity.startDate);
+export function planDayOfActivity(
+  activity: {
+    startDate: Date;
+    startDateLocal: Date | null;
+  },
+  timeZone: string = serverTimezone()
+): string {
+  return activityLocalYmd(activity, timeZone);
 }
 
 export async function markDayDoneForActivity(

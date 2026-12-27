@@ -1,4 +1,4 @@
-import { serverTimezone, ymdInZone } from "@/lib/timezone";
+import { activityLocalYmd, serverTimezone, ymdInZone } from "@/lib/timezone";
 import { and, asc, eq, gte, ne } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { logger } from "@/lib/logger";
@@ -105,7 +105,7 @@ export async function computeDailyMetrics(
   const targetDates = new Set<string>();
   for (const r of rows) if (r.date >= sinceDate) targetDates.add(r.date);
   for (const a of activities) {
-    const d = localYmd(a.startDateLocal ?? a.startDate);
+    const d = activityLocalYmd(a);
     if (d >= sinceDate && d <= today) targetDates.add(d);
   }
   if (today >= sinceDate) targetDates.add(today);

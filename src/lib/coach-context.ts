@@ -10,7 +10,7 @@ import * as schema from "@/lib/db/schema";
 import { calibrationProgress } from "@/lib/calibration";
 import { unavailableMessage } from "@/components/ui/unavailable";
 import { logger } from "@/lib/logger";
-import { daysAgoYmd, getUserTimezone } from "@/lib/timezone";
+import { activityLocalYmd, daysAgoYmd, getUserTimezone } from "@/lib/timezone";
 
 export async function fetchAthleteContext(
   userId: string,
@@ -169,7 +169,7 @@ export async function fetchAthleteContext(
         ? `${Math.floor(a.durationS / 3600)}h${Math.round((a.durationS % 3600) / 60)}m`
         : "—";
       lines.push(
-        `- ${a.name ?? a.sport} (${a.sport}) on ${(a.startDateLocal ?? a.startDate).toISOString().slice(0, 10)}: ${dur}, load ${a.load != null ? Math.round(a.load) : "—"}`
+        `- ${a.name ?? a.sport} (${a.sport}) on ${activityLocalYmd(a, tz)}: ${dur}, load ${a.load != null ? Math.round(a.load) : "—"}`
       );
     }
   }

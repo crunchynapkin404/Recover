@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  activityLocalMinuteOfDay,
+  activityLocalYmd,
   daysAgoYmd,
   getUserTimezone,
   serverTimezone,
@@ -196,5 +198,29 @@ describe("firstOfMonthYmd", () => {
     expect(firstOfMonthYmd("2026-12-27", 1)).toBe("2027-01-01");
     expect(firstOfMonthYmd("2026-01-31", -1)).toBe("2025-12-01");
     expect(firstOfMonthYmd("2026-03-31", -2)).toBe("2026-01-01");
+  });
+});
+
+describe("the day an activity belongs to", () => {
+  // 21:30 on the athlete's clock on 26 December, as the provider reported it
+  // and as the connector parses it: in the server's local time.
+  const wallClock = new Date(2026, 11, 26, 21, 30);
+  const instant = new Date("2026-12-27T05:30:00Z");
+
+  it("reads the stored wall clock in the server's zone, whatever the athlete's", () => {
+    const a = { startDate: instant, startDateLocal: wallClock };
+    for (const zone of ["UTC", "Pacific/Auckland", "America/Los_Angeles"]) {
+      expect(activityLocalYmd(a, zone)).toBe("2026-12-26");
+      expect(activityLocalMinuteOfDay(a, zone)).toBe(21 * 60 + 30);
+    }
+  });
+
+  it("falls back to the instant in the athlete's zone", () => {
+    const a = { startDate: instant, startDateLocal: null };
+    expect(activityLocalYmd(a, "America/Los_Angeles")).toBe("2026-12-26");
+    expect(activityLocalYmd(a, "UTC")).toBe("2026-12-27");
+    expect(activityLocalMinuteOfDay(a, "America/Los_Angeles")).toBe(
+      21 * 60 + 30
+    );
   });
 });

@@ -38,6 +38,21 @@ threshold change. Those were the places using the **UTC** date
 (`toISOString().slice(0, 10)`), which is yesterday between local midnight and
 the UTC offset.
 
+## Activities are the exception
+
+`activities.start_date_local` is not an instant. It is the athlete's wall
+clock at the start, as the provider reported it, parsed as the **server's**
+local time (`docs/specs/2026-07-23-activity-timezone-fix-design.md`). Reading
+its day or hour in the athlete's zone would shift it twice. So it is always
+read back in the server's zone, and only the fallback `start_date`, a true
+instant, is read in the athlete's zone.
+
+`activityLocalYmd(activity, zone)` and `activityLocalMinuteOfDay(activity,
+zone)` hold that rule. Use them instead of `startDateLocal ?? startDate`
+followed by a getter. Changing the server's `TZ` after activities are stored
+still moves every stored `start_date_local`; that was true before this module
+and is why `TZ` should not be changed on a running instance.
+
 ## What is not
 
 The engine still reads the server's local clock directly — `getDay()`,

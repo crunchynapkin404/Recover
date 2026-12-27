@@ -189,3 +189,32 @@ export function firstOfMonthYmd(ymd: string, months = 0): string {
   d.setUTCMonth(d.getUTCMonth() + months);
   return d.toISOString().slice(0, 10);
 }
+
+/**
+ * The calendar day an activity belongs to for its athlete.
+ *
+ * `startDateLocal` is NOT an instant. It is the athlete's wall clock at the
+ * start, as the provider reported it, parsed as if it were the SERVER's local
+ * time (see docs/specs/2026-07-23-activity-timezone-fix-design.md). It must
+ * therefore always be read back in the server's zone, whatever zone the
+ * athlete is in. Only the fallback, the true instant `startDate`, is read in
+ * the athlete's zone.
+ */
+export function activityLocalYmd(
+  activity: { startDate: Date; startDateLocal?: Date | null },
+  timeZone: string = serverTimezone()
+): string {
+  return activity.startDateLocal != null
+    ? ymdInZone(activity.startDateLocal, serverTimezone())
+    : ymdInZone(activity.startDate, timeZone);
+}
+
+/** Minutes since local midnight at which an activity started. Same rule. */
+export function activityLocalMinuteOfDay(
+  activity: { startDate: Date; startDateLocal?: Date | null },
+  timeZone: string = serverTimezone()
+): number {
+  return activity.startDateLocal != null
+    ? minuteOfDayInZone(activity.startDateLocal, serverTimezone())
+    : minuteOfDayInZone(activity.startDate, timeZone);
+}
