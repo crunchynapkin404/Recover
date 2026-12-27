@@ -2,12 +2,12 @@
 // All plan logic lives in the pure engines (materialize.ts / adapt-day.ts);
 // this layer only loads state, runs an engine, and persists the result.
 import {
-  getUserTimezone,
   mondayOfYmd,
   serverTimezone,
   shiftYmd,
   ymdInZone,
 } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 import { and, asc, desc, eq, gte, inArray, lt, ne, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { getActivePlan } from "@/lib/active-plan";

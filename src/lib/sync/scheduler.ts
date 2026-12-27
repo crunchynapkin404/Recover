@@ -4,13 +4,13 @@ import { logger } from "@/lib/logger";
 import { pruneSurfaceViews } from "@/lib/telemetry";
 import { singleFlight } from "@/lib/sync/single-flight";
 import {
-  getUserTimezone,
   hourInZone,
   instantInZone,
   minuteOfDayInZone,
   shiftYmd,
   ymdInZone,
 } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 
 /** Arbitrary app-wide advisory lock key for the scheduler tick. */
 const TICK_LOCK_KEY = 727_001;

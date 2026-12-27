@@ -12,7 +12,8 @@ import { fetchAthleteContext } from "@/lib/coach-context";
 import { memoryPromptBlock } from "@/lib/coach-memory";
 import { parseChatRequest } from "@/lib/chat-request";
 import { checkRateLimit } from "@/lib/mcp/rate-limit";
-import { getUserTimezone, todayYmd } from "@/lib/timezone";
+import { todayYmd } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;

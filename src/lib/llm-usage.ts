@@ -5,12 +5,8 @@
  * guesses; cost-in-currency is deliberately out of scope — BYO endpoints
  * make pricing unknowable).
  */
-import {
-  firstOfMonthYmd,
-  getUserTimezone,
-  startOfDayInZone,
-  ymdInZone,
-} from "@/lib/timezone";
+import { firstOfMonthYmd, startOfDayInZone, ymdInZone } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 import { and, count, eq, gte, lt, sum } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { logger } from "@/lib/logger";

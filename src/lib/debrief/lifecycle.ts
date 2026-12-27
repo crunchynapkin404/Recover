@@ -8,7 +8,8 @@
  * Called after each activity poll, after each daily sync (post-sync chain),
  * and after a manual activity log. Never throws to callers.
  */
-import { getUserTimezone, serverTimezone, ymdInZone } from "@/lib/timezone";
+import { serverTimezone, ymdInZone } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 import { and, asc, eq, gte, isNull, ne } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { logger } from "@/lib/logger";

@@ -2,7 +2,8 @@
 // race, and post one honest coach-thread comparison of plan vs execution.
 // Strava firewall: a Strava result is LINKED (bookkeeping) but its stats
 // never enter the narrative (Nov 2024 API agreement).
-import { getUserTimezone, serverTimezone, ymdInZone } from "@/lib/timezone";
+import { serverTimezone, ymdInZone } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 import {
   and,
   asc,

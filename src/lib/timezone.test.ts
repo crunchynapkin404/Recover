@@ -3,7 +3,6 @@ import {
   activityLocalMinuteOfDay,
   activityLocalYmd,
   daysAgoYmd,
-  getUserTimezone,
   serverTimezone,
   shiftYmd,
   todayYmd,
@@ -83,9 +82,8 @@ describe("shiftYmd", () => {
 });
 
 describe("the seam", () => {
-  it("answers the server's zone for every user today", async () => {
+  it("names the server's zone", () => {
     expect(serverTimezone()).toMatch(/\w/);
-    expect(await getUserTimezone("anyone")).toBe(serverTimezone());
   });
 
   it("agrees with the local getters the rest of the engine uses", () => {

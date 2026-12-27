@@ -1,4 +1,5 @@
-import { getUserTimezone, serverTimezone, ymdInZone } from "@/lib/timezone";
+import { serverTimezone, ymdInZone } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 import { and, desc, eq, gte, ne } from "drizzle-orm";
 import { canonicalSport } from "@/lib/canonical-sport";
 import { db, schema } from "@/lib/db";

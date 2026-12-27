@@ -2,7 +2,8 @@ import { z } from "zod";
 import { and, eq, gte, desc } from "drizzle-orm";
 import * as schema from "@/lib/db/schema";
 import type { ToolDefinition, ToolContext } from "./registry";
-import { daysAgoYmd, getUserTimezone } from "@/lib/timezone";
+import { daysAgoYmd } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 
 const parameters = z.object({
   days: z

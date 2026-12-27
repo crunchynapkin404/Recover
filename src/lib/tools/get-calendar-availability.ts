@@ -6,7 +6,8 @@ import {
   fetchBusyTimes,
   getValidGoogleAccessToken,
 } from "@/lib/connectors/google-calendar";
-import { getUserTimezone, shiftYmd, todayYmd } from "@/lib/timezone";
+import { shiftYmd, todayYmd } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 
 const parameters = z.object({
   days: z

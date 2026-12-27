@@ -34,7 +34,6 @@ import { buildSystemPrompt, languageDirective } from "@/lib/coach-persona";
 import { deriveDayActuals } from "@/lib/week-plan/actuals";
 import { addDaysYmd } from "@/lib/week-plan/service";
 import {
-  getUserTimezone,
   instantInZone,
   mondayOfYmd,
   serverTimezone,
@@ -42,6 +41,7 @@ import {
   weekdayOfYmd,
   ymdInZone,
 } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 import { ctlBaselineYmd } from "@/lib/weekly-review-window";
 import { weekAdherencePct, weekTargetLoad } from "@/lib/week-plan/volume";
 

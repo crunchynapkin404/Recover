@@ -1,11 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
-import {
-  getUserTimezone,
-  isValidTimezone,
-  serverTimezone,
-  setUserTimezone,
-} from "@/lib/timezone";
+import { isValidTimezone, serverTimezone } from "@/lib/timezone";
+import { getUserTimezone, setUserTimezone } from "@/lib/user-timezone";
 
 const hasDb = !!process.env.DATABASE_URL;
 const USER = "user-timezone-test";

@@ -1,4 +1,4 @@
-import { getUserTimezone } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 import { and, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { decrypt, encrypt } from "@/lib/crypto";

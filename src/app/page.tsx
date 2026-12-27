@@ -69,13 +69,8 @@ import { CoachBrief } from "@/components/today/coach-brief";
 import { SheetHost, TODAY_SHEETS } from "@/components/today/sheet-host";
 import { WeekRow } from "@/components/today/week-row";
 import { listInboxItems } from "@/lib/coach-inbox";
-import {
-  daysAgoYmd,
-  getUserTimezone,
-  hourInZone,
-  shiftYmd,
-  ymdInZone,
-} from "@/lib/timezone";
+import { daysAgoYmd, hourInZone, shiftYmd, ymdInZone } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 
 function greetingLine(
   m: Messages["today"]["greeting"],

@@ -10,7 +10,8 @@ import * as schema from "@/lib/db/schema";
 import { calibrationProgress } from "@/lib/calibration";
 import { unavailableMessage } from "@/components/ui/unavailable";
 import { logger } from "@/lib/logger";
-import { activityLocalYmd, daysAgoYmd, getUserTimezone } from "@/lib/timezone";
+import { activityLocalYmd, daysAgoYmd } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 
 export async function fetchAthleteContext(
   userId: string,

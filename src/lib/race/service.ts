@@ -1,11 +1,7 @@
 // src/lib/race/service.ts — race CRUD. Pure race math lives in taper.ts /
 // forecast.ts; this layer only touches the DB.
-import {
-  getUserTimezone,
-  serverTimezone,
-  shiftYmd,
-  ymdInZone,
-} from "@/lib/timezone";
+import { serverTimezone, shiftYmd, ymdInZone } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 import {
   and,
   asc,
