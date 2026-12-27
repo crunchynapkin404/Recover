@@ -1,3 +1,4 @@
+import { getUserTimezone } from "@/lib/timezone";
 import { and, eq, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { decrypt, encrypt } from "@/lib/crypto";
@@ -109,7 +110,11 @@ export async function runWhoopSync(userId: string): Promise<WhoopSyncResult> {
       fetchRecoveries(accessToken, start, end),
     ]);
 
-    const days = mapWhoopDays(sleeps, recoveries);
+    const days = mapWhoopDays(
+      sleeps,
+      recoveries,
+      await getUserTimezone(userId)
+    );
     for (const [date, patch] of days) {
       await applyWellnessPatch(userId, date, patch, "whoop");
     }

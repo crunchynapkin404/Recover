@@ -2,28 +2,49 @@ import { describe, expect, it } from "vitest";
 import { mapAppleHealth } from "./apple-health";
 
 describe("mapAppleHealth", () => {
-  it("maps scalar metrics to the day of their timestamp", () => {
-    const days = mapAppleHealth({
+  it("files a late-evening UTC sample under the athlete's next day", () => {
+    const payload = {
       data: {
         metrics: [
           {
-            name: "heart_rate_variability",
-            units: "ms",
-            data: [{ date: "2026-07-15 00:00:00 +0000", qty: 62.3 }],
-          },
-          {
             name: "resting_heart_rate",
             units: "bpm",
-            data: [{ date: "2026-07-15 00:00:00 +0000", qty: 48 }],
-          },
-          {
-            name: "respiratory_rate",
-            units: "count/min",
-            data: [{ date: "2026-07-15 00:00:00 +0000", qty: 14.4 }],
+            data: [{ date: "2026-07-14 23:30:00 +0000", qty: 48 }],
           },
         ],
       },
-    });
+    };
+    expect([...mapAppleHealth(payload, "UTC").keys()]).toEqual(["2026-07-14"]);
+    expect([...mapAppleHealth(payload, "Europe/Amsterdam").keys()]).toEqual([
+      "2026-07-15",
+    ]);
+  });
+
+  it("maps scalar metrics to the day of their timestamp", () => {
+    const days = mapAppleHealth(
+      {
+        data: {
+          metrics: [
+            {
+              name: "heart_rate_variability",
+              units: "ms",
+              data: [{ date: "2026-07-15 00:00:00 +0000", qty: 62.3 }],
+            },
+            {
+              name: "resting_heart_rate",
+              units: "bpm",
+              data: [{ date: "2026-07-15 00:00:00 +0000", qty: 48 }],
+            },
+            {
+              name: "respiratory_rate",
+              units: "count/min",
+              data: [{ date: "2026-07-15 00:00:00 +0000", qty: 14.4 }],
+            },
+          ],
+        },
+      },
+      "UTC"
+    );
     const day = days.get("2026-07-15");
     expect(day).toEqual({
       hrvSdnnMs: 62.3,

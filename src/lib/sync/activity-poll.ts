@@ -8,6 +8,7 @@
  *
  * Quiet 23:00–06:00 server-local: the 05:00 full sync covers the night.
  */
+import { getUserTimezone, ymdInZone } from "@/lib/timezone";
 import { and, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { logger } from "@/lib/logger";
@@ -51,10 +52,6 @@ export type ActivityFetcher = (params: {
 export function pollWindowOpen(now: Date): boolean {
   const h = now.getHours();
   return h >= POLL_QUIET_END_HOUR && h < POLL_QUIET_START_HOUR;
-}
-
-function localYmd(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 /**
@@ -124,7 +121,10 @@ export async function runActivityPolls(opts?: {
       if (list.length > 0) {
         await upsertIntervalsActivities(conn.userId, list);
         const { computeDailyMetrics } = await import("@/lib/metrics");
-        await computeDailyMetrics(conn.userId, localYmd(startDate));
+        await computeDailyMetrics(
+          conn.userId,
+          ymdInZone(startDate, await getUserTimezone(conn.userId))
+        );
       }
       polled++;
       const { runDebriefLifecycle } = await import("@/lib/debrief/lifecycle");

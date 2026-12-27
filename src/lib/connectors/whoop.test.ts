@@ -37,6 +37,19 @@ function recovery(overrides: Record<string, unknown> = {}) {
 }
 
 describe("mapWhoopDays", () => {
+  it("files a night under the wake day in the athlete's zone", () => {
+    const night = sleep({
+      start: "2026-07-14T15:00:00.000Z",
+      end: "2026-07-14T23:30:00.000Z",
+    });
+    expect([...mapWhoopDays([night], [], "UTC").keys()]).toEqual([
+      "2026-07-14",
+    ]);
+    expect([...mapWhoopDays([night], [], "Europe/Amsterdam").keys()]).toEqual([
+      "2026-07-15",
+    ]);
+  });
+
   it("maps a scored sleep + its recovery onto the wake date", () => {
     const days = mapWhoopDays([sleep()], [recovery()]);
     const day = days.get("2026-07-15");

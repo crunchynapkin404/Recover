@@ -1,3 +1,4 @@
+import { getUserTimezone } from "@/lib/timezone";
 import { db } from "@/lib/db";
 import {
   mapAppleHealth,
@@ -20,7 +21,7 @@ export async function ingestAppleHealth(
   userId: string,
   payload: HealthAutoExportPayload
 ): Promise<IngestResult> {
-  const days = mapAppleHealth(payload);
+  const days = mapAppleHealth(payload, await getUserTimezone(userId));
   const dates = [...days.keys()].sort();
   for (const [date, patch] of days) {
     await applyWellnessPatch(userId, date, patch, "apple_health");

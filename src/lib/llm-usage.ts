@@ -5,6 +5,12 @@
  * guesses; cost-in-currency is deliberately out of scope — BYO endpoints
  * make pricing unknowable).
  */
+import {
+  firstOfMonthYmd,
+  getUserTimezone,
+  startOfDayInZone,
+  ymdInZone,
+} from "@/lib/timezone";
 import { and, count, eq, gte, lt, sum } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { logger } from "@/lib/logger";
@@ -60,13 +66,15 @@ export interface UsageSummaryRow {
   outputTokens: number;
 }
 
-/** Aggregate usage for the server-local calendar month containing `ref`. */
+/** Aggregate usage for the athlete's calendar month containing `ref`. */
 export async function getUsageSummary(
   userId: string,
   ref: Date
 ): Promise<UsageSummaryRow[]> {
-  const start = new Date(ref.getFullYear(), ref.getMonth(), 1);
-  const end = new Date(ref.getFullYear(), ref.getMonth() + 1, 1);
+  const timeZone = await getUserTimezone(userId);
+  const day = ymdInZone(ref, timeZone);
+  const start = startOfDayInZone(firstOfMonthYmd(day), timeZone);
+  const end = startOfDayInZone(firstOfMonthYmd(day, 1), timeZone);
   const rows = await db
     .select({
       model: schema.llmUsage.model,
