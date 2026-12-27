@@ -48,7 +48,7 @@ export const en = {
   language: {
     title: "Language",
     description:
-      "The language of the interface and of dates and numbers. Until you choose, Recover follows your browser's language. Text the planner and the coach write is still English.",
+      "The language of the interface and of dates and numbers. Until you choose, Recover follows your browser's language. The coach follows it too while its own language is set to Automatic.",
     choose: "Interface language",
     en: "English",
     nl: "Nederlands",
