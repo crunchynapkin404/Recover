@@ -358,6 +358,13 @@
       "when": 1798325852351,
       "tag": "0050_certain_karen_page",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1798333630902,
+      "tag": "0051_tan_prowler",
+      "breakpoints": true
     }
   ]
 }

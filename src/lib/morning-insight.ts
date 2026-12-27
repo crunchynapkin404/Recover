@@ -5,12 +5,8 @@
  * template otherwise. Never throws to callers in the sync path.
  */
 import { and, desc, eq, gte, sql } from "drizzle-orm";
-import {
-  getUserTimezone,
-  shiftYmd,
-  startOfDayInZone,
-  ymdInZone,
-} from "@/lib/timezone";
+import { shiftYmd, startOfDayInZone, ymdInZone } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 import { generateText } from "ai";
 import { db, schema } from "@/lib/db";
 import { logger } from "@/lib/logger";

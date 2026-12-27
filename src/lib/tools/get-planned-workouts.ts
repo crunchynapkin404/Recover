@@ -4,7 +4,8 @@ import { db, schema } from "@/lib/db";
 import { and, eq } from "drizzle-orm";
 import { decrypt } from "@/lib/crypto";
 import { fetchPlannedWorkouts } from "@/lib/connectors/intervals";
-import { getUserTimezone, shiftYmd, todayYmd } from "@/lib/timezone";
+import { shiftYmd, todayYmd } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 
 const parameters = z.object({
   days: z

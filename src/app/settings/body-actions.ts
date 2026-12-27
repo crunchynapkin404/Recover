@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { db, schema } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { computeDailyMetrics } from "@/lib/metrics";
-import { daysAgoYmd, getUserTimezone } from "@/lib/timezone";
+import { daysAgoYmd } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const MIN_NEED_SECS = 4 * 3600;

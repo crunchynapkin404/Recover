@@ -8,12 +8,8 @@
  *
  * Quiet 23:00–06:00 server-local: the 05:00 full sync covers the night.
  */
-import {
-  getUserTimezone,
-  hourInZone,
-  serverTimezone,
-  ymdInZone,
-} from "@/lib/timezone";
+import { hourInZone, serverTimezone, ymdInZone } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 import { and, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { logger } from "@/lib/logger";

@@ -1,12 +1,8 @@
 // v0.20 weekly availability prompt: nudge the athlete to confirm their week's
 // training time, and stop nagging once they have (or once it's too late for
 // the nudge to be useful).
-import {
-  getUserTimezone,
-  serverTimezone,
-  shiftYmd,
-  ymdInZone,
-} from "@/lib/timezone";
+import { serverTimezone, shiftYmd, ymdInZone } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 import { and, eq, inArray } from "drizzle-orm";
 import { getOpenWeekPlan } from "./service";
 import { db, schema } from "@/lib/db";

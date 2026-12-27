@@ -4,7 +4,8 @@ import * as schema from "@/lib/db/schema";
 import { bioAgeFrom } from "@/lib/biological-age";
 import { bpTrend } from "@/lib/blood-pressure";
 import type { ToolDefinition, ToolContext } from "./registry";
-import { daysAgoYmd, getUserTimezone } from "@/lib/timezone";
+import { daysAgoYmd } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 
 const parameters = z.object({});
 

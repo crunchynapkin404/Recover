@@ -5,7 +5,8 @@ import type { Projected } from "@/lib/db/projected";
 import { listRaces, stagesByRaceIds } from "@/lib/race/service";
 import type { RaceStageDetail } from "@/lib/race/service";
 import { assembleVolumeInputs } from "@/lib/week-plan/volume-inputs";
-import { getUserTimezone, todayYmd } from "@/lib/timezone";
+import { todayYmd } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 import {
   DEMAND_UNAVAILABLE_COPY,
   type DemandConfidence,

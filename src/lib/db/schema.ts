@@ -37,6 +37,9 @@ export const users = pgTable("users", {
   role: text("role", { enum: ["owner", "member"] })
     .notNull()
     .default("member"),
+  // IANA zone the athlete's days and hours are read in (docs/TIMEZONES.md).
+  // Null means the server's zone. Read only through getUserTimezone.
+  timezone: text("timezone"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

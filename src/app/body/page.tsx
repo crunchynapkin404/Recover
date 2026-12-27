@@ -69,10 +69,10 @@ import { HeartPulse, Moon, Gauge } from "lucide-react";
 import {
   activityLocalMinuteOfDay,
   daysAgoYmd,
-  getUserTimezone,
   minuteOfDayInZone,
   shiftYmd,
 } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 export const dynamic = "force-dynamic";
 
 /** Today in the athlete's zone, and the days counted back from it. */

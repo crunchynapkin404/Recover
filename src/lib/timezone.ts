@@ -11,15 +11,14 @@
  * A `daysAgo` built from local `setDate` and UTC formatting has the same
  * fault at the other end of its window.
  *
- * Everything here takes the zone as an argument. Today every caller passes
- * the server's zone, through `getUserTimezone`; that function is the one seam
- * a per-user timezone goes behind. It is deliberately the ONLY thing that
- * would change: nothing below reads the process's zone implicitly.
+ * Everything here takes the zone as an argument. Callers get it from
+ * `getUserTimezone` in `src/lib/user-timezone.ts`, which reads the athlete's
+ * stored zone and falls back to the server's. That lookup lives in its own
+ * module because this one is also bundled for the browser (charts), where the
+ * database must not follow. Nothing below reads the process's zone implicitly, with one
+ * documented exception: `activityLocalYmd` (see there).
  *
- * NOT YET PER-USER, and that is stated rather than implied. The engine still
- * reads local getters (`getDay()`, `getHours()`, `setDate()`) in some eighty
- * files. Storing a zone per user before those go through this module would
- * show one athlete two different "todays". docs/TIMEZONES.md has the order.
+ * docs/TIMEZONES.md has the history and what is left.
  */
 
 /** The zone the server process runs in (its TZ), as an IANA name. */
@@ -27,13 +26,15 @@ export function serverTimezone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
 
-/**
- * The zone to use for this athlete. One zone for everyone today — the
- * server's. Async and keyed by user so that callers do not change when it
- * starts reading a stored preference.
- */
-export async function getUserTimezone(_userId: string): Promise<string> {
-  return serverTimezone();
+/** Whether `timeZone` is an IANA zone this runtime can compute with. */
+export function isValidTimezone(timeZone: unknown): timeZone is string {
+  if (typeof timeZone !== "string" || timeZone.length === 0) return false;
+  try {
+    new Intl.DateTimeFormat("en-CA", { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 const formatters = new Map<string, Intl.DateTimeFormat>();

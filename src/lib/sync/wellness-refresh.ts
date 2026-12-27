@@ -8,12 +8,8 @@
  * perpetually-pending poll job would suppress ensureJobsForConnections'
  * duplicate guard for the daily sync), exactly like activity-poll.ts.
  */
-import {
-  getUserTimezone,
-  hourInZone,
-  serverTimezone,
-  ymdInZone,
-} from "@/lib/timezone";
+import { hourInZone, serverTimezone, ymdInZone } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 import { and, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { logger } from "@/lib/logger";

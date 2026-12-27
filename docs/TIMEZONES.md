@@ -86,7 +86,9 @@ Train ▸ Fitness, the clock positions on Body ▸ Sleep — are part of step 1.
    `wellness-refresh.ts`).
 3. **Storage.** A nullable `timezone` column on `users` — additive, so an
    image rollback stays safe — read by `getUserTimezone`, falling back to the
-   server's zone.
+   server's zone. **Done:** migration 0051; `getUserTimezone` (`src/lib/user-timezone.ts`, server-only) reads it
+   (remembered for a minute per process), `setUserTimezone` writes it and
+   refuses a name that is not a zone. Nothing sets it yet.
 4. **The setting.** Only now a field in Settings, defaulting to the browser's
    zone at sign-up.
 

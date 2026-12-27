@@ -1,4 +1,4 @@
-import { getUserTimezone } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 import { db } from "@/lib/db";
 import {
   mapAppleHealth,

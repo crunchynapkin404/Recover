@@ -4,12 +4,12 @@
  * longest recent session in the race's own sport.
  */
 import {
-  getUserTimezone,
   mondayOfYmd,
   serverTimezone,
   startOfDayInZone,
   ymdInZone,
 } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 import { and, desc, eq, gte } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { dedupeActivities } from "@/lib/training-load";

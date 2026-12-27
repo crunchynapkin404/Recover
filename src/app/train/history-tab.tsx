@@ -1,6 +1,7 @@
 import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import { messagesFor } from "@/lib/i18n/messages";
-import { activityLocalYmd, daysAgoYmd, getUserTimezone } from "@/lib/timezone";
+import { activityLocalYmd, daysAgoYmd } from "@/lib/timezone";
+import { getUserTimezone } from "@/lib/user-timezone";
 import { getLocale } from "@/lib/i18n/server";
 import Link from "next/link";
 
