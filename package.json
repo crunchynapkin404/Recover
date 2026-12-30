@@ -23,9 +23,9 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.91",
-    "@ai-sdk/openai": "^4.0.104",
-    "@ai-sdk/react": "^4.0.160",
+    "@ai-sdk/anthropic": "^4.0.129",
+    "@ai-sdk/openai": "^4.0.145",
+    "@ai-sdk/react": "^4.0.217",
     "@base-ui/react": "^1.9.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "ai": "^7.0.26",
